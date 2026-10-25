@@ -1,5 +1,6 @@
 import {
   action,
+  createOptimistic,
   createSignal,
   createUniqueId,
   For,
@@ -270,8 +271,12 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
 
   const [issues, setIssues] = createSignal<FormIssues>();
 
+  const [isPending, setIsPending] = createOptimistic(false);
+
   const onSubmit: ComponentProps<"form">["onSubmit"] = action(function* (event) {
     event.preventDefault();
+
+    setIsPending(true);
 
     const formData = new FormData(event.currentTarget);
     const parsed = v.safeParse(
@@ -304,7 +309,7 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
 
   return (
     <form onSubmit={onSubmit} id={props.formId}>
-      <TaskFields initialValues={props.task} issues={issues()} />
+      <TaskFields pending={isPending()} initialValues={props.task} issues={issues()} />
     </form>
   );
 };

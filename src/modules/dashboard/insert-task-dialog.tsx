@@ -1,5 +1,5 @@
 import type { ComponentProps } from "@solidjs/web";
-import { action, createSignal, createUniqueId, type Component } from "solid-js";
+import { action, createOptimistic, createSignal, createUniqueId, type Component } from "solid-js";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { TaskFields, taskFieldsSchema } from "./task-fields";
 import { parseFormValidationError, transformFormData, type FormIssues } from "~/ui/utils/forms";
@@ -71,9 +71,12 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
   const tasksContext = useTasksContext();
 
   const [issues, setIssues] = createSignal<FormIssues>();
+  const [isPending, setIsPending] = createOptimistic(false);
 
   const onSubmit: ComponentProps<"form">["onSubmit"] = action(function* (event) {
     event.preventDefault();
+
+    setIsPending(true);
 
     const formData = new FormData(event.currentTarget);
     const parsed = v.safeParse(
@@ -101,7 +104,7 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
 
   return (
     <form onSubmit={onSubmit} id={props.formId}>
-      <TaskFields issues={issues()} />
+      <TaskFields pending={isPending()} issues={issues()} />
     </form>
   );
 };
