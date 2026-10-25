@@ -3,8 +3,8 @@ import { renderUi } from "~/testing/render";
 import { Loading } from "./loading";
 
 /**
- * The daisyUI spinner animates via an SMIL mask, which cannot be frozen for a
- * stable screenshot, so the loading states are asserted through the DOM.
+ * The daisyUI spinner animates via an SMIL mask, so its states are asserted
+ * through the DOM rather than visually.
  */
 describe("Loading", () => {
   it("renders a medium spinner by default", () => {

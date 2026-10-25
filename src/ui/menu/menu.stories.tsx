@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { expect, userEvent, within } from "storybook/test";
+import { createSignal } from "solid-js";
 import { Menu, MenuDropdown, MenuDropdownToggle, MenuItem, MenuTitle } from "./menu";
 
 const meta = {
@@ -39,6 +41,57 @@ export const Default: Story = {
       </MenuItem>
     </Menu>
   ),
+};
+
+/**
+ * `Menu` is presentational: the consumer owns the dropdown's open state. This
+ * story wires it to a signal so the toggle can be exercised in Storybook.
+ */
+export const ControlledDropdown: Story = {
+  name: "Controlled dropdown",
+  render: (args) => {
+    const [open, setOpen] = createSignal(false);
+
+    return (
+      <Menu {...args}>
+        <MenuTitle>Tasks</MenuTitle>
+        <MenuItem>
+          <a href="#new">New</a>
+        </MenuItem>
+        <MenuItem behaviour="active">
+          <a href="#in-progress">In progress</a>
+        </MenuItem>
+        <MenuItem behaviour="disabled">
+          <a href="#reviewed">Reviewed</a>
+        </MenuItem>
+        <MenuItem>
+          <MenuDropdownToggle show={open()} onClick={() => setOpen((value) => !value)}>
+            More
+          </MenuDropdownToggle>
+          <MenuDropdown show={open()}>
+            <li>
+              <a href="#archive">Archive</a>
+            </li>
+            <li>
+              <a href="#delete">Delete</a>
+            </li>
+          </MenuDropdown>
+        </MenuItem>
+      </Menu>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dropdown = canvasElement.querySelector(".menu-dropdown")!;
+
+    await expect(dropdown).not.toBeVisible();
+
+    await userEvent.click(canvas.getByText("More"));
+    await expect(dropdown).toBeVisible();
+
+    await userEvent.click(canvas.getByText("More"));
+    await expect(dropdown).not.toBeVisible();
+  },
 };
 
 export const Horizontal: Story = {

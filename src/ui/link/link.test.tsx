@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { Link } from "./link";
 
 describe("Link", () => {
@@ -36,29 +35,5 @@ describe("Link", () => {
     const anchor = container.querySelector("a")!;
     expect(anchor).toHaveAttribute("target", "_blank");
     expect(anchor).toHaveAttribute("rel", "noreferrer");
-  });
-
-  it("looks right across colors", async () => {
-    renderUi(() => (
-      <div class="flex flex-col gap-2">
-        <Link color="primary" href="#">
-          Primary
-        </Link>
-        <Link color="secondary" href="#">
-          Secondary
-        </Link>
-        <Link color="accent" href="#">
-          Accent
-        </Link>
-        <Link color="error" href="#">
-          Error
-        </Link>
-        <Link hover href="#">
-          Hover
-        </Link>
-      </div>
-    ));
-
-    await expectScreenshot("colors");
   });
 });

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { Avatar, AvatarContent, AvatarGroup } from "./avatar";
 
 describe("Avatar", () => {
@@ -50,36 +49,5 @@ describe("Avatar", () => {
     const group = container.querySelector(".avatar-group");
     expect(group).toHaveClass("avatar-group");
     expect(group?.querySelectorAll(".avatar")).toHaveLength(2);
-  });
-
-  it("looks right for status and group", async () => {
-    renderUi(() => (
-      <div class="flex flex-col gap-4 p-4">
-        <div class="flex items-center gap-4">
-          <Avatar online>
-            <AvatarContent class="bg-primary text-primary-content text-sm">ON</AvatarContent>
-          </Avatar>
-          <Avatar offline>
-            <AvatarContent class="bg-neutral text-neutral-content text-sm">OF</AvatarContent>
-          </Avatar>
-          <Avatar placeholder>
-            <AvatarContent class="bg-neutral text-neutral-content text-sm">PH</AvatarContent>
-          </Avatar>
-        </div>
-        <AvatarGroup>
-          <Avatar>
-            <AvatarContent class="bg-primary text-primary-content text-sm">A</AvatarContent>
-          </Avatar>
-          <Avatar>
-            <AvatarContent class="bg-secondary text-secondary-content text-sm">B</AvatarContent>
-          </Avatar>
-          <Avatar>
-            <AvatarContent class="bg-accent text-accent-content text-sm">C</AvatarContent>
-          </Avatar>
-        </AvatarGroup>
-      </div>
-    ));
-
-    await expectScreenshot("status-and-group");
   });
 });

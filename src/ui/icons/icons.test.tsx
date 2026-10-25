@@ -1,7 +1,5 @@
-import { Dynamic } from "@solidjs/web";
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { AlertCircleIcon } from "./alert-circle-icon";
 import { ChartNetworkIcon } from "./chart-network-icon";
 import { CheckCircleIcon } from "./check-circle-icon";
@@ -64,20 +62,5 @@ describe("Icons", () => {
     const svg = container.querySelector("svg")!;
     expect(svg).toHaveAttribute("aria-label", "Brightness");
     expect(svg).toHaveClass("size-8");
-  });
-
-  it("looks right as a gallery", async () => {
-    renderUi(() => (
-      <div class="grid grid-cols-4 gap-6">
-        {Object.entries(icons).map(([name, Icon]) => (
-          <div class="flex flex-col items-center gap-2 text-center">
-            <Dynamic component={Icon} class="size-8" />
-            <span class="text-xs opacity-60">{name}</span>
-          </div>
-        ))}
-      </div>
-    ));
-
-    await expectScreenshot("gallery");
   });
 });

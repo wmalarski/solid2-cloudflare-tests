@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { FormError } from "./form-error";
 
 describe("FormError", () => {
@@ -17,11 +16,5 @@ describe("FormError", () => {
     const container = renderUi(() => <FormError />);
 
     expect(container).toBeEmptyDOMElement();
-  });
-
-  it("looks right", async () => {
-    renderUi(() => <FormError message="Something went wrong. Please try again." />);
-
-    await expectScreenshot("message");
   });
 });

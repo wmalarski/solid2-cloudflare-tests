@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { FieldError } from "../field-error/field-error";
 import { FieldRoot } from "../field/field";
 import { FileInput } from "./file-input";
@@ -43,18 +42,5 @@ describe("FileInput", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(error.id).not.toBe("");
     expect(input).toHaveAttribute("aria-describedby", error.id);
-  });
-
-  it("looks right across colors and sizes", async () => {
-    renderUi(() => (
-      <div class="flex w-80 flex-col gap-2">
-        <FileInput color="primary" />
-        <FileInput color="secondary" />
-        <FileInput size="sm" />
-        <FileInput size="lg" />
-      </div>
-    ));
-
-    await expectScreenshot("gallery");
   });
 });

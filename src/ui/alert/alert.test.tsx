@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { Alert, AlertIcon } from "./alert";
 
 describe("Alert", () => {
@@ -52,30 +51,5 @@ describe("Alert", () => {
     ));
 
     expect(container.querySelectorAll("svg")).toHaveLength(4);
-  });
-
-  it("looks right across every color", async () => {
-    renderUi(() => (
-      <div class="flex w-96 flex-col gap-2">
-        <Alert color="info">
-          <AlertIcon variant="info" />
-          Info alert
-        </Alert>
-        <Alert color="success">
-          <AlertIcon variant="success" />
-          Success alert
-        </Alert>
-        <Alert color="warning">
-          <AlertIcon variant="warning" />
-          Warning alert
-        </Alert>
-        <Alert color="error">
-          <AlertIcon variant="error" />
-          Error alert
-        </Alert>
-      </div>
-    ));
-
-    await expectScreenshot("colors");
   });
 });

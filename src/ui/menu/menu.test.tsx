@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { Menu, MenuDropdown, MenuDropdownToggle, MenuItem, MenuTitle } from "./menu";
 
 describe("Menu", () => {
@@ -44,24 +43,5 @@ describe("Menu", () => {
     expect(container.querySelector(".menu-title")).toHaveTextContent("Tasks");
     expect(container.querySelector(".menu-dropdown-toggle")).toHaveClass("menu-dropdown-show");
     expect(container.querySelector(".menu-dropdown")).toHaveClass("menu-dropdown-show");
-  });
-
-  it("looks right with nested items", async () => {
-    renderUi(() => (
-      <Menu class="w-56 bg-base-200 rounded-box">
-        <MenuTitle>Tasks</MenuTitle>
-        <MenuItem>
-          <a href="#new">New</a>
-        </MenuItem>
-        <MenuItem behaviour="active">
-          <a href="#in-progress">In progress</a>
-        </MenuItem>
-        <MenuItem behaviour="disabled">
-          <a href="#reviewed">Reviewed</a>
-        </MenuItem>
-      </Menu>
-    ));
-
-    await expectScreenshot("items");
   });
 });

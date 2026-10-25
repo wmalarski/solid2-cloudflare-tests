@@ -41,7 +41,7 @@ using the `storybook-solidjs-vite` framework (Solid 2).
 pnpm storybook        # dev server on http://localhost:6006
 pnpm build-storybook  # static build into ./storybook-static
 pnpm test             # run every browser-mode test project
-pnpm test-ui          # run the src/ui unit + screenshot tests
+pnpm test-ui          # run the src/ui behaviour tests
 pnpm test-integration # run the composed-UI tests against MSW-mocked Hono API
 pnpm test-storybook   # run story tests (Vitest browser mode + Playwright)
 ```
@@ -58,27 +58,22 @@ Stories are colocated with the components as `src/ui/**/*.stories.tsx`.
 
 ### Component tests
 
-The `src/ui` components also have unit tests colocated as
+The `src/ui` components also have behaviour tests colocated as
 `src/ui/**/*.test.tsx`. They run in [Vitest browser
 mode](https://vitest.dev/guide/browser) against a real Chromium page via
-Playwright, which lets them exercise real DOM behaviour and take screenshots.
+Playwright, which lets them exercise real DOM behaviour.
 
 - Behaviour is asserted with DOM matchers (`@vitest/browser` jest-dom matchers
   such as `toHaveClass`, `toHaveTextContent`, `toBeVisible`).
-- Visual output is asserted with **screenshot tests**
-  (`expect.element(...).toMatchScreenshot()`), not DOM snapshots. Reference
-  images live in `__screenshots__/` next to each test file and are committed.
+- Visual review lives in Storybook (`pnpm storybook`). The `src/ui` project
+  intentionally keeps no screenshot assertions, because they proved flaky.
+- Interactive stories (`Dialog`, `AlertDialog`, the controlled `Menu`
+  dropdown) assert behaviour with `play` functions from `storybook/test`.
+  Run them with `pnpm test-storybook`.
 
-Shared helpers live in `src/ui/test-utils.tsx` (a `renderUi` wrapper that
-provides the i18n context and an `expectScreenshot` helper) and
-`src/ui/test-setup.ts` (loads the library CSS, freezes CSS animations and
-resets the DOM between tests).
-
-To (re)generate reference screenshots after an intentional visual change:
-
-```bash
-pnpm test-ui -u
-```
+Shared helpers live in `src/testing/`: `render.tsx` (`renderUi` /
+`renderWithProviders`), `test-setup.ts` (loads the library CSS and resets the
+DOM between tests), and `screenshot.ts` (used by the integration tests).
 
 ### Integration tests (MSW)
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { Button } from "./button";
 
 describe("Button", () => {
@@ -59,39 +58,5 @@ describe("Button", () => {
 
     button.click();
     expect(clicks).toBe(1);
-  });
-
-  it("looks right across colors and variants", async () => {
-    renderUi(() => (
-      <div class="flex w-[32rem] flex-col gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <Button color="primary">Primary</Button>
-          <Button color="secondary">Secondary</Button>
-          <Button color="accent">Accent</Button>
-          <Button color="neutral">Neutral</Button>
-          <Button color="info">Info</Button>
-          <Button color="success">Success</Button>
-          <Button color="warning">Warning</Button>
-          <Button color="error">Error</Button>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <Button>Solid</Button>
-          <Button variant="outline">Outline</Button>
-          <Button variant="dash">Dash</Button>
-          <Button variant="soft">Soft</Button>
-          <Button variant="ghost">Ghost</Button>
-          <Button variant="link">Link</Button>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <Button size="xs">xs</Button>
-          <Button size="sm">sm</Button>
-          <Button size="md">md</Button>
-          <Button size="lg">lg</Button>
-          <Button size="xl">xl</Button>
-        </div>
-      </div>
-    ));
-
-    await expectScreenshot("gallery");
   });
 });

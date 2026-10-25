@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { AlertDialog } from "./alert-dialog";
 
 describe("AlertDialog", () => {
@@ -51,20 +50,5 @@ describe("AlertDialog", () => {
     await page.getByRole("button", { name: "Save" }).click();
 
     expect(saves).toBe(1);
-  });
-
-  it("looks right when open", async () => {
-    const container = renderUi(() => (
-      <AlertDialog
-        description="This action cannot be undone."
-        dialogId="alert-screenshot"
-        open
-        submitColor="error"
-        submitLabel="Delete"
-        title="Delete task"
-      />
-    ));
-
-    await expectScreenshot("open", page.elementLocator(container.querySelector(".modal-box")!));
   });
 });

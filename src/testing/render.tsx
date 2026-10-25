@@ -74,8 +74,8 @@ export const cleanupRoots = (): void => {
  * talk to the Hono API should use `renderWithProviders` from `~/testing`
  * instead, which also provides the Hono client context.
  *
- * The container is tagged with `data-testid="ui-container"` so
- * {@link expectScreenshot} can find it.
+ * The container is tagged with `data-testid="ui-container"`, matching
+ * {@link renderWithProviders}.
  */
 export const renderUi = (component: () => JSX.Element): HTMLElement => {
   return renderWithProviders(component, { providers: [I18nContextProvider] });

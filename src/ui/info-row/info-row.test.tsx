@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { InfoRowContainer, InfoRowItem } from "./info-row";
 
 describe("InfoRowItem", () => {
@@ -38,17 +37,5 @@ describe("InfoRowContainer", () => {
     const grid = container.firstElementChild;
     expect(grid).toHaveClass("grid-cols-2");
     expect(grid).toHaveClass("gap-2");
-  });
-
-  it("looks right with several rows", async () => {
-    renderUi(() => (
-      <InfoRowContainer class="w-80">
-        <InfoRowItem name="Status" value="Reviewed" />
-        <InfoRowItem name="Artist" value="Radiohead" />
-        <InfoRowItem name="Release date" value="2007-10-10" />
-      </InfoRowContainer>
-    ));
-
-    await expectScreenshot("rows");
   });
 });

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { Button } from "../button/button";
 import {
   Dialog,
@@ -44,6 +45,17 @@ export const Trigger: Story = {
       </Dialog>
     </>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = canvasElement.querySelector("dialog")!;
+    const dialogBox = within(dialog.querySelector(".modal-box") as HTMLElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+    await expect(dialog).toBeVisible();
+
+    await userEvent.click(dialogBox.getByRole("button", { name: "Close" }));
+    await expect(dialog).not.toBeVisible();
+  },
 };
 
 export const Open: Story = {

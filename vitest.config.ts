@@ -22,7 +22,7 @@ const browser = () => ({
  * Kept in `vitest.config.ts` (not `vite.config.ts`) so the app's Cloudflare
  * dev/build config stays untouched. Three projects run here:
  *
- * - `ui`: unit + screenshot tests for the `src/ui` component library.
+ * - `ui`: behaviour tests for the `src/ui` component library.
  * - `integration`: tests for composed UI (`src/modules`, `src/integrations`)
  *   that talk to the Hono API through MSW.
  * - `worker`: Node-environment tests for Worker routes and shared server code.

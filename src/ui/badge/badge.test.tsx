@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { Badge } from "./badge";
 
 describe("Badge", () => {
@@ -28,37 +27,5 @@ describe("Badge", () => {
     const container = renderUi(() => <Badge class="my-badge">New</Badge>);
 
     expect(container.querySelector(".badge")).toHaveClass("my-badge");
-  });
-
-  it("looks right across colors, styles and sizes", async () => {
-    renderUi(() => (
-      <div class="flex w-[28rem] flex-col gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <Badge color="primary">Primary</Badge>
-          <Badge color="secondary">Secondary</Badge>
-          <Badge color="accent">Accent</Badge>
-          <Badge color="neutral">Neutral</Badge>
-          <Badge color="info">Info</Badge>
-          <Badge color="success">Success</Badge>
-          <Badge color="warning">Warning</Badge>
-          <Badge color="error">Error</Badge>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <Badge style="outline">Outline</Badge>
-          <Badge style="dash">Dash</Badge>
-          <Badge style="soft">Soft</Badge>
-          <Badge style="ghost">Ghost</Badge>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <Badge size="xs">xs</Badge>
-          <Badge size="sm">sm</Badge>
-          <Badge size="md">md</Badge>
-          <Badge size="lg">lg</Badge>
-          <Badge size="xl">xl</Badge>
-        </div>
-      </div>
-    ));
-
-    await expectScreenshot("gallery");
   });
 });

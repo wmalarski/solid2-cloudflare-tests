@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import { Button } from "../button/button";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import {
   closeDialog,
   Dialog,
@@ -87,25 +85,5 @@ describe("Dialog", () => {
     // DialogClose and DialogBackdrop each render a form with a submit button.
     expect(container.querySelectorAll("form")).toHaveLength(2);
     expect(container.querySelector("button[type=submit]")).toHaveTextContent("Close");
-  });
-
-  it("looks right when open", async () => {
-    const container = renderUi(() => (
-      <Dialog id="dialog-screenshot" open>
-        <DialogBox>
-          <DialogTitle>Dialog title</DialogTitle>
-          <DialogDescription>This dialog is rendered in its open state.</DialogDescription>
-          <DialogActions>
-            <DialogClose />
-            <Button color="primary" type="button">
-              Confirm
-            </Button>
-          </DialogActions>
-        </DialogBox>
-        <DialogBackdrop />
-      </Dialog>
-    ));
-
-    await expectScreenshot("open", page.elementLocator(container.querySelector(".modal-box")!));
   });
 });

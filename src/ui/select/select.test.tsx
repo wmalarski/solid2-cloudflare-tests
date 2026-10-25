@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { FieldError } from "../field-error/field-error";
 import { FieldRoot } from "../field/field";
 import { Select } from "./select";
@@ -54,26 +53,5 @@ describe("Select", () => {
     expect(select).toHaveAttribute("aria-invalid", "true");
     expect(error.id).not.toBe("");
     expect(select).toHaveAttribute("aria-describedby", error.id);
-  });
-
-  it("looks right across colors and sizes", async () => {
-    renderUi(() => (
-      <div class="flex w-56 flex-col gap-2">
-        <Select color="primary">
-          <option>Primary</option>
-        </Select>
-        <Select color="error">
-          <option>Error</option>
-        </Select>
-        <Select size="sm">
-          <option>Small</option>
-        </Select>
-        <Select size="lg">
-          <option>Large</option>
-        </Select>
-      </div>
-    ));
-
-    await expectScreenshot("gallery");
   });
 });

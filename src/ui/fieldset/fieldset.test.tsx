@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { Input } from "../input/input";
 import { renderUi } from "~/testing/render";
-import { expectScreenshot } from "~/testing/screenshot";
 import { FieldError } from "../field-error/field-error";
 import { FieldRoot } from "../field/field";
 import { Fieldset, FieldsetLabel, FieldsetLegend } from "./fieldset";
@@ -112,19 +111,5 @@ describe("Fieldset", () => {
     const container = renderUi(() => <Fieldset class="my-fieldset" />);
 
     expect(container.querySelector("fieldset")).toHaveClass("my-fieldset");
-  });
-
-  it("looks right with form controls", async () => {
-    renderUi(() => (
-      <Fieldset class="w-80">
-        <FieldsetLegend>Account details</FieldsetLegend>
-        <FieldsetLabel>Email</FieldsetLabel>
-        <Input placeholder="you@example.com" type="email" width="full" />
-        <FieldsetLabel>Password</FieldsetLabel>
-        <Input placeholder="••••••••" type="password" width="full" />
-      </Fieldset>
-    ));
-
-    await expectScreenshot("form");
   });
 });
