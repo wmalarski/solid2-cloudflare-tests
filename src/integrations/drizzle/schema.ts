@@ -86,6 +86,12 @@ export const task = sqliteTable(
     id: text("id").primaryKey(),
     note: text("note"),
     preview: text("preview"),
+    // SQLite can only add a NOT NULL column with a constant default, so the
+    // migration defaults it to 0 and backfills random values; app inserts get a
+    // random value from $defaultFn instead of the SQL default.
+    randomValue: real("random_value")
+      .$defaultFn(() => Math.random())
+      .notNull(),
     rate: real("rate"),
     status: text("status").notNull(),
     releaseDate: integer("release_date", { mode: "timestamp" }),

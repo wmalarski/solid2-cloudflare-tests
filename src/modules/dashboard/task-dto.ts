@@ -10,7 +10,7 @@ type TaskRow = typeof task.$inferSelect;
  */
 export type TaskDto = Omit<
   TaskRow,
-  "createdAt" | "doneAt" | "releaseDate" | "updatedAt" | "userId"
+  "createdAt" | "doneAt" | "randomValue" | "releaseDate" | "updatedAt" | "userId"
 > & {
   createdAt: string | null;
   doneAt: string | null;

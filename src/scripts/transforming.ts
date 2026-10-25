@@ -37,6 +37,7 @@ type TaskRow = {
   id: string;
   note: string | null;
   preview: string;
+  random_value: number;
   rate: number | null;
   release_date: number | null;
   spotify_artists: string;
@@ -56,6 +57,7 @@ const COLUMNS = [
   "id",
   "note",
   "preview",
+  "random_value",
   "rate",
   "release_date",
   "title",
@@ -99,6 +101,7 @@ const toTaskRow = (
   id: entry.task.id,
   note: entry.task.note ?? null,
   preview: JSON.stringify(album.images),
+  random_value: Math.random(),
   rate: entry.task.rate ?? null,
   release_date: releaseDateToEpochSeconds(album.release_date),
   spotify_artists: JSON.stringify(album.artists),
