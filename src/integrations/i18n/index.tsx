@@ -24,6 +24,7 @@ const enDict = {
     doneAt: "Done at",
     releaseDate: "Release Date",
     play: "Play",
+    shuffle: "Shuffle",
     statuses: {
       inProgress: "In progress",
       new: "New",

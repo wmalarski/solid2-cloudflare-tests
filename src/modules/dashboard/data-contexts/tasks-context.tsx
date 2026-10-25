@@ -13,9 +13,11 @@ import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED } from "../primitives/c
 import { parseResponse } from "hono/client";
 import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
 import type { TaskDto, TasksPageDto } from "../task-dto";
+import { createStartSeeds, writeStartSeeds } from "./start-seed";
 
 const createSelectTasksResource = (status: TaskStatus) => {
   const honoClient = useHonoClientContext();
+  const [startSeeds, setStartSeeds] = createSignal(createStartSeeds(status));
 
   // Number of server pages loaded into the column. "Load more" adds one.
   const [loadedPages, setLoadedPages] = createSignal(1);
@@ -32,7 +34,9 @@ const createSelectTasksResource = (status: TaskStatus) => {
     }
 
     const request = parseResponse(
-      honoClient.api.tasks.$get({ query: { page: String(page), status } }),
+      honoClient.api.tasks.$get({
+        query: { page: String(page), startSeed: String(startSeeds()[page]), status },
+      }),
     ).catch((error: unknown) => {
       pageCache.delete(page);
       throw error;
@@ -59,7 +63,14 @@ const createSelectTasksResource = (status: TaskStatus) => {
   );
 
   const loadMore = () => {
-    setLoadedPages((current) => current + 1);
+    const nextPage = loadedPages();
+    const seeds = startSeeds();
+
+    const nextSeeds = [...seeds, Math.random()];
+    setStartSeeds(nextSeeds);
+    writeStartSeeds(status, nextSeeds);
+
+    setLoadedPages(nextPage + 1);
   };
 
   const reload = () => {
@@ -67,7 +78,15 @@ const createSelectTasksResource = (status: TaskStatus) => {
     return refresh(resource);
   };
 
-  return { loadMore, reload, resource, setResource };
+  const updateSeed = () => {
+    const nextSeeds = [Math.random()];
+
+    pageCache.clear();
+    setStartSeeds(nextSeeds);
+    writeStartSeeds(status, nextSeeds);
+  };
+
+  return { loadMore, reload, resource, setResource, updateSeed };
 };
 
 export type TaskResourceItem = TaskDto;

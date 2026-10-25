@@ -11,7 +11,7 @@ import {
   TASKS_PAGE_SIZE,
 } from "./primitives/constansts";
 import { CurrentlyPlayingContextProvider } from "./data-contexts/currently-playing-context";
-import { TasksContextProvider } from "./data-contexts/tasks-context";
+import { TasksContextProvider, useTasksContext } from "./data-contexts/tasks-context";
 import { TasksBoard } from "./tasks-board";
 import { createTask } from "./tests/fixtures";
 import type { TaskStatus } from "./primitives/validation";
@@ -30,6 +30,28 @@ const getTasksOverride = () =>
     });
   });
 
+/** localStorage key holding one column's page seeds. */
+const startSeedsKey = (status: TaskStatus) => `startSeed:${status}`;
+
+const START_SEED_STATUSES = [STATUS_NEW, STATUS_IN_PROGRESS, STATUS_REVIEWED] as const;
+
+const clearStartSeeds = () => {
+  for (const status of START_SEED_STATUSES) {
+    localStorage.removeItem(startSeedsKey(status));
+  }
+};
+
+/** Drives the new-column seed so a test can observe the update without UI. */
+const SeedUpdater = () => {
+  const tasks = useTasksContext();
+
+  return (
+    <button onClick={() => tasks.columns[STATUS_NEW].updateSeed()} type="button">
+      Update seed
+    </button>
+  );
+};
+
 /** Seeds `count` tasks in one column, titled `<label> 01` … `<label> NN`. */
 const createTasksForColumn = (status: TaskStatus, label: string, count: number) =>
   Array.from({ length: count }, (_, index) => {
@@ -41,9 +63,10 @@ const createTasksForColumn = (status: TaskStatus, label: string, count: number) 
 /**
  * The column wrapper. Walking up from the heading reaches the cards and the
  * pagination controls, so assertions and clicks stay scoped to one column.
+ * The heading sits inside the header row, whose parent is the column wrapper.
  */
 const columnUnder = (heading: string) =>
-  page.getByRole("heading", { name: heading }).element().closest("div")!;
+  page.getByRole("heading", { name: heading }).element().closest("div")!.parentElement!;
 
 const findColumnButton = (heading: string, name: string) =>
   [...columnUnder(heading).querySelectorAll("button")].find(
@@ -92,6 +115,185 @@ describe("TasksBoard", () => {
 
     await expect.element(page.getByText("Custom Task").first()).toBeVisible();
     expect(page.getByText("In Rainbows").elements()).toHaveLength(0);
+  });
+
+  it("starts each column's task queries from its own stored seed list", async () => {
+    localStorage.setItem(startSeedsKey(STATUS_NEW), JSON.stringify([0.42]));
+    localStorage.setItem(startSeedsKey(STATUS_IN_PROGRESS), JSON.stringify([0.43]));
+    localStorage.setItem(startSeedsKey(STATUS_REVIEWED), JSON.stringify([0.44]));
+    const seeds = new Map<string, string | null>();
+
+    worker.use(
+      http.get("/api/tasks", ({ request }) => {
+        const url = new URL(request.url);
+        seeds.set(url.searchParams.get("status") ?? "", url.searchParams.get("startSeed"));
+
+        return HttpResponse.json({ hasNext: false, items: [] });
+      }),
+    );
+
+    try {
+      renderTasksBoard();
+
+      await expect.poll(() => seeds.size, { timeout: 5_000 }).toBe(3);
+      expect(seeds).toEqual(
+        new Map([
+          [STATUS_NEW, "0.42"],
+          [STATUS_IN_PROGRESS, "0.43"],
+          [STATUS_REVIEWED, "0.44"],
+        ]),
+      );
+    } finally {
+      clearStartSeeds();
+    }
+  });
+
+  it("generates and stores a seed list when localStorage has none", async () => {
+    clearStartSeeds();
+    const seeds = new Map<string, string | null>();
+
+    worker.use(
+      http.get("/api/tasks", ({ request }) => {
+        const url = new URL(request.url);
+        seeds.set(url.searchParams.get("status") ?? "", url.searchParams.get("startSeed"));
+
+        return HttpResponse.json({ hasNext: false, items: [] });
+      }),
+    );
+
+    try {
+      renderTasksBoard();
+
+      await expect.poll(() => seeds.size, { timeout: 5_000 }).toBe(3);
+
+      for (const status of START_SEED_STATUSES) {
+        const stored = localStorage.getItem(startSeedsKey(status));
+        expect(stored).not.toBeNull();
+
+        const [seed] = JSON.parse(stored ?? "[]") as number[];
+        expect(seeds.get(status)).toBe(String(seed));
+      }
+    } finally {
+      clearStartSeeds();
+    }
+  });
+
+  it("updateSeed stores the new seed list and queries with it", async () => {
+    localStorage.setItem(startSeedsKey(STATUS_NEW), JSON.stringify([0.1]));
+    const seeds: Array<string | null> = [];
+
+    worker.use(
+      http.get("/api/tasks", ({ request }) => {
+        seeds.push(new URL(request.url).searchParams.get("startSeed"));
+
+        return HttpResponse.json({ hasNext: false, items: [] });
+      }),
+    );
+
+    try {
+      renderWithProviders(() => (
+        <Loading>
+          <TasksContextProvider>
+            <TasksBoard />
+            <SeedUpdater />
+          </TasksContextProvider>
+        </Loading>
+      ));
+
+      await expect.element(page.getByRole("button", { name: "Update seed" })).toBeVisible();
+
+      await page.getByRole("button", { name: "Update seed" }).click();
+
+      await expect
+        .poll(
+          () => {
+            const stored = localStorage.getItem(startSeedsKey(STATUS_NEW));
+            const [seed] = stored ? (JSON.parse(stored) as number[]) : [];
+
+            return seeds.includes(String(seed));
+          },
+          { timeout: 5_000 },
+        )
+        .toBe(true);
+
+      const storedSeeds = JSON.parse(
+        localStorage.getItem(startSeedsKey(STATUS_NEW)) ?? "[]",
+      ) as number[];
+      expect(storedSeeds).toHaveLength(1);
+      expect(storedSeeds[0]).not.toBe(0.1);
+    } finally {
+      clearStartSeeds();
+    }
+  });
+
+  it("regenerates a column's seed from its header button", async () => {
+    localStorage.setItem(startSeedsKey(STATUS_NEW), JSON.stringify([0.1]));
+
+    try {
+      renderTasksBoard();
+
+      await expect.element(page.getByRole("heading", { name: "New" })).toBeVisible();
+
+      columnButton("New", "Shuffle").click();
+
+      await expect
+        .poll(
+          () => {
+            const stored = localStorage.getItem(startSeedsKey(STATUS_NEW));
+            const [seed] = stored ? (JSON.parse(stored) as number[]) : [];
+
+            return seed;
+          },
+          { timeout: 5_000 },
+        )
+        .not.toBe(0.1);
+    } finally {
+      clearStartSeeds();
+    }
+  });
+
+  it("uses a separate start seed for each page", async () => {
+    localStorage.setItem(startSeedsKey(STATUS_NEW), JSON.stringify([0.1, 0.2]));
+    seedMockDb({ tasks: createTasksForColumn(STATUS_NEW, "New", 12) });
+    const requests: Array<{ page: number; startSeed: string | null }> = [];
+
+    worker.use(
+      http.get("/api/tasks", ({ request }) => {
+        const url = new URL(request.url);
+        const status = url.searchParams.get("status");
+        const page = Number(url.searchParams.get("page") ?? 0);
+
+        if (status === STATUS_NEW) {
+          requests.push({ page, startSeed: url.searchParams.get("startSeed") });
+        }
+
+        const tasks = getMockDb().tasks.filter((task) => task.status === status);
+        const start = page * TASKS_PAGE_SIZE;
+
+        return HttpResponse.json({
+          hasNext: start + TASKS_PAGE_SIZE < tasks.length,
+          items: tasks.slice(start, start + TASKS_PAGE_SIZE),
+        });
+      }),
+    );
+
+    try {
+      renderTasksBoard();
+
+      await expect.element(page.getByText("New 01").first()).toBeVisible();
+      await expect
+        .poll(() => requests.find((request) => request.page === 0)?.startSeed, { timeout: 5_000 })
+        .toBe("0.1");
+
+      columnButton("New", "Load more").click();
+
+      await expect.element(page.getByText("New 11").first()).toBeVisible();
+      await expect
+        .poll(() => requests.find((request) => request.page === 1)?.startSeed, { timeout: 5_000 })
+        .toBe("0.2");
+    } finally {
+      clearStartSeeds();
+    }
   });
 
   it("loads more tasks into a column without replacing the loaded ones", async () => {

@@ -63,6 +63,7 @@ type TasksColumnProps = {
 };
 
 const TasksColumn: Component<TasksColumnProps> = (props) => {
+  const { t } = useI18n();
   const tasksContext = useTasksContext();
 
   const statusTranslations = useStatusTranslations();
@@ -71,11 +72,20 @@ const TasksColumn: Component<TasksColumnProps> = (props) => {
 
   const headingId = createUniqueId();
 
+  const onShuffleClick = () => {
+    tasksColumn().updateSeed();
+  };
+
   return (
     <div class="flex flex-col gap-4 not-last:border-r-2 border-base-300 p-4">
-      <h2 id={headingId} class="text-md uppercase text-center">
-        {statusTranslations(props.status)}
-      </h2>
+      <div class="flex items-center justify-center gap-2">
+        <h2 id={headingId} class="text-md uppercase text-center">
+          {statusTranslations(props.status)}
+        </h2>
+        <Button aria-label={t("task.shuffle")} onClick={onShuffleClick} size="xs" variant="ghost">
+          {t("task.shuffle")}
+        </Button>
+      </div>
       <Loading fallback={<SkeletonFragment />}>
         <TaskColumnFragment tasks={tasksColumn().resource.items} />
         <ColumnLoadMore column={tasksColumn()} labelledBy={headingId} />

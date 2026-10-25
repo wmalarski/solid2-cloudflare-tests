@@ -19,10 +19,11 @@ const poll = { timeout: 5_000 };
 /**
  * The board column rendered under the heading with the given (translated)
  * label. Walks up from the heading to its column wrapper so assertions can be
- * scoped to a single status.
+ * scoped to a single status. The heading sits inside the header row, whose
+ * parent is the column wrapper.
  */
 const columnUnder = (heading: string) =>
-  page.getByRole("heading", { name: heading }).element().closest("div")!;
+  page.getByRole("heading", { name: heading }).element().closest("div")!.parentElement!;
 
 const columnText = (heading: string) => columnUnder(heading).textContent ?? "";
 

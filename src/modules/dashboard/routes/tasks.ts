@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { sValidator } from "@hono/standard-validator";
 import * as v from "valibot";
@@ -38,8 +38,15 @@ const pageSchema = v.pipe(
   v.minValue(0),
 );
 
+const startSeedSchema = v.pipe(
+  v.string(),
+  v.regex(/^-?\d+(?:\.\d+)?$/, "Expected a number"),
+  v.transform(Number),
+);
+
 const selectTasksSchema = v.object({
   page: v.optional(pageSchema),
+  startSeed: startSeedSchema,
   status: taskStatusSchema,
 });
 
@@ -151,8 +158,11 @@ export const tasksRoute = factory
       .select()
       .from(schema.task)
       .where(and(eq(schema.task.status, query.status), eq(schema.task.userId, session.userId)))
-      // One extra row tells the client whether another page exists without a
-      // second count query.
+      .orderBy(
+        desc(sql`${schema.task.randomValue} > ${query.startSeed}`),
+        asc(schema.task.randomValue),
+        asc(schema.task.id),
+      )
       .limit(TASKS_PAGE_SIZE + 1)
       .offset(TASKS_PAGE_SIZE * page);
 
