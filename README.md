@@ -86,14 +86,17 @@ access is needed.
 pnpm test-integration
 ```
 
-Shared infrastructure lives in `src/testing/`:
+Shared test infrastructure lives in `src/testing/` and the module test folders:
 
-- `msw/handlers.ts` — happy-path handlers for every `/api/*` route (tasks,
-  albums, artists, player, better-auth).
+- `src/modules/*/tests/handlers.ts` — happy-path handlers for every `/api/*`
+  route (tasks, albums, artists, player, better-auth, RUM). `msw/browser.ts`
+  composes them for Vitest and `e2e/msw-api.ts` reuses the same list in Node
+  for Playwright.
 - `msw/db.ts` — a tiny in-memory stand-in for D1, reset between tests, so
   mutations are visible to the `GET` the UI makes when it refreshes.
-- `msw/fixtures.ts` — Spotify album/artist/track/task factories. Cover art is
-  inline `data:` SVG, so fixtures are offline and screenshots deterministic.
+- `src/modules/dashboard/tests/fixtures.ts` — Spotify album/artist/track/task
+  factories. Cover art is inline `data:` SVG, so fixtures are offline and
+  screenshots deterministic.
 - `msw/browser.ts` / `msw/setup.ts` — the `setupWorker(...)` instance and the
   Vitest life-cycle (start once per file, reset handlers + DB after each test).
 - `render.tsx` — `renderWithProviders`, which wraps a component in the i18n and
@@ -145,7 +148,8 @@ The dev server exposes the same channels at `/__solid/diagnostics`
 Real-browser E2E tests live in `e2e/` and run with
 [Playwright Test](https://playwright.dev). Unlike the Vitest projects above,
 these hit the **actual app** — the Solid client, the Hono Worker and its
-Cloudflare bindings (D1 via `wrangler.jsonc`) all run for real, with no MSW.
+Cloudflare bindings (D1 via `wrangler.jsonc`) all run for real. Specs can still
+reuse the integration suite's MSW handlers when they need a logged-in session.
 
 ```bash
 pnpm test-e2e          # build + preview the production app, then run
@@ -158,6 +162,17 @@ with `pnpm preview` via its `webServer` block, so the suite exercises minified,
 hashed assets — the same thing that ships. It reuses a preview already running
 on port 4173, so repeat runs skip the build. `e2e/sign-in.spec.ts` is a worked
 example.
+
+`e2e/task-board.spec.ts` covers the authenticated board: grouping, update,
+move between columns, delete, pagination and reshuffle. A real task board
+session needs a Spotify OAuth round-trip, so `e2e/msw-api.ts` runs the existing
+MSW handlers from `src/modules/*/tests/handlers.ts` in Node with `setupServer`
+and forwards browser `/api/**` requests to them through `page.route`. Task
+behaviour, fixtures and the mutable mock DB are shared with the integration
+tests; only the authenticated session is E2E-specific. The shipped Solid
+bundle, dialogs, forms and optimistic updates still run for real. The result is
+fast, offline and safe to run against the remote D1 database configured in
+`wrangler.jsonc`.
 
 For fast iteration, `E2E_TARGET=dev pnpm test-e2e` runs against `pnpm dev`
 instead. The dev server serves unbundled modules, so it is not representative for
