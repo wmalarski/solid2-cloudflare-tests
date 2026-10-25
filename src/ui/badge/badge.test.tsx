@@ -10,9 +10,9 @@ describe("Badge", () => {
     expect(container.firstElementChild?.tagName).toBe("DIV");
   });
 
-  it("applies color, size and style classes", () => {
+  it("applies color, size and variant classes", () => {
     const container = renderUi(() => (
-      <Badge color="success" size="lg" style="outline">
+      <Badge color="success" size="lg" variant="outline">
         New
       </Badge>
     ));

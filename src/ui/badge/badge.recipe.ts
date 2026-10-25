@@ -21,7 +21,7 @@ export const badgeRecipe = tv({
       xl: "badge-xl",
       xs: "badge-xs",
     },
-    style: {
+    variant: {
       dash: "badge-dash",
       ghost: "badge-ghost",
       outline: "badge-outline",

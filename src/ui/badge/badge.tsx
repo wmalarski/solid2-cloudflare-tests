@@ -5,7 +5,7 @@ import { badgeRecipe } from "./badge.recipe";
 export type BadgeProps = ComponentVariantProps<"div", typeof badgeRecipe>;
 
 export const Badge: Component<BadgeProps> = (props) => {
-  const withoutVariants = omit(props, "size", "color", "style");
+  const withoutVariants = omit(props, "size", "color", "variant");
 
   return (
     <div
@@ -14,7 +14,7 @@ export const Badge: Component<BadgeProps> = (props) => {
         class: props.class,
         color: props.color,
         size: props.size,
-        style: props.style,
+        variant: props.variant,
       })}
     />
   );

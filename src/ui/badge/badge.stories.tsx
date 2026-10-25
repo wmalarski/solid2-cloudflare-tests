@@ -30,14 +30,14 @@ export const Colors: Story = {
   ),
 };
 
-export const Styles: Story = {
+export const Variants: Story = {
   render: () => (
     <div class="flex flex-wrap items-center gap-2">
       <Badge>Default</Badge>
-      <Badge style="outline">Outline</Badge>
-      <Badge style="dash">Dash</Badge>
-      <Badge style="soft">Soft</Badge>
-      <Badge style="ghost">Ghost</Badge>
+      <Badge variant="outline">Outline</Badge>
+      <Badge variant="dash">Dash</Badge>
+      <Badge variant="soft">Soft</Badge>
+      <Badge variant="ghost">Ghost</Badge>
     </div>
   ),
 };
