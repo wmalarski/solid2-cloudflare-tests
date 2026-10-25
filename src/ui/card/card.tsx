@@ -1,9 +1,9 @@
-import { type ComponentProps, Dynamic, type DynamicProps, type ValidComponent } from "@solidjs/web";
+import { Dynamic, type DynamicProps, type ValidComponent } from "@solidjs/web";
 import { type Component, omit } from "solid-js";
-import { cn } from "tailwind-variants";
 import type { ComponentVariantProps } from "../utils/types";
 import {
   cardActionsRecipe,
+  cardBodyRecipe,
   cardDescriptionRecipe,
   cardRecipe,
   cardTitleRecipe,
@@ -46,10 +46,10 @@ export const CardDescription: Component<CardDescriptionProps> = (props) => {
   return <span {...props} class={cardDescriptionRecipe({ class: props.class })} />;
 };
 
-export type CardBodyProps = ComponentProps<"div">;
+export type CardBodyProps = ComponentVariantProps<"div", typeof cardBodyRecipe>;
 
 export const CardBody: Component<CardBodyProps> = (props) => {
-  return <div {...props} class={cn("card-body", props.class)} />;
+  return <div {...props} class={cardBodyRecipe({ class: props.class })} />;
 };
 
 export type CardActionsProps = ComponentVariantProps<"div", typeof cardActionsRecipe>;

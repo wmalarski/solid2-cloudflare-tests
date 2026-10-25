@@ -7,15 +7,6 @@ export type FormIssues = {
   success: false;
 };
 
-// oxlint-disable-next-line no-explicit-any
-export type FormSuccess<T = any> = {
-  data: T;
-  success: true;
-};
-
-// oxlint-disable-next-line no-explicit-any
-export type FormResult<T = any> = FormIssues | FormSuccess<T>;
-
 export const parseFormValidationError = (issues: v.BaseIssue<unknown>[]): FormIssues => {
   return {
     errors: Object.fromEntries(
