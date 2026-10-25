@@ -1,0 +1,29 @@
+import {
+  assertBudgetFile,
+  captureArtifact,
+  type BudgetFile,
+  type DiagnosticsArtifact,
+} from "@solidjs/diagnostics";
+
+/**
+ * Capture one user-visible scenario with the dev diagnostic and attribution
+ * channels open, then enforce its checked-in budget.
+ *
+ * The artifact itself is the evidence: a failure prints the offending
+ * diagnostics or re-runs, and `artifactToJSONL(artifact)` can be printed for a
+ * deeper why-chain. The scenario name is the budget key, so an unbudgeted
+ * scenario fails loudly instead of being an unchecked claim.
+ *
+ * Dev builds only: run this from a Vitest browser test (or a dev server).
+ */
+export const captureScenario = async (
+  scenario: string,
+  run: () => void | Promise<void>,
+  budget: BudgetFile,
+): Promise<DiagnosticsArtifact> => {
+  const { artifact } = await captureArtifact(run, { scenario });
+
+  assertBudgetFile(artifact, budget);
+
+  return artifact;
+};

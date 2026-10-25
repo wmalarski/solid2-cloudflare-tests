@@ -27,7 +27,7 @@ const createSelectTasksResource = (status: TaskStatus) => {
   // the cache because a server write may have moved items between pages.
   const pageCache = new Map<number, Promise<TasksPageDto>>();
 
-  const fetchPage = (page: number) => {
+  const fetchPage = (page: number, seed: number) => {
     const cached = pageCache.get(page);
     if (cached) {
       return cached;
@@ -35,7 +35,7 @@ const createSelectTasksResource = (status: TaskStatus) => {
 
     const request = parseResponse(
       honoClient.api.tasks.$get({
-        query: { page: String(page), startSeed: String(startSeeds()[page]), status },
+        query: { page: String(page), startSeed: String(seed), status },
       }),
     ).catch((error: unknown) => {
       pageCache.delete(page);
@@ -48,7 +48,16 @@ const createSelectTasksResource = (status: TaskStatus) => {
   };
 
   const loadPages = async (pages: number): Promise<TasksPageDto> => {
-    const results = await Promise.all(Array.from({ length: pages }, (_, page) => fetchPage(page)));
+    // Read the seeds before the requests start: the resource source tracks this
+    // one read, and each page keeps the seed it was requested with.
+    const seeds = startSeeds();
+    const requests: Array<Promise<TasksPageDto>> = [];
+
+    for (let page = 0; page < pages; page++) {
+      requests.push(fetchPage(page, seeds[page]));
+    }
+
+    const results = await Promise.all(requests);
     const lastPage = results.at(-1);
 
     return {

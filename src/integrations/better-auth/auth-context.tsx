@@ -2,13 +2,22 @@ import { createContext, createMemo, useContext, type Component, type ParentProps
 import { authClient } from "./auth-client";
 
 export const createSessionResource = () => {
-  return createMemo(async () => {
-    const { data } = await authClient.getSession();
-    return data;
-  });
+  return createMemo(
+    async () => {
+      const { data } = await authClient.getSession();
+      return data;
+    },
+    { name: "auth.session" },
+  );
 };
 
-type AuthContextValue = ReturnType<typeof createSessionResource>;
+const createAuthContext = () => {
+  const session = createSessionResource();
+
+  return { session };
+};
+
+type AuthContextValue = ReturnType<typeof createAuthContext>;
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -22,8 +31,8 @@ export const useAuthContext = () => {
   return context;
 };
 
-type AuthContextProviderProps = ParentProps<{ value: AuthContextValue }>;
+export const AuthContextProvider: Component<ParentProps> = (props) => {
+  const value = createAuthContext();
 
-export const AuthContextProvider: Component<AuthContextProviderProps> = (props) => {
-  return <AuthContext value={props.value}>{props.children}</AuthContext>;
+  return <AuthContext value={value}>{props.children}</AuthContext>;
 };

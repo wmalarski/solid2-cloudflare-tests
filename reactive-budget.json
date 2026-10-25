@@ -1,0 +1,57 @@
+{
+  "$comment": [
+    "Re-run budgets for the reactivity evidence loop (`src/modules/dashboard/task-actions.test.tsx`).",
+    "Each scenario is one user-visible interaction. `@solidjs/diagnostics` captures the dev",
+    "diagnostic channel plus attribution and `assertBudgetFile` enforces these bounds.",
+    "A failure here is a regression: capture the artifact, read the causes, fix the code.",
+    "Budgets are Chromium-browser mode counts from `pnpm test`; raise one deliberately,",
+    "in the change that adds the work.",
+    "Total re-run counts include framework internals and move a few runs with machine",
+    "timing under load, so they carry headroom. The strict gates are the diagnostic",
+    "channel, zero waste, and the per-scope caps on the app's own computations."
+  ],
+  "formatVersion": 1,
+  "scenarios": {
+    "dashboard-load": {
+      "allow": [],
+      "maxReruns": 90,
+      "maxWastedRuns": 1,
+      "scopes": {
+        "createSelectTasksResource.resource": 3,
+        "album": 1
+      }
+    },
+    "tasks-load-more": {
+      "allow": [],
+      "maxReruns": 20,
+      "maxWastedRuns": 0,
+      "scopes": {
+        "createSelectTasksResource.resource": 1
+      }
+    },
+    "tasks-update-note": {
+      "allow": [],
+      "maxReruns": 30,
+      "maxWastedRuns": 0,
+      "scopes": {
+        "createSelectTasksResource.resource": 1
+      }
+    },
+    "tasks-move-status": {
+      "allow": [],
+      "maxReruns": 30,
+      "maxWastedRuns": 0,
+      "scopes": {
+        "createSelectTasksResource.resource": 2
+      }
+    },
+    "tasks-shuffle": {
+      "allow": [],
+      "maxReruns": 40,
+      "maxWastedRuns": 0,
+      "scopes": {
+        "createSelectTasksResource.resource": 1
+      }
+    }
+  }
+}

@@ -1,14 +1,25 @@
+import { parseBudgetFile } from "@solidjs/diagnostics";
+import { delay, HttpResponse, http } from "msw";
 import { Loading } from "solid-js";
 import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import { renderWithProviders } from "~/testing";
-import { seedMockDb } from "~/testing/msw";
-import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED } from "./primitives/constansts";
+import { captureScenario, renderWithProviders } from "~/testing";
+import { seedMockDb, worker } from "~/testing/msw";
+import { getMockDb } from "~/testing/msw/db";
+import budgetFile from "../../../reactive-budget.json";
+import {
+  STATUS_IN_PROGRESS,
+  STATUS_NEW,
+  STATUS_REVIEWED,
+  TASKS_PAGE_SIZE,
+} from "./primitives/constansts";
 import { CurrentlyPlayingContextProvider } from "./data-contexts/currently-playing-context";
 import { TasksContextProvider } from "./data-contexts/tasks-context";
 import { CurrentlyPlayingSection } from "./currently-playing-section/currently-playing-section";
 import { TasksBoard } from "./tasks-board";
 import { createPlaybackState, createTask } from "./tests/fixtures";
+
+const budget = parseBudgetFile(JSON.stringify(budgetFile));
 
 /** The `<dialog>` currently in the top layer; closed dialogs stay hidden. */
 const openDialog = () => page.getByRole("dialog");
@@ -54,6 +65,50 @@ const renderBoard = (withPlayer = false) =>
       </TasksContextProvider>
     </Loading>
   ));
+
+/** The button with an exact text label inside one column. */
+const columnButton = (heading: string, name: string): HTMLButtonElement | undefined =>
+  [...columnUnder(heading).querySelectorAll("button")].find(
+    (candidate) => candidate.textContent?.trim() === name,
+  );
+
+/** `count` tasks in the **New** column, titled `New 01` … `New NN`. */
+const seedColumn = (count: number) =>
+  Array.from({ length: count }, (_, index) =>
+    createTask({
+      id: `new-${index + 1}`,
+      status: STATUS_NEW,
+      title: `New ${String(index + 1).padStart(2, "0")}`,
+    }),
+  );
+
+/** Network latency the mocked API serves, so `Loading` fallbacks are real waits. */
+const MOCK_LATENCY_MS = 200;
+
+/** Serves the mocked API with latency so the board's `Loading` boundaries wait. */
+const delayMockedApi = () => {
+  worker.use(
+    http.get("/api/tasks", async ({ request }) => {
+      await delay(MOCK_LATENCY_MS);
+
+      const url = new URL(request.url);
+      const status = url.searchParams.get("status");
+      const pageNumber = Number(url.searchParams.get("page") ?? 0);
+      const tasks = getMockDb().tasks.filter((task) => task.status === status);
+      const start = pageNumber * TASKS_PAGE_SIZE;
+
+      return HttpResponse.json({
+        hasNext: start + TASKS_PAGE_SIZE < tasks.length,
+        items: tasks.slice(start, start + TASKS_PAGE_SIZE),
+      });
+    }),
+    http.get("/api/player/currently-playing", async () => {
+      await delay(MOCK_LATENCY_MS);
+
+      return HttpResponse.json(getMockDb().currentlyPlaying);
+    }),
+  );
+};
 
 /**
  * Integration coverage for the task mutations exposed on the board: each test
@@ -152,4 +207,136 @@ describe("task actions", () => {
     await expect.poll(() => document.querySelector("dialog[open]"), poll).toBeNull();
     expect(cardWithTitle("Kid A")).not.toBeNull();
   });
+});
+
+/**
+ * The same actions, captured through Solid's dev diagnostic and attribution
+ * channels and enforced against the checked-in `reactive-budget.json`.
+ *
+ * Each test is one user-visible interaction. `captureScenario` fails with the
+ * offending diagnostics or re-runs as evidence; the scenario name is the
+ * budget key, so a scenario without a budget fails loudly.
+ */
+describe("reactive re-run budgets", () => {
+  it("loads the dashboard within budget", async () => {
+    seedMockDb({
+      currentlyPlaying: createPlaybackState(),
+      tasks: seedColumn(12),
+    });
+    delayMockedApi();
+
+    await captureScenario(
+      "dashboard-load",
+      async () => {
+        renderBoard(true);
+
+        await expect.element(page.getByText("New 01").first()).toBeVisible();
+        await expect.element(page.getByRole("button", { name: "Save" })).toBeVisible();
+      },
+      budget,
+    );
+  }, 20_000);
+
+  it("loads one more page within budget", async () => {
+    seedMockDb({ tasks: seedColumn(12) });
+
+    renderBoard();
+    await expect.element(page.getByText("New 01").first()).toBeVisible();
+
+    await captureScenario(
+      "tasks-load-more",
+      async () => {
+        columnButton("New", "Load more")?.click();
+
+        await expect.element(page.getByText("New 11").first()).toBeVisible();
+      },
+      budget,
+    );
+  }, 20_000);
+
+  it("updates a note within budget", async () => {
+    seedMockDb({
+      tasks: [
+        createTask({ id: "task-1", note: null, rate: null, status: STATUS_NEW }),
+        createTask({ id: "task-2", title: "Kid A", status: STATUS_NEW }),
+      ],
+    });
+
+    renderBoard();
+    await page.getByRole("button", { name: "Update" }).first().click();
+
+    await captureScenario(
+      "tasks-update-note",
+      async () => {
+        const dialog = openDialog();
+        await dialog.getByLabelText("Note").fill("Best song");
+        await dialog.getByLabelText("Rate").fill("7");
+        await dialog.getByRole("button", { name: "Update" }).click();
+
+        await expect
+          .poll(() => cardWithTitle("In Rainbows")?.textContent, poll)
+          .toContain("Best song");
+      },
+      budget,
+    );
+  }, 20_000);
+
+  it("moves a task across columns within budget", async () => {
+    seedMockDb({
+      tasks: [createTask({ id: "task-1", title: "Kid A", status: STATUS_NEW })],
+    });
+
+    renderBoard();
+    await page.getByRole("button", { name: "Update" }).first().click();
+
+    await captureScenario(
+      "tasks-move-status",
+      async () => {
+        const dialog = openDialog();
+        await dialog.getByLabelText("Status").selectOptions(STATUS_REVIEWED);
+        await dialog.getByRole("button", { name: "Update" }).click();
+
+        await expect.poll(() => columnText("Reviewed"), poll).toContain("Kid A");
+      },
+      budget,
+    );
+  }, 20_000);
+
+  it("reshuffles one column within budget", async () => {
+    seedMockDb({ tasks: seedColumn(12) });
+
+    renderBoard();
+    await expect.element(page.getByRole("heading", { name: "New" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Load more" })).toBeVisible();
+
+    // The reshuffle reloads the column from the server. Answer with the same
+    // items and `hasNext: false`, so the "Load more" control disappearing is the
+    // landing signal without inventing a new optimistic item.
+    worker.use(
+      http.get("/api/tasks", ({ request }) => {
+        const url = new URL(request.url);
+        const status = url.searchParams.get("status");
+        const pageNumber = Number(url.searchParams.get("page") ?? 0);
+        const tasks = getMockDb().tasks.filter((task) => task.status === status);
+        const start = pageNumber * TASKS_PAGE_SIZE;
+
+        return HttpResponse.json({
+          hasNext: false,
+          items: tasks.slice(start, start + TASKS_PAGE_SIZE),
+        });
+      }),
+    );
+
+    await captureScenario(
+      "tasks-shuffle",
+      async () => {
+        columnButton("New", "Shuffle")?.click();
+
+        await expect
+          .poll(() => page.getByRole("button", { name: "Load more" }).elements().length, poll)
+          .toBe(0);
+      },
+      budget,
+    );
+  }, 20_000);
 });

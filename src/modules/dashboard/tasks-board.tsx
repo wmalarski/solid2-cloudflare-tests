@@ -1,6 +1,5 @@
 import {
   action,
-  createMemo,
   createSignal,
   createUniqueId,
   For,
@@ -102,7 +101,7 @@ type ColumnLoadMoreProps = {
 const ColumnLoadMore: Component<ColumnLoadMoreProps> = (props) => {
   const { t } = useI18n();
 
-  const isLoading = createMemo(() => isPending(() => props.column.resource.items));
+  const isLoading = () => isPending(() => props.column.resource.items);
 
   return (
     <Show when={props.column.resource.hasNext}>

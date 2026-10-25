@@ -121,6 +121,25 @@ The same worker is wired into the `ui` project, so unit tests can opt into API
 mocking when needed. See `src/modules/dashboard/tasks-board.test.tsx` for a
 worked example.
 
+### Reactivity diagnostics
+
+The dashboard has an evidence-loop suite that captures Solid's dev diagnostic
+and attribution channels with `@solidjs/diagnostics` and enforces re-run budgets
+checked in as `reactive-budget.json`:
+
+```bash
+pnpm test-integration  # includes the budgeted scenarios in src/modules/dashboard/task-actions.test.tsx
+```
+
+It asserts zero diagnostics, zero wasted recomputes, and per-scope re-run caps
+for loading the dashboard, paging, updating, moving, and reshuffling tasks.
+Add a scenario with `captureScenario` from `~/testing`, name it, and add the
+matching entry to `reactive-budget.json`; an unbudgeted scenario fails.
+
+The dev server exposes the same channels at `/__solid/diagnostics`
+(`GET` status; `POST {"method":"begin"|"end"|"whyDidRun"|"costs"}`) while
+`solid({ diagnostics: true })` is enabled.
+
 ### End-to-end tests (Playwright)
 
 Real-browser E2E tests live in `e2e/` and run with

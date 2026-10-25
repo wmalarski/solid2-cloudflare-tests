@@ -15,7 +15,7 @@ export const SignOutButton: Component = () => {
 
     yield authClient.signOut();
 
-    yield refresh(authContext);
+    yield refresh(authContext.session);
   });
 
   return (
