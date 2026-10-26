@@ -1,6 +1,5 @@
 import {
   action,
-  createOptimistic,
   createSignal,
   createUniqueId,
   For,
@@ -12,9 +11,10 @@ import {
 } from "solid-js";
 import type { TaskStatus } from "./primitives/validation";
 import {
+  createSelectTasksResource,
   useTasksContext,
+  type TaskPageStateEntry,
   type TaskResourceItem,
-  type TasksColumnResource,
 } from "./data-contexts/tasks-context";
 import { BOOKMARK_STATUSES } from "./primitives/constansts";
 import { Card, CardActions, CardBody, CardDescription, CardTitle } from "~/ui/card/card";
@@ -40,7 +40,7 @@ import { parseImages, parseSimplifiedArtist } from "./primitives/parsers";
 import * as v from "valibot";
 import { TaskFields, taskFieldsSchema } from "./task-fields";
 import { parseFormValidationError, transformFormData, type FormIssues } from "~/ui/utils/forms";
-import type { ComponentProps } from "@solidjs/web";
+import type { ComponentProps, JSX } from "@solidjs/web";
 import { PencilIcon } from "~/ui/icons/pencil-icon";
 import { Button } from "~/ui/button/button";
 
@@ -49,6 +49,8 @@ import { InfoRowContainer, InfoRowItem } from "~/ui/info-row/info-row";
 import { TaskDetailsDialog } from "./currently-playing-section/details-dialog";
 import { StartTaskPlaybackButton } from "./primitives/start-playback-button";
 import { Skeleton } from "~/ui/skeleton/skeleton";
+
+type FormSubmitEvent = Parameters<JSX.EventHandler<HTMLFormElement, SubmitEvent>>[0];
 
 export const TasksBoard: Component = () => {
   return (
@@ -86,38 +88,48 @@ const TasksColumn: Component<TasksColumnProps> = (props) => {
           {t("task.shuffle")}
         </Button>
       </div>
+
       <Loading fallback={<SkeletonFragment />}>
-        <TaskColumnFragment tasks={tasksColumn().resource.items} />
-        <ColumnLoadMore column={tasksColumn()} labelledBy={headingId} />
+        <For each={tasksColumn().pageEntries} keyed={(entry) => entry.page}>
+          {(entry) => (
+            <TaskColumnLoader entry={entry()} labelledBy={headingId} status={props.status} />
+          )}
+        </For>
       </Loading>
     </div>
   );
 };
 
-type ColumnLoadMoreProps = {
-  column: TasksColumnResource;
+type TaskColumnLoaderProps = {
+  status: TaskStatus;
   labelledBy: string;
+  entry: TaskPageStateEntry;
 };
 
-const ColumnLoadMore: Component<ColumnLoadMoreProps> = (props) => {
-  const { t } = useI18n();
+const TaskColumnLoader: Component<TaskColumnLoaderProps> = (props) => {
+  const tasksContext = useTasksContext();
 
-  const isLoading = () => isPending(() => props.column.resource.items);
+  const tasks = createSelectTasksResource(() => ({
+    revision: props.entry.revision,
+    page: props.entry.page,
+    startSeed: props.entry.startSeed,
+    status: props.status,
+  }));
+
+  const isLast = () => props.entry.page === tasksContext.columns[props.status].pageCount() - 1;
+  const isLoadingMore = () => isPending(() => tasksContext.columns[props.status].pageCount());
 
   return (
-    <Show when={props.column.resource.hasNext}>
-      <div class="flex justify-center" role="group" aria-labelledby={props.labelledBy}>
-        <Button
-          disabled={isLoading()}
-          isLoading={isLoading()}
-          onClick={props.column.loadMore}
-          size="sm"
-          variant="outline"
-        >
-          {t("common.loadMore")}
-        </Button>
-      </div>
-    </Show>
+    <>
+      <TaskColumnFragment tasks={tasks.items} />
+      <Show when={isLast() && tasks.hasNext}>
+        <ColumnLoadMore
+          labelledBy={props.labelledBy}
+          status={props.status}
+          isLoading={isLoadingMore()}
+        />
+      </Show>
+    </>
   );
 };
 
@@ -132,6 +144,36 @@ const TaskColumnFragment: Component<TaskColumnFragmentProps> = (props) => {
         {(task) => <TaskColumnItem task={task()} />}
       </For>
     </ul>
+  );
+};
+
+type ColumnLoadMoreProps = {
+  status: TaskStatus;
+  labelledBy: string;
+  isLoading: boolean;
+};
+
+const ColumnLoadMore: Component<ColumnLoadMoreProps> = (props) => {
+  const { t } = useI18n();
+
+  const tasksContext = useTasksContext();
+
+  const onClick = () => {
+    tasksContext.columns[props.status].loadMore();
+  };
+
+  return (
+    <div class="flex justify-center" role="group" aria-labelledby={props.labelledBy}>
+      <Button
+        disabled={props.isLoading}
+        isLoading={props.isLoading}
+        onClick={onClick}
+        size="sm"
+        variant="outline"
+      >
+        {t("common.loadMore")}
+      </Button>
+    </div>
   );
 };
 
@@ -189,9 +231,6 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
 
   const onSave = action(function* () {
     const status = props.task.status as TaskStatus;
-    tasksContext.deleteTask(status, props.task.id);
-
-    closeDialog(dialogId);
 
     yield parseResponse(
       honoClient.api.tasks[":taskId"].$delete({
@@ -201,6 +240,8 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
 
     const tasksColumn = tasksContext.columns[status];
     yield tasksColumn.reload();
+
+    closeDialog(dialogId);
   });
 
   return (
@@ -231,7 +272,7 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
   const formId = createUniqueId();
   const dialogId = createUniqueId();
 
-  const onSuccess = () => {
+  const onSubmitEnd = () => {
     closeDialog(dialogId);
   };
 
@@ -245,7 +286,7 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
         <DialogBox>
           <DialogTitle>{t("task.update.title")}</DialogTitle>
           <DialogDescription>{t("task.update.description")}</DialogDescription>
-          <UpdateTaskForm onSubmitStart={onSuccess} task={props.task} formId={formId} />
+          <UpdateTaskForm onSubmitEnd={onSubmitEnd} task={props.task} formId={formId} />
           <DialogActions>
             <DialogClose />
             <Button color="primary" form={formId} type="submit">
@@ -262,7 +303,7 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
 type UpdateTaskFormProps = {
   formId: string;
   task: TaskResourceItem;
-  onSubmitStart: () => void;
+  onSubmitEnd: () => void;
 };
 
 const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
@@ -270,13 +311,10 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
   const tasksContext = useTasksContext();
 
   const [issues, setIssues] = createSignal<FormIssues>();
+  const [isSubmitting, setIsSubmitting] = createSignal(false);
 
-  const [isPending, setIsPending] = createOptimistic(false);
-
-  const onSubmit: ComponentProps<"form">["onSubmit"] = action(function* (event) {
+  const submit = action(function* (event: FormSubmitEvent) {
     event.preventDefault();
-
-    setIsPending(true);
 
     const formData = new FormData(event.currentTarget);
     const parsed = v.safeParse(
@@ -290,8 +328,6 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
     }
 
     const status = props.task.status as TaskStatus;
-    tasksContext.updateTask(status, { ...parsed.output, taskId: props.task.id });
-    props.onSubmitStart();
 
     yield parseResponse(
       honoClient.api.tasks[":taskId"].$put({
@@ -305,11 +341,18 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
     if (status !== parsed.output.status) {
       yield tasksContext.columns[parsed.output.status].reload();
     }
-  });
+
+    props.onSubmitEnd();
+  }) as (event: FormSubmitEvent) => Promise<void>;
+
+  const onSubmit: ComponentProps<"form">["onSubmit"] = (event) => {
+    setIsSubmitting(true);
+    void submit(event).finally(() => setIsSubmitting(false));
+  };
 
   return (
     <form onSubmit={onSubmit} id={props.formId}>
-      <TaskFields pending={isPending()} initialValues={props.task} issues={issues()} />
+      <TaskFields pending={isSubmitting()} initialValues={props.task} issues={issues()} />
     </form>
   );
 };

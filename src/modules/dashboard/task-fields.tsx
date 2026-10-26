@@ -39,7 +39,11 @@ export const TaskFields: Component<TaskFieldsProps> = (props) => {
 
       <FieldRoot name="note" isInvalid={Boolean(props.issues?.errors?.note)}>
         <FieldsetLabel>{t("task.note")}</FieldsetLabel>
-        <Input disabled={props.pending} width="full" value={props.initialValues?.note ?? ""} />
+        <Input
+          disabled={props.pending}
+          width="full"
+          defaultValue={props.initialValues?.note ?? ""}
+        />
         <FieldError message={props.issues?.errors?.note} />
       </FieldRoot>
 
@@ -52,21 +56,23 @@ export const TaskFields: Component<TaskFieldsProps> = (props) => {
           max="10"
           step="0.1"
           width="full"
-          value={props.initialValues?.rate ?? ""}
+          defaultValue={props.initialValues?.rate ?? ""}
         />
         <FieldError message={props.issues?.errors?.rate} />
       </FieldRoot>
 
       <FieldRoot name="status" isInvalid={Boolean(props.issues?.errors?.status)}>
         <FieldsetLabel>{t("task.status")}</FieldsetLabel>
-        <Select
-          disabled={props.pending}
-          required={true}
-          class="w-full"
-          value={props.initialValues?.status ?? STATUS_IN_PROGRESS}
-        >
+        <Select disabled={props.pending} required={true} class="w-full">
           <For each={BOOKMARK_STATUSES}>
-            {(status) => <option value={status}>{statusTranslations(status)}</option>}
+            {(status) => (
+              <option
+                value={status}
+                selected={status === (props.initialValues?.status ?? STATUS_IN_PROGRESS)}
+              >
+                {statusTranslations(status)}
+              </option>
+            )}
           </For>
         </Select>
         <FieldError message={props.issues?.errors?.status} />

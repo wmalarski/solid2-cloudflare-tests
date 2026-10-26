@@ -1,5 +1,5 @@
-import type { ComponentProps } from "@solidjs/web";
-import { action, createOptimistic, createSignal, createUniqueId, type Component } from "solid-js";
+import type { ComponentProps, JSX } from "@solidjs/web";
+import { action, createSignal, createUniqueId, type Component } from "solid-js";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { TaskFields, taskFieldsSchema } from "./task-fields";
 import { parseFormValidationError, transformFormData, type FormIssues } from "~/ui/utils/forms";
@@ -22,6 +22,8 @@ import { Button } from "~/ui/button/button";
 import { parseResponse } from "hono/client";
 import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
 
+type FormSubmitEvent = Parameters<JSX.EventHandler<HTMLFormElement, SubmitEvent>>[0];
+
 type InsertTaskDialogProps = {
   album: SimplifiedAlbum;
 };
@@ -32,7 +34,7 @@ export const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
   const formId = createUniqueId();
   const dialogId = createUniqueId();
 
-  const onSubmitStart = () => {
+  const onSubmitEnd = () => {
     closeDialog(dialogId);
   };
 
@@ -46,7 +48,7 @@ export const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
         <DialogBox>
           <DialogTitle>{t("currentlyPlaying.addTask.title")}</DialogTitle>
           <DialogDescription>{t("currentlyPlaying.addTask.description")}</DialogDescription>
-          <InsertTaskForm album={props.album} formId={formId} onSubmitStart={onSubmitStart} />
+          <InsertTaskForm album={props.album} formId={formId} onSubmitEnd={onSubmitEnd} />
           <DialogActions>
             <DialogClose />
             <Button color="primary" form={formId} type="submit">
@@ -63,7 +65,7 @@ export const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
 type InsertTaskFormProps = {
   formId: string;
   album: SimplifiedAlbum;
-  onSubmitStart: () => void;
+  onSubmitEnd: () => void;
 };
 
 const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
@@ -71,12 +73,10 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
   const tasksContext = useTasksContext();
 
   const [issues, setIssues] = createSignal<FormIssues>();
-  const [isPending, setIsPending] = createOptimistic(false);
+  const [isSubmitting, setIsSubmitting] = createSignal(false);
 
-  const onSubmit: ComponentProps<"form">["onSubmit"] = action(function* (event) {
+  const submit = action(function* (event: FormSubmitEvent) {
     event.preventDefault();
-
-    setIsPending(true);
 
     const formData = new FormData(event.currentTarget);
     const parsed = v.safeParse(
@@ -89,22 +89,28 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
       return;
     }
 
-    const task = tasksContext.insertAlbumAsTask({ album: props.album, ...parsed.output });
-    props.onSubmitStart();
-
     yield parseResponse(
       honoClient.api.tasks.$post({
-        json: { albumId: props.album.id, ...parsed.output, taskId: task.id },
+        json: { albumId: props.album.id, ...parsed.output, taskId: crypto.randomUUID() },
       }),
     );
 
     const status = parsed.output.status;
     yield tasksContext.columns[status].reload();
-  });
+
+    props.onSubmitEnd();
+  }) as (event: FormSubmitEvent) => Promise<void>;
+
+  // Process affordance, not a guess at server data: write it from the event
+  // handler so it shows now, and clear it when the action settles.
+  const onSubmit: ComponentProps<"form">["onSubmit"] = (event) => {
+    setIsSubmitting(true);
+    void submit(event).finally(() => setIsSubmitting(false));
+  };
 
   return (
     <form onSubmit={onSubmit} id={props.formId}>
-      <TaskFields pending={isPending()} issues={issues()} />
+      <TaskFields pending={isSubmitting()} issues={issues()} />
     </form>
   );
 };
