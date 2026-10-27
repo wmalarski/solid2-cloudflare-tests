@@ -6,6 +6,9 @@
     "A failure here is a regression: capture the artifact, read the causes, fix the code.",
     "Budgets are Chromium-browser mode counts from `pnpm test`; raise one deliberately,",
     "in the change that adds the work.",
+    "`tasks-update-note` and `tasks-move-status` allow OPTIMISTIC_REVERTED: the submit",
+    "button's createOptimistic(false) saving flag shows true during the action and reverts",
+    "to false when it settles, which is the intended lifecycle of that affordance.",
     "Total re-run counts include framework internals and move a few runs with machine",
     "timing under load, so they carry headroom. The strict gates are the diagnostic",
     "channel, zero waste, and the per-scope caps on the app's own computations."
@@ -30,7 +33,7 @@
       }
     },
     "tasks-update-note": {
-      "allow": [],
+      "allow": ["OPTIMISTIC_REVERTED"],
       "maxReruns": 30,
       "maxWastedRuns": 0,
       "scopes": {
@@ -38,7 +41,7 @@
       }
     },
     "tasks-move-status": {
-      "allow": [],
+      "allow": ["OPTIMISTIC_REVERTED"],
       "maxReruns": 30,
       "maxWastedRuns": 0,
       "scopes": {

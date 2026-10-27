@@ -1,5 +1,6 @@
 import {
   action,
+  createOptimistic,
   createSignal,
   createUniqueId,
   For,
@@ -40,7 +41,7 @@ import { parseImages, parseSimplifiedArtist } from "./primitives/parsers";
 import * as v from "valibot";
 import { TaskFields, taskFieldsSchema } from "./task-fields";
 import { parseFormValidationError, transformFormData, type FormIssues } from "~/ui/utils/forms";
-import type { ComponentProps, JSX } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import { PencilIcon } from "~/ui/icons/pencil-icon";
 import { Button } from "~/ui/button/button";
 
@@ -229,20 +230,32 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
   const honoClient = useHonoClientContext();
   const tasksContext = useTasksContext();
 
-  const onSave = action(function* () {
-    const status = props.task.status as TaskStatus;
+  const [submitting, setSubmitting] = createOptimistic(false);
 
-    yield parseResponse(
-      honoClient.api.tasks[":taskId"].$delete({
-        param: { taskId: props.task.id },
-      }),
-    );
+  const deleteTask = action(function* () {
+    setSubmitting(true);
 
-    const tasksColumn = tasksContext.columns[status];
-    yield tasksColumn.reload();
+    try {
+      const status = props.task.status as TaskStatus;
 
-    closeDialog(dialogId);
+      yield parseResponse(
+        honoClient.api.tasks[":taskId"].$delete({
+          param: { taskId: props.task.id },
+        }),
+      );
+
+      const tasksColumn = tasksContext.columns[status];
+      yield tasksColumn.reload();
+
+      closeDialog(dialogId);
+    } finally {
+      setSubmitting(false);
+    }
   });
+
+  const onSave = () => {
+    void deleteTask();
+  };
 
   return (
     <>
@@ -254,6 +267,7 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
         dialogId={dialogId}
         description={t("task.delete.description")}
         title={t("task.delete.title")}
+        isLoading={submitting()}
         onSave={onSave}
         submitColor="warning"
         submitLabel={t("common.delete")}
@@ -272,7 +286,17 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
   const formId = createUniqueId();
   const dialogId = createUniqueId();
 
+  const [submitting, setSubmitting] = createOptimistic(false);
+
+  const onSubmitStart = () => {
+    setSubmitting(true);
+  };
+
   const onSubmitEnd = () => {
+    setSubmitting(false);
+  };
+
+  const onSubmitSuccess = () => {
     closeDialog(dialogId);
   };
 
@@ -286,10 +310,22 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
         <DialogBox>
           <DialogTitle>{t("task.update.title")}</DialogTitle>
           <DialogDescription>{t("task.update.description")}</DialogDescription>
-          <UpdateTaskForm onSubmitEnd={onSubmitEnd} task={props.task} formId={formId} />
+          <UpdateTaskForm
+            formId={formId}
+            onSubmitStart={onSubmitStart}
+            onSubmitEnd={onSubmitEnd}
+            onSubmitSuccess={onSubmitSuccess}
+            task={props.task}
+          />
           <DialogActions>
             <DialogClose />
-            <Button color="primary" form={formId} type="submit">
+            <Button
+              color="primary"
+              disabled={submitting()}
+              form={formId}
+              isLoading={submitting()}
+              type="submit"
+            >
               {t("common.update")}
             </Button>
           </DialogActions>
@@ -303,7 +339,9 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
 type UpdateTaskFormProps = {
   formId: string;
   task: TaskResourceItem;
+  onSubmitStart: () => void;
   onSubmitEnd: () => void;
+  onSubmitSuccess: () => void;
 };
 
 const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
@@ -311,48 +349,47 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
   const tasksContext = useTasksContext();
 
   const [issues, setIssues] = createSignal<FormIssues>();
-  const [isSubmitting, setIsSubmitting] = createSignal(false);
 
-  const submit = action(function* (event: FormSubmitEvent) {
+  const onSubmit = action(function* (event: FormSubmitEvent) {
     event.preventDefault();
+    props.onSubmitStart();
 
-    const formData = new FormData(event.currentTarget);
-    const parsed = v.safeParse(
-      transformFormData(taskFieldsSchema, { numbers: ["rate"] }),
-      formData,
-    );
+    try {
+      const formData = new FormData(event.currentTarget);
+      const parsed = v.safeParse(
+        transformFormData(taskFieldsSchema, { numbers: ["rate"] }),
+        formData,
+      );
 
-    if (!parsed.success) {
-      setIssues(parseFormValidationError(parsed.issues));
-      return;
+      if (!parsed.success) {
+        setIssues(parseFormValidationError(parsed.issues));
+        return;
+      }
+
+      const status = props.task.status as TaskStatus;
+
+      yield parseResponse(
+        honoClient.api.tasks[":taskId"].$put({
+          param: { taskId: props.task.id },
+          json: parsed.output,
+        }),
+      );
+
+      yield tasksContext.columns[status].reload();
+
+      if (status !== parsed.output.status) {
+        yield tasksContext.columns[parsed.output.status].reload();
+      }
+
+      props.onSubmitSuccess();
+    } finally {
+      props.onSubmitEnd();
     }
-
-    const status = props.task.status as TaskStatus;
-
-    yield parseResponse(
-      honoClient.api.tasks[":taskId"].$put({
-        param: { taskId: props.task.id },
-        json: parsed.output,
-      }),
-    );
-
-    yield tasksContext.columns[status].reload();
-
-    if (status !== parsed.output.status) {
-      yield tasksContext.columns[parsed.output.status].reload();
-    }
-
-    props.onSubmitEnd();
-  }) as (event: FormSubmitEvent) => Promise<void>;
-
-  const onSubmit: ComponentProps<"form">["onSubmit"] = (event) => {
-    setIsSubmitting(true);
-    void submit(event).finally(() => setIsSubmitting(false));
-  };
+  });
 
   return (
     <form onSubmit={onSubmit} id={props.formId}>
-      <TaskFields pending={isSubmitting()} initialValues={props.task} issues={issues()} />
+      <TaskFields initialValues={props.task} issues={issues()} />
     </form>
   );
 };

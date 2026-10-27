@@ -36,10 +36,11 @@ export const AlertDialog: Component<AlertDialogProps> = (props) => {
           <DialogClose />
           <Button
             color={props.submitColor ?? "primary"}
+            disabled={props.isLoading}
             form={props.formId}
+            isLoading={props.isLoading}
             onClick={props.onSave}
             type={props.onSave ? "button" : "submit"}
-            isLoading={props.isLoading}
           >
             {props.submitLabel ?? t("common.save")}
           </Button>

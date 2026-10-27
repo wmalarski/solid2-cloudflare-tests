@@ -85,6 +85,9 @@ const seedColumn = (count: number) =>
 /** Network latency the mocked API serves, so `Loading` fallbacks are real waits. */
 const MOCK_LATENCY_MS = 200;
 
+/** Long enough that the in-flight assertions cannot race the mocked round-trip. */
+const IN_FLIGHT_MS = 500;
+
 /** Serves the mocked API with latency so the board's `Loading` boundaries wait. */
 const delayMockedApi = () => {
   worker.use(
@@ -157,6 +160,98 @@ describe("task actions", () => {
         return card ? infoValue(card, "Rate") : null;
       }, poll)
       .toBe("7");
+  });
+
+  it("shows the update button's loading state while saving", async () => {
+    seedMockDb({
+      tasks: [createTask({ id: "task-1", note: null, rate: null, status: STATUS_NEW })],
+    });
+
+    worker.use(
+      http.put("/api/tasks/:taskId", async ({ params, request }) => {
+        await delay(IN_FLIGHT_MS);
+
+        const { note } = (await request.json()) as { note?: string };
+        const task = getMockDb().tasks.find((candidate) => candidate.id === params.taskId)!;
+        if (note !== undefined) task.note = note;
+
+        return HttpResponse.json(task);
+      }),
+    );
+
+    renderBoard();
+
+    await page.getByRole("button", { name: "Update" }).first().click();
+
+    const dialog = openDialog();
+    await dialog.getByLabelText("Note").fill("Best song");
+    await dialog.getByLabelText("Rate").fill("7");
+
+    const submit = dialog.getByRole("button", { name: "Update" });
+    await submit.click();
+
+    // The dialog's submit button sits outside the form, so it only shows the
+    // spinner when the form's submitting state is shared with it.
+    await expect.element(submit).toHaveClass("after:loading");
+    await expect.element(submit).toBeDisabled();
+
+    await expect.poll(() => document.querySelector("dialog[open]"), poll).toBeNull();
+    await expect.poll(() => cardWithTitle("In Rainbows")?.textContent, poll).toContain("Best song");
+  });
+
+  it("shows the save button's loading state while inserting", async () => {
+    seedMockDb({ currentlyPlaying: createPlaybackState(), tasks: [] });
+
+    worker.use(
+      http.post("/api/tasks", async () => {
+        await delay(IN_FLIGHT_MS);
+
+        return HttpResponse.json({}, { status: 201 });
+      }),
+    );
+
+    renderBoard(true);
+
+    await expect.element(page.getByRole("button", { name: "Save" })).toBeVisible();
+    await page.getByRole("button", { name: "Save" }).click();
+
+    const dialog = openDialog();
+    await dialog.getByLabelText("Note").fill("Great record");
+    await dialog.getByLabelText("Rate").fill("9");
+
+    const save = dialog.getByRole("button", { name: "Save" });
+    await save.click();
+
+    await expect.element(save).toHaveClass("after:loading");
+    await expect.element(save).toBeDisabled();
+
+    await expect.poll(() => document.querySelector("dialog[open]"), poll).toBeNull();
+  });
+
+  it("shows the delete button's loading state while removing", async () => {
+    seedMockDb({ tasks: [createTask({ id: "task-1", title: "Kid A", status: STATUS_NEW })] });
+
+    worker.use(
+      http.delete("/api/tasks/:taskId", async () => {
+        await delay(IN_FLIGHT_MS);
+
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderBoard();
+
+    await expect.poll(() => cardWithTitle("Kid A"), poll).not.toBeNull();
+    await page.getByRole("button", { name: "Delete" }).first().click();
+
+    const dialog = openDialog();
+    const remove = dialog.getByRole("button", { name: "Delete" });
+    await remove.click();
+
+    await expect.element(remove).toHaveClass("after:loading");
+    await expect.element(remove).toBeDisabled();
+
+    await expect.poll(() => document.querySelector("dialog[open]"), poll).toBeNull();
   });
 
   it("moves a task to another column when its status changes", async () => {
