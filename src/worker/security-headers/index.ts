@@ -8,6 +8,12 @@ import { securityHeadersFor } from "./policy";
  * and bodies streamed from the assets binding, whose headers are immutable.
  * Static assets do not reach the Worker (`run_worker_first` only matches
  * `/api/*`); they get the same policy from the generated `_headers` file.
+ *
+ * Deliberately not `hono/secure-headers`: that middleware writes through
+ * `context.res.headers`, which throws on the immutable headers of a `fetch`
+ * response, and its options are resolved once at construction, so it cannot
+ * make HSTS conditional on the request protocol. The policy itself stays in
+ * `./policy.ts`, shared with the `_headers` file.
  */
 export const securityHeaders = factory.createMiddleware(async (context, next) => {
   await next();

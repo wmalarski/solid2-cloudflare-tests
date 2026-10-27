@@ -251,6 +251,23 @@ generated `_headers` update from that one change. `pnpm test` unit-tests the
 policy and middleware, and `e2e/security-headers.spec.ts` asserts that the
 production preview serves the headers on the document and on `/api/*`.
 
+## Request guards
+
+Two first-party Hono middlewares sit in front of `/api/*`:
+
+- `hono/csrf`, wrapped by `src/worker/csrf/`, rejects unsafe requests whose
+  content type is form-shaped unless `Origin` and `Sec-Fetch-Site` are
+  same-origin. The API only reads JSON, but `c.req.json()` ignores the content
+  type, so a crafted `text/plain` form could otherwise reach
+  `PUT /api/player/start-resume` or `DELETE /api/tasks/:id`. JSON requests are
+  left alone: a cross-origin one needs a CORS preflight the Worker never
+  answers.
+- `hono/method-not-allowed`, wrapped by `src/worker/method-not-allowed/`, turns
+  a 404 into a 405 with an `Allow` header when the path exists for another
+  method. Unknown paths still return 404, and `/api/auth/*` answers every
+  method itself. A route group that guards every method with `.use(...)`
+  answers 401 before a 405 can be derived, so its 405 is for signed-in callers.
+
 ## Deployment
 
 Learn more about deploying your application with the [documentations](https://vite.dev/guide/static-deploy.html)

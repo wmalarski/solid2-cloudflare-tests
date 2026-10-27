@@ -23,6 +23,11 @@ const invalidContentLength = () =>
  * Bodies that arrive without a length (chunked or streamed) are buffered up to
  * the limit and rejected as soon as they cross it, so omitting the header
  * cannot bypass the check. Accepted streamed bodies are replayed downstream.
+ *
+ * Deliberately not `hono/body-limit`: that middleware parses a malformed
+ * `Content-Length` as `NaN`, which compares below the limit and lets the
+ * request through, and on overflow it returns without cancelling the request
+ * stream. Both are covered by tests here.
  */
 export const requestBodyLimit = factory.createMiddleware(async (context, next) => {
   const request = context.req.raw;
