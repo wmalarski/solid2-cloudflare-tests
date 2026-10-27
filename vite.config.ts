@@ -1,11 +1,31 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
+import type { Plugin } from "vite-plus";
 import solid from "@solidjs/vite-plugin";
 import Sonda from "sonda/vite";
 import solidV2 from "eslint-plugin-solid/configs/v2";
+import { renderHeadersFile } from "./src/worker/security-headers/policy";
 
 const ANALYZE_MODE = "analyze";
+
+/**
+ * Static assets never reach the Worker (`run_worker_first` only matches
+ * `/api/*`), so they cannot get security headers from middleware. Cloudflare
+ * reads them from a `_headers` file in the assets directory; generate it from
+ * the same policy the Worker uses instead of maintaining a second copy.
+ */
+const securityHeadersFile = (): Plugin => ({
+  name: "security-headers-file",
+  apply: "build",
+  generateBundle() {
+    if (this.environment.name !== "client") {
+      return;
+    }
+
+    this.emitFile({ type: "asset", fileName: "_headers", source: renderHeadersFile() });
+  },
+});
 
 export default defineConfig(({ command, mode }) => {
   const analyze = command === "build" && mode === ANALYZE_MODE;
@@ -33,6 +53,7 @@ export default defineConfig(({ command, mode }) => {
       }),
       tailwindcss(),
       cloudflare(),
+      securityHeadersFile(),
       ...(analyze ? [Sonda({ open: false }) as any] : []),
     ],
     build: {

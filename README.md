@@ -218,6 +218,39 @@ skips its assertions and prints a warning. Field data comes from the RUM setup
 All browser-mode projects need a Playwright browser once:
 `pnpm exec playwright install chromium`.
 
+## Security headers
+
+The app sends a strict security header set on both delivery paths:
+
+- **Static assets and the HTML document** are served directly by Cloudflare,
+  never reaching the Worker (`run_worker_first` only matches `/api/*`). They get
+  their headers from a `_headers` file in `dist/client`, generated at build time
+  by the `securityHeadersFile` plugin in `vite.config.ts`.
+- **Worker responses** (`/api/*`, error responses and anything proxied from the
+  assets binding) get the same headers from
+  `src/worker/security-headers/index.ts`, which runs after the handler so it can
+  also decorate streamed bodies.
+
+`src/worker/security-headers/policy.ts` is the single source of truth:
+
+- `Content-Security-Policy` — same-origin scripts, styles and connections;
+  `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`.
+  `img-src` additionally allows `data:` and `https://i.scdn.co` for album
+  artwork. Dev builds relax `script-src`/`style-src`/`connect-src` so Vite HMR
+  keeps working.
+- `Strict-Transport-Security` — one year, `includeSubDomains`. The Worker only
+  sends it on HTTPS requests; the `_headers` file always includes it.
+- `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`,
+  `Cross-Origin-Opener-Policy`/`Cross-Origin-Resource-Policy`, a restrictive
+  `Permissions-Policy`, and `X-XSS-Protection: 0`.
+
+CSP is deliberately strict: add every new external origin (API, font, image
+host) to the matching directive in `policy.ts`. Both delivery paths and the
+generated `_headers` update from that one change. `pnpm test` unit-tests the
+policy and middleware, and `e2e/security-headers.spec.ts` asserts that the
+production preview serves the headers on the document and on `/api/*`.
+
 ## Deployment
 
 Learn more about deploying your application with the [documentations](https://vite.dev/guide/static-deploy.html)
