@@ -13,9 +13,9 @@ minimumReleaseAgeExclude:
   - "@cloudflare/workerd-linux-arm64@1.20260611.1 || 1.20260921.1"
   - "@cloudflare/workerd-windows-64@1.20260611.1 || 1.20260921.1"
   - "@types/node@25.9.3"
-  - miniflare@4.20260611.0 || 5.20260911.0-alpha || 5.20260921.0-alpha
+  - miniflare@4.20260611.0 || 5.20260911.0-alpha || 5.20260921.0-alpha || 5.20261023.1-beta
   - workerd@1.20260611.1 || 1.20260921.1
-  - wrangler@4.100.0 || 4.131.1 || 4.136.1
+  - wrangler@4.100.0 || 4.131.1 || 4.136.1 || 4.154.0
   - "@dom-expressions/babel-plugin-jsx@0.50.0-next.22"
   - "@dom-expressions/jsx-compiler-darwin-arm64@0.50.0-next.22"
   - "@dom-expressions/jsx-compiler-darwin-x64@0.50.0-next.22"
@@ -52,6 +52,19 @@ minimumReleaseAgeExclude:
   - drizzle-kit@0.31.11
   - drizzle-orm@0.45.3
   - knip@6.42.0
+  - "@better-auth/core@1.7.14"
+  - "@better-auth/drizzle-adapter@1.7.14"
+  - "@better-auth/kysely-adapter@1.7.14"
+  - "@better-auth/memory-adapter@1.7.14"
+  - "@better-auth/mongo-adapter@1.7.14"
+  - "@better-auth/prisma-adapter@1.7.14"
+  - "@better-auth/telemetry@1.7.14"
+  - "@storybook/addon-a11y@10.6.5"
+  - "@storybook/addon-docs@10.6.5"
+  - "@storybook/addon-vitest@10.6.5"
+  - "@storybook/react-dom-shim@10.6.5"
+  - better-auth@1.7.14
+  - storybook@10.6.5
 overrides:
   vite@*: "catalog:"
 peerDependencyRules:

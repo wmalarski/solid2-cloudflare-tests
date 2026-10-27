@@ -22,6 +22,26 @@ export const initBetterAuth = ({ config, db }: InitBetterAuthArgs) => {
         scope: ["user-read-currently-playing", "user-modify-playback-state"],
       },
     },
+    advanced: {
+      ipAddress: {
+        // Cloudflare terminates the connection and sets CF-Connecting-IP at the
+        // edge; it does not add X-Forwarded-For, which is the only header Better
+        // Auth trusts by default. Without this every request shares one
+        // "no-trusted-ip" bucket.
+        ipAddressHeaders: ["cf-connecting-ip"],
+      },
+    },
+    rateLimit: {
+      // Better Auth only turns this on when NODE_ENV === "production", and a
+      // Worker has no runtime NODE_ENV (it is statically replaced at build time
+      // and the Vite build does not do that), so the default was off in
+      // production. Enable it explicitly instead of depending on NODE_ENV.
+      enabled: true,
+      // Counters are per isolate: they raise the cost of brute forcing an auth
+      // endpoint, but they do not coordinate across Cloudflare's edge. Keep an
+      // edge rate limiting rule in front of /api/auth/* for a global quota.
+      storage: "memory",
+    },
   });
 };
 
