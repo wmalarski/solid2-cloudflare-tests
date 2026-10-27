@@ -128,16 +128,29 @@ worked example.
 
 The dashboard has an evidence-loop suite that captures Solid's dev diagnostic
 and attribution channels with `@solidjs/diagnostics` and enforces re-run budgets
-checked in as `reactive-budget.json`:
+checked in next to the test that captures them:
 
 ```bash
 pnpm test-integration  # includes the budgeted scenarios in src/modules/dashboard/task-actions.test.tsx
 ```
 
 It asserts zero diagnostics, zero wasted recomputes, and per-scope re-run caps
-for loading the dashboard, paging, updating, moving, and reshuffling tasks.
-Add a scenario with `captureScenario` from `~/testing`, name it, and add the
-matching entry to `reactive-budget.json`; an unbudgeted scenario fails.
+for loading the dashboard, paging, updating, moving, and reshuffling tasks. Add a
+scenario with `captureScenario` from `~/testing`, name it with a string literal,
+and add the matching entry to the test file's budget:
+
+```
+src/modules/dashboard/task-actions.test.tsx        # captures the scenarios
+src/modules/dashboard/task-actions.budget.json    # budgets for that file only
+```
+
+Load the file with `loadBudgetFile` from `~/testing`; an unbudgeted scenario
+still fails loudly, but only against that test file's budgets. Keeping one small
+budget per test file means adding tests grows the suite instead of a shared
+monolith, and a change touches one reviewable JSON file. `pnpm test` also runs
+`src/testing/reactive-budgets.test.ts`, which fails if a budget file has no
+matching test, a test that captures scenarios has no budget, or the budget's
+scenario names and the test's `captureScenario` calls disagree.
 
 The dev server exposes the same channels at `/__solid/diagnostics`
 (`GET` status; `POST {"method":"begin"|"end"|"whyDidRun"|"costs"}`) while

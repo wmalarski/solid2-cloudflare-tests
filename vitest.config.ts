@@ -73,7 +73,11 @@ export default defineConfig({
         },
         test: {
           name: "worker",
-          include: ["src/worker/**/*.test.ts", "src/performance/**/*.test.ts"],
+          include: [
+            "src/worker/**/*.test.ts",
+            "src/performance/**/*.test.ts",
+            "src/testing/**/*.test.ts",
+          ],
           environment: "node",
         },
       },

@@ -1,12 +1,11 @@
-import { parseBudgetFile } from "@solidjs/diagnostics";
 import { delay, HttpResponse, http } from "msw";
 import { Loading } from "solid-js";
 import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import { captureScenario, renderWithProviders } from "~/testing";
+import { captureScenario, loadBudgetFile, renderWithProviders } from "~/testing";
 import { seedMockDb, worker } from "~/testing/msw";
 import { getMockDb } from "~/testing/msw/db";
-import budgetFile from "../../../reactive-budget.json";
+import budgetFile from "./task-actions.budget.json";
 import {
   STATUS_IN_PROGRESS,
   STATUS_NEW,
@@ -19,7 +18,7 @@ import { CurrentlyPlayingSection } from "./currently-playing-section/currently-p
 import { TasksBoard } from "./tasks-board";
 import { createPlaybackState, createTask } from "./tests/fixtures";
 
-const budget = parseBudgetFile(JSON.stringify(budgetFile));
+const budget = loadBudgetFile(budgetFile);
 
 /** The `<dialog>` currently in the top layer; closed dialogs stay hidden. */
 const openDialog = () => page.getByRole("dialog");
@@ -306,11 +305,12 @@ describe("task actions", () => {
 
 /**
  * The same actions, captured through Solid's dev diagnostic and attribution
- * channels and enforced against the checked-in `reactive-budget.json`.
+ * channels and enforced against the co-located `task-actions.budget.json`.
  *
  * Each test is one user-visible interaction. `captureScenario` fails with the
  * offending diagnostics or re-runs as evidence; the scenario name is the
- * budget key, so a scenario without a budget fails loudly.
+ * budget key in this file's budget, so a scenario without a budget fails
+ * loudly.
  */
 describe("reactive re-run budgets", () => {
   it("loads the dashboard within budget", async () => {

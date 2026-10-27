@@ -11,8 +11,9 @@ import {
  *
  * The artifact itself is the evidence: a failure prints the offending
  * diagnostics or re-runs, and `artifactToJSONL(artifact)` can be printed for a
- * deeper why-chain. The scenario name is the budget key, so an unbudgeted
- * scenario fails loudly instead of being an unchecked claim.
+ * deeper why-chain. The scenario name is the budget key in the test file's
+ * co-located `<name>.budget.json` (load it with `loadBudgetFile`), so an
+ * unbudgeted scenario fails loudly instead of being an unchecked claim.
  *
  * Dev builds only: run this from a Vitest browser test (or a dev server).
  */

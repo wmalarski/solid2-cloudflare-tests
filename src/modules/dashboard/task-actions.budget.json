@@ -1,9 +1,8 @@
 {
   "$comment": [
-    "Re-run budgets for the reactivity evidence loop (`src/modules/dashboard/task-actions.test.tsx`).",
-    "Each scenario is one user-visible interaction. `@solidjs/diagnostics` captures the dev",
-    "diagnostic channel plus attribution and `assertBudgetFile` enforces these bounds.",
-    "A failure here is a regression: capture the artifact, read the causes, fix the code.",
+    "Reactive re-run budgets for `task-actions.test.tsx`; see README -> Reactivity diagnostics.",
+    "Each scenario is one user-visible interaction captured through `captureScenario` and",
+    "enforced by `assertBudgetFile`.",
     "Budgets are Chromium-browser mode counts from `pnpm test`; raise one deliberately,",
     "in the change that adds the work.",
     "`tasks-update-note` and `tasks-move-status` allow OPTIMISTIC_REVERTED: the submit",
