@@ -116,7 +116,7 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
 
       yield parseResponse(
         honoClient.api.tasks.$post({
-          json: { albumId: props.album.id, ...parsed.output, taskId: crypto.randomUUID() },
+          json: { albumId: props.album.id, ...parsed.output },
         }),
       );
 

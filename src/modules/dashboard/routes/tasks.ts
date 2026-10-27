@@ -24,7 +24,6 @@ const taskFieldsSchema = {
 
 const insertTaskSchema = v.object({
   albumId: spotifyIdSchema,
-  taskId: taskIdSchema,
   ...taskFieldsSchema,
 });
 
@@ -70,7 +69,7 @@ export const tasksRoute = factory
       .insert(schema.task)
       .values({
         createdAt: now,
-        id: json.taskId,
+        id: crypto.randomUUID(),
         note: json.note,
         preview: JSON.stringify(album.images),
         rate: json.rate,
