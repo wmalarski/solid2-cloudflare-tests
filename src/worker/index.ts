@@ -9,6 +9,7 @@ import { envMiddleware } from "./env/middleware";
 import { SpotifyError, onSpotifyError } from "~/integrations/spotify/errors";
 import { onEnvValidationError, EnvValidationError } from "./env/errors";
 import { onErrorFallback } from "./errors";
+import { requestBodyLimit } from "./request-body-limit";
 import { requestLogger } from "./request-logger";
 import { securityHeaders } from "./security-headers";
 import { webVitalsRoute } from "../modules/performance/routes/web-vitals";
@@ -17,6 +18,7 @@ const app = factory.createApp();
 
 const routes = app
   .use("*", requestLogger, securityHeaders)
+  .use("/api/*", requestBodyLimit)
   .route("/api/rum", webVitalsRoute)
   .use("/api/*", envMiddleware, dbMiddleware, authMiddleware)
   .all("/api/auth/*", async (context) => {
