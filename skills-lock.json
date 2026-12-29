@@ -32,6 +32,14 @@
       "source": "lxsmnsyc/solid-skills",
       "sourceType": "github"
     },
+    "daisyui": {
+      "commit": "6b542047b900ec4c5a864c8397afc7486883b8be",
+      "computedHash": "1585d0a690f9507ed11b0e744b56b6fdbccd8e11ae192e0b1f71814cc312c687",
+      "installMode": "copy",
+      "skillPath": "skills/daisyui/SKILL.md",
+      "source": "saadeghi/daisyui",
+      "sourceType": "github"
+    },
     "derived-state": {
       "commit": "85c014dadcc0744099142a34d4f3608b30988561",
       "computedHash": "0ca99f3b95eea0e97d6e2d731196a306370549033e7398d9007214a510381933",

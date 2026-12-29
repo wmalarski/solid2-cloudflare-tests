@@ -45,6 +45,14 @@ export const Button: Component<ButtonProps> = (props) => {
 - Use `createUniqueId()` for ids; do not use `crypto.randomUUID()` for UI ids.
 - Contexts and providers follow the project's `solid-context` skill. Existing examples include `FieldRoot` / `useFieldContext` in `src/ui/field/field.tsx`, `AuthContextProvider`, and `HonoClientContextProvider`.
 - Translations come from Paraglide: import `{ m }` from `~/paraglide/messages.js` and call the typed message function (e.g. `m.common_close_dialog()`). There is no i18n context provider. Locale-aware date and artist formatting lives in `src/integrations/i18n/formatters.ts`.
+- Use the official daisyUI skill in `.agents/skills/daisyui/SKILL.md` (and its component guides) for daisyUI component structure, modifiers, semantic colors and themes.
+- `pnpm check:tailwind` runs Tailwind language-server diagnostics over all files discovered from `src/storybook.css` (the superset stylesheet). Use `pnpm exec tailwind-lint --config ./src/storybook.css --auto --fix` for safe canonical/deprecated-class fixes.
+
+## CSS sources
+
+- `src/index.css` is the production client stylesheet. It uses `source(none)` with explicit application sources and a restricted daisyUI `include` list to keep unused components out of the client bundle.
+- `src/storybook.css` serves Storybook and browser tests and scans/includes the full UI library.
+- When an app module starts importing another `src/ui` component, add its directory to `src/index.css` and its daisyUI component to the `include` list in both CSS files.
 
 ## Storybook
 
@@ -60,7 +68,7 @@ Configuration lives in `.storybook/`:
 
 - `main.ts` - stories/addons/framework and the `~/*` alias.
 - `vite.config.ts` - Storybook-only Vite config (Paraglide + Tailwind + daisyUI). The app's root `vite.config.ts` is not used because it wires up the Cloudflare Worker plugin, which Storybook does not need.
-- `preview.tsx` - global theme decorator and the library CSS.
+- `preview.tsx` - global theme decorator and imports the Storybook/library stylesheet (`src/storybook.css`).
 
 Stories are colocated with the components as `src/ui/**/*.stories.tsx`. Visual review lives in Storybook (`pnpm storybook`). Interactive stories (`Dialog`, `AlertDialog`, the controlled `Menu` dropdown) assert behaviour with `play` functions from `storybook/test`; run them with `pnpm test-storybook`.
 

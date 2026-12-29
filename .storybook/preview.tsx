@@ -1,5 +1,5 @@
 import { createJSXDecorator, type Preview } from "storybook-solidjs-vite";
-import "../src/index.css";
+import "../src/storybook.css";
 
 const withTheme = createJSXDecorator((Story) => (
   <div data-theme="forest" class="p-4">

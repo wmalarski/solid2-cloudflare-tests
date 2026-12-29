@@ -1,0 +1,22 @@
+@import "tailwindcss" source(none);
+
+/* Storybook and browser tests render the whole UI library (including
+   components the application does not currently import), so scan every UI
+   component, story and test, plus the app modules they compose with. Keep the
+   daisyUI `include` list in sync when adding a new UI primitive. */
+@source "../.storybook/preview.tsx";
+@source "./app.tsx";
+@source "./index.tsx";
+@source "./integrations/**/*.tsx";
+@source "./modules/**/*.tsx";
+@source "./ui/**/*.{ts,tsx}";
+
+@plugin "daisyui" {
+  themes:
+    corporate --default,
+    forest --prefersdark;
+  include:
+    rootcolor, svg, rootscrollgutter, properties, scrollbar, rootscrolllock, alert, avatar, badge,
+    button, card, fieldset, fileinput, input, link, list, loading, menu, modal, select, skeleton,
+    tooltip, validator, radius;
+}

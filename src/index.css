@@ -1,19 +1,40 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 
-/* Only browser-rendered markup needs scanning. Documentation, vendored skills,
-   Node scripts and Worker code are not application markup, and prose such as
-   `card-side`, `loading="lazy"`, `join` or `isolate` otherwise generates unused
-   CSS. */
-@source not "../.agents";
-@source not "../PERF.md";
-@source not "../scripts";
-@source not "../src/worker";
-@source not "../src/paraglide";
-@source not "../project.inlang";
-@source not "../messages";
+/* Only browser-rendered application markup and component recipes need
+   scanning. Documentation, tests, stories, Node scripts, generated i18n and
+   Worker code are not part of the production client stylesheet.
+
+   The UI directories below are the ones the application imports. When an app
+   module starts using another `src/ui` component, add its directory here and
+   its daisyUI component to the `include` list. */
+@source "../index.html";
+@source "../src/index.tsx";
+@source "../src/app.tsx";
+@source "../src/integrations/**/*.tsx";
+@source "../src/modules/**/*.tsx";
+@source "../src/ui/alert";
+@source "../src/ui/alert-dialog";
+@source "../src/ui/button";
+@source "../src/ui/card";
+@source "../src/ui/dialog";
+@source "../src/ui/field";
+@source "../src/ui/field-error";
+@source "../src/ui/fieldset";
+@source "../src/ui/form-error";
+@source "../src/ui/icons";
+@source "../src/ui/info-row";
+@source "../src/ui/input";
+@source "../src/ui/loading";
+@source "../src/ui/select";
+@source "../src/ui/skeleton";
+@source not "../src/**/*.test.tsx";
+@source not "../src/**/*.stories.tsx";
 
 @plugin "daisyui" {
   themes:
     corporate --default,
     forest --prefersdark;
+  include:
+    rootcolor, svg, rootscrollgutter, properties, scrollbar, rootscrolllock, alert, button, card,
+    fieldset, input, loading, modal, select, skeleton, validator, radius;
 }

@@ -8,7 +8,7 @@
   ],
   "client": {
     "javascriptKb": 90,
-    "cssKb": 25,
+    "cssKb": 12.5,
     "largestChunkKb": 90
   },
   "worker": {

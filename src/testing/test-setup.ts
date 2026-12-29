@@ -1,4 +1,4 @@
-import "../index.css";
+import "../storybook.css";
 import { afterEach } from "vite-plus/test";
 import "~/testing/freeze-animations";
 import "~/testing/msw/setup";

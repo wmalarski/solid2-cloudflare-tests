@@ -43,29 +43,36 @@ Since the guard below was added, the client also ships a 3.5 kB gzip
 The build also emits a single client chunk. There is no route-level splitting:
 the sign-in screen downloads the dashboard code too.
 
-### Configuration fix applied: skill docs were in the Tailwind scan
+### Configuration fix: Tailwind scans only application markup
 
 Tailwind v4's automatic content detection was scanning the vendored skill
 markdown under `.agents/` (and would have scanned this report). Prose such as
-`card-side`, `loading="lazy"`, and `aspect-ratio` generated unused CSS.
+`card-side`, `loading="lazy"`, and `aspect-ratio` generated unused CSS. A first
+fix added coarse exclusions for `.agents`, `PERF.md`, `scripts` and
+`src/worker`, taking client CSS from **20.8 kB gzip to 19.6 kB gzip** (-1.2 kB,
+~6%).
 
-`src/index.css` now only scans browser-rendered markup:
+Automatic detection still scanned `README.md`, `AGENTS.md`,
+`worker-configuration.d.ts`, E2E tests, component tests/stories, and recipe
+files for UI components the app does not import. daisyUI also emitted entire
+components whenever a code word such as `filter`, `status`, `progress` or
+`table` appeared in a scanned source file.
 
-```css
-@source not "../.agents";
-@source not "../PERF.md";
-@source not "../scripts";
-@source not "../src/worker";
-```
+`src/index.css` now disables automatic detection (`source(none)`), adds only
+the application entry/markup plus the UI component directories and recipes the
+app actually imports, and sets daisyUI's `include` list to the components the
+app uses (plus its base styles and the `rounded-box` utility). Storybook and
+browser tests use `src/storybook.css`, which scans the whole UI library and
+includes its components, so the production stylesheet does not pay for unused
+primitives.
 
-The last two keep Node scripts and server code out of the scan; their prose
-(`join`, `isolate`) was generating daisyUI components. Measured on the same
-build: client CSS went from **20.8 kB gzip to 19.6 kB gzip** (-1.2 kB, ~6%),
-and it stayed at 19.6 kB after the RUM code was added (Vite's own gzip report;
-`pnpm budget` measures slightly lower at 19.2 kB). `vite.config.ts` also
-excludes `.agents/**` from formatting and linting so `vp check --fix` cannot
-rewrite files whose hashes are recorded in `skills-lock.json`. This is a keep:
-the CSS moved, the suite is green, and the lock hash still matches.
+Measured on the same build: client CSS went from **142.7 kB raw / 20.3 kB gzip
+(`pnpm budget`) to 69.7 kB raw / 10.4 kB gzip** (-51% raw, -49% gzip). The CSS
+budget was lowered from 25.0 kB to 12.5 kB to guard the result. This is a keep:
+the full test suite and Storybook build pass, and the app's rendered class set
+is unchanged. `vite.config.ts` also excludes `.agents/**` from formatting and
+linting so `vp check --fix` cannot rewrite files whose hashes are recorded in
+`skills-lock.json`.
 
 ## Findings
 
@@ -196,11 +203,11 @@ pnpm analyze          # Sonda report plus the same budget check
 
 | Check                     | Limit    | Current  |
 | ------------------------- | -------- | -------- |
-| client JS                 | 90.0 kB  | 76.0 kB  |
-| client CSS                | 25.0 kB  | 19.2 kB  |
-| largest client chunk      | 90.0 kB  | 72.5 kB  |
-| worker entry (cold start) | 280.0 kB | 244.1 kB |
-| worker JS total (upload)  | 450.0 kB | 405.8 kB |
+| client JS                 | 90.0 kB  | 76.6 kB  |
+| client CSS                | 12.5 kB  | 10.4 kB  |
+| largest client chunk      | 90.0 kB  | 73.1 kB  |
+| worker entry (cold start) | 280.0 kB | 252.1 kB |
+| worker JS total (upload)  | 450.0 kB | 413.6 kB |
 
 Both `pnpm build` and `pnpm analyze` run the check after building, so the
 documented validation loop fails on growth. The worker entry is the cold-start

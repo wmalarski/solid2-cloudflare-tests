@@ -48,6 +48,10 @@ Tooling:
   `node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md` (every warning code and its fix),
   `node_modules/@solidjs/diagnostics/skills/agent-loops/SKILL.md` (capture evidence, assert budgets),
   `node_modules/@solidjs/web/skills/server-components/SKILL.md` (server components and slots).
+- `pnpm check:tailwind` runs `tailwind-lint` against the Storybook CSS entry (the
+  superset of app classes) using the headless Tailwind language server. Use
+  `pnpm exec tailwind-lint --config ./src/storybook.css --auto --fix` for safe
+  auto-fixes when it reports canonical or deprecated classes.
 - A console warning with a bracketed code, such as
   `[REACTIVE_WRITE_IN_OWNED_SCOPE]`, is a defect. Look it up in the repair
   guide; do not suppress it.
@@ -71,6 +75,9 @@ Load these on demand for work in this repository:
   reactivity budgets, Playwright E2E, performance collection.
 - `.agents/skills/solid-context/SKILL.md` - project context and provider
   conventions.
+- `.agents/skills/daisyui/SKILL.md` - official daisyUI 5 component, theme and
+  usage rules. Load the relevant component guide before writing JSX with
+  daisyUI classes.
 
 General Solid 2.0 skills are vendored in `.agents/skills/` from
 `lxsmnsyc/solid-skills` (see `skills-lock.json`): `app-setup`,
@@ -84,6 +91,7 @@ Run all of these before reporting a change as complete:
 
 ```bash
 vp check        # format, lint and type checks
+pnpm check:tailwind  # headless Tailwind language-server diagnostics
 vp test         # Vitest projects
 vp run build    # typecheck + production build
 vp run analyze  # production build + Sonda bundle size report

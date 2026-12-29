@@ -56,7 +56,8 @@ Request guards in front of `/api/*`:
 
 ## Build, performance and budgets
 
-- `vite.config.ts` wires `@solidjs/vite-plugin` with `diagnostics: true`, Paraglide, Tailwind, the Cloudflare plugin, the `_headers` generator, and Sonda only in `analyze` mode. Lint uses `eslint-plugin-solid/configs/v2` through Vite+.
+- `vite.config.ts` wires `@solidjs/vite-plugin` with `diagnostics: true`, Paraglide, Tailwind, the Cloudflare plugin, the `_headers` generator, and Sonda only in `analyze` mode. Lint uses `eslint-plugin-solid/configs/v2` through Vite+; `pnpm check:tailwind` runs Tailwind language-server diagnostics.
+- `src/index.css` is the production stylesheet with explicit Tailwind sources and a restricted daisyUI `include` list. `src/storybook.css` is the full UI library stylesheet for Storybook and browser tests. Keep both lists in sync when adding a UI primitive.
 - `vp run analyze` builds with source maps and Sonda, writes reports to `.sonda/`, and runs `scripts/check-bundle-budget.mjs`; check the client report and mention notable bundle changes in the final summary. `performance-budget.json` holds budgets; `src/modules/performance/` contains RUM collection and `/api/rum` routes. See the `solid-testing` skill for Playwright performance flags and the performance-optimization skill for profiling.
 - Storybook has its own `.storybook/vite.config.ts` (Paraglide + Tailwind + daisyUI) because the root config includes the Cloudflare Worker plugin. Share the `~/*` alias through Storybook config rather than duplicating components.
 
