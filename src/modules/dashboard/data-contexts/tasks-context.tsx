@@ -56,9 +56,11 @@ export type TaskPageStateEntry = {
 };
 
 const createSelectPageState = (status: TaskStatus) => {
-  const [startSeeds, setStartSeeds] = createSignal(createStartSeeds(status));
-  const [loadedPages, setLoadedPages] = createSignal(1);
-  const [revision, setRevision] = createSignal(crypto.randomUUID());
+  const [startSeeds, setStartSeeds] = createSignal(createStartSeeds(status), {
+    name: "tasks.startSeeds",
+  });
+  const [loadedPages, setLoadedPages] = createSignal(1, { name: "tasks.loadedPages" });
+  const [revision, setRevision] = createSignal(crypto.randomUUID(), { name: "tasks.revision" });
 
   /**
    * Page entries are a projection, not a fresh array: a page that stays loaded
@@ -86,7 +88,7 @@ const createSelectPageState = (status: TaskStatus) => {
       draft.length = pages;
     },
     [],
-    { key: "page" },
+    { name: "tasks.pageEntries", key: "page" },
   );
 
   const loadMore = () => {

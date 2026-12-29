@@ -9,14 +9,25 @@ type AlbumImageProps = {
   images: Image[];
   size: 64 | 300 | 640;
   containerSize?: number;
+  alt: string;
+  sizes?: string;
+  loading?: "eager" | "lazy";
+  fetchPriority?: "high" | "low" | "auto";
 };
 
 export const AlbumImage: Component<AlbumImageProps> = (props) => {
-  const { t } = useI18n();
-
   const source = createMemo(() => {
     return props.images.find((image) => image.height === props.size);
   });
+
+  const sourceSet = createMemo(() =>
+    props.images
+      // Comma separators in data: URLs break srcset candidate parsing.
+      .filter((image) => /^https?:\/\//.test(image.url) && image.width > 0)
+      .toSorted((a, b) => a.width - b.width)
+      .map((image) => `${image.url} ${image.width}w`)
+      .join(", "),
+  );
 
   return (
     <Show when={source()}>
@@ -24,9 +35,14 @@ export const AlbumImage: Component<AlbumImageProps> = (props) => {
         <figure>
           <img
             src={source().url}
-            alt={t("task.image")}
+            srcset={sourceSet() || undefined}
+            sizes={props.sizes ?? `${props.containerSize ?? props.size}px`}
+            alt={props.alt}
             width={props.containerSize ?? source().width}
             height={props.containerSize ?? source().height}
+            loading={props.loading ?? "lazy"}
+            decoding="async"
+            fetchpriority={props.fetchPriority}
           />
         </figure>
       )}

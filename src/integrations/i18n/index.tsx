@@ -20,7 +20,6 @@ const enDict = {
     note: "Note",
     rate: "Rate",
     status: "Status",
-    image: "Album image",
     doneAt: "Done at",
     releaseDate: "Release Date",
     play: "Play",

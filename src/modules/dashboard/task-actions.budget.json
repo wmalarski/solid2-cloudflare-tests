@@ -24,7 +24,7 @@
       "maxWastedRuns": 1,
       "scopes": {
         "createSelectTasksResource.resource": 3,
-        "album": 1
+        "currentlyPlayingSection.album": 1
       }
     },
     "tasks-load-more": {

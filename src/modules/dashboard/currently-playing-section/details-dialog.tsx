@@ -101,7 +101,7 @@ const DetailsDialog: Component<DetailsDialogProps> = (props) => {
       </DialogTrigger>
       <Dialog id={dialogId} open={open()} onClose={onClose}>
         <DialogBox>
-          <AlbumImage images={props.images} size={640} />
+          <AlbumImage images={props.images} size={640} alt={props.name} />
           <DialogTitle class="pt-4">{props.name}</DialogTitle>
           <DialogDescription>{formatters.artistsNames(props.artists)}</DialogDescription>
           <InfoRowContainer>
@@ -136,17 +136,20 @@ type ArtistAlbumsListProps = {
 const ArtistAlbumsList: Component<ArtistAlbumsListProps> = (props) => {
   const honoClient = useHonoClientContext();
 
-  const artistAlbums = createMemo(() => {
-    const controller = new AbortController();
-    onCleanup(() => controller.abort());
+  const artistAlbums = createMemo(
+    () => {
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
 
-    return parseResponse(
-      honoClient.api.artists[":artistId"].albums.$get(
-        { param: { artistId: props.artistId } },
-        { init: { signal: controller.signal } },
-      ),
-    );
-  });
+      return parseResponse(
+        honoClient.api.artists[":artistId"].albums.$get(
+          { param: { artistId: props.artistId } },
+          { init: { signal: controller.signal } },
+        ),
+      );
+    },
+    { name: "detailsDialog.artistAlbums.resource" },
+  );
 
   return (
     <Errored fallback={InlineErrorFallback}>
@@ -164,17 +167,20 @@ type RelatedArtistAlbumsListProps = {
 const RelatedArtistAlbumsList: Component<RelatedArtistAlbumsListProps> = (props) => {
   const honoClient = useHonoClientContext();
 
-  const relatedArtistsAndAlbums = createMemo(() => {
-    const controller = new AbortController();
-    onCleanup(() => controller.abort());
+  const relatedArtistsAndAlbums = createMemo(
+    () => {
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
 
-    return parseResponse(
-      honoClient.api.artists.related.$get(
-        { query: { artistIds: props.artistIds.join(",") } },
-        { init: { signal: controller.signal } },
-      ),
-    );
-  });
+      return parseResponse(
+        honoClient.api.artists.related.$get(
+          { query: { artistIds: props.artistIds.join(",") } },
+          { init: { signal: controller.signal } },
+        ),
+      );
+    },
+    { name: "detailsDialog.relatedArtistsAndAlbums.resource" },
+  );
 
   return (
     <Errored fallback={InlineErrorFallback}>
@@ -211,7 +217,7 @@ const AlbumsListItem: Component<AlbumsListItemProps> = (props) => {
   return (
     <li class="h-auto min-w-64">
       <Card>
-        <AlbumImage images={props.album.images} size={300} />
+        <AlbumImage images={props.album.images} size={300} alt={props.album.name} />
         <CardBody>
           <AlbumInformationSection album={props.album} />
           <CardActions>

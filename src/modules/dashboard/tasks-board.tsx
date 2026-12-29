@@ -195,7 +195,7 @@ const TaskColumnItem: Component<TaskColumnItemProps> = (props) => {
   return (
     <li class="min-w-xl w-full">
       <Card side>
-        <AlbumImage images={parseImages(props.task.preview)} size={300} />
+        <AlbumImage images={parseImages(props.task.preview)} size={300} alt={props.task.title} />
         <CardBody>
           <CardTitle component="span">{props.task.title}</CardTitle>
           <CardDescription>

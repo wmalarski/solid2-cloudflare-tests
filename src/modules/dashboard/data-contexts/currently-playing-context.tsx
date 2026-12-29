@@ -12,16 +12,19 @@ import { parseResponse } from "hono/client";
 const createCurrentlyPlayingContext = () => {
   const honoClient = useHonoClientContext();
 
-  return createMemo(() => {
-    const controller = new AbortController();
-    onCleanup(() => controller.abort());
+  return createMemo(
+    () => {
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
 
-    return parseResponse(
-      honoClient.api.player["currently-playing"].$get(undefined, {
-        init: { signal: controller.signal },
-      }),
-    );
-  });
+      return parseResponse(
+        honoClient.api.player["currently-playing"].$get(undefined, {
+          init: { signal: controller.signal },
+        }),
+      );
+    },
+    { name: "currentlyPlaying.resource" },
+  );
 };
 
 type CurrentlyPlayingContextValue = ReturnType<typeof createCurrentlyPlayingContext>;

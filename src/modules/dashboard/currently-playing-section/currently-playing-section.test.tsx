@@ -30,6 +30,10 @@ describe("CurrentlyPlayingSection", () => {
     renderCurrentlyPlayingSection();
 
     await expect.element(page.getByText("In Rainbows").first()).toBeVisible();
+
+    const cover = page.getByRole("img", { name: "In Rainbows" }).element();
+    expect(cover).toHaveAttribute("loading", "eager");
+    expect(cover).toHaveAttribute("decoding", "async");
   });
 
   it("keeps a failed currently playing request inside the section and retries it", async () => {

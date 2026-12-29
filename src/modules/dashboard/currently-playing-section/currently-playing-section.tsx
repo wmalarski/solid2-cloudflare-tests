@@ -10,12 +10,15 @@ import { Skeleton } from "~/ui/skeleton/skeleton";
 export const CurrentlyPlayingSection: Component = () => {
   const currentlyPlayingContext = useCurrentlyPlayingContext();
 
-  const album = createMemo(() => {
-    const currentlyPlaying = currentlyPlayingContext();
-    return currentlyPlaying && "album" in currentlyPlaying.item
-      ? currentlyPlaying.item.album
-      : null;
-  });
+  const album = createMemo(
+    () => {
+      const currentlyPlaying = currentlyPlayingContext();
+      return currentlyPlaying && "album" in currentlyPlaying.item
+        ? currentlyPlaying.item.album
+        : null;
+    },
+    { name: "currentlyPlayingSection.album" },
+  );
 
   return (
     <Errored fallback={InlineErrorFallback}>
@@ -23,7 +26,14 @@ export const CurrentlyPlayingSection: Component = () => {
         <Show when={album()}>
           {(album) => (
             <Card side size="xs" class="h-28">
-              <AlbumImage images={album().images} size={300} />
+              <AlbumImage
+                images={album().images}
+                size={300}
+                sizes="7rem"
+                alt={album().name}
+                loading="eager"
+                fetchPriority="high"
+              />
               <CardBody class="flex-row justify-between w-full">
                 <AlbumInformationSection album={album()} />
                 <CardActions>

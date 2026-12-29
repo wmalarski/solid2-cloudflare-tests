@@ -93,7 +93,9 @@ const PlaybackButton: Component<StartPlaybackButtonProps> = (props) => {
     }
   });
 
-  const isLoading = createMemo(() => isPending(currentlyPlayingContext));
+  const isLoading = createMemo(() => isPending(currentlyPlayingContext), {
+    name: "startPlaybackButton.isLoading",
+  });
 
   return (
     <form class="flex flex-col gap-2" onSubmit={onSubmit}>

@@ -106,6 +106,10 @@ describe("TasksBoard", () => {
     await expect.element(page.getByText("Nude").first()).toBeVisible();
     await expect.element(page.getByText("House of Cards").first()).toBeVisible();
     await expect.element(page.getByText("Weird Fishes / Arpeggi").first()).toBeVisible();
+
+    const cover = page.getByRole("img", { name: "Nude" }).element();
+    expect(cover).toHaveAttribute("loading", "lazy");
+    expect(cover).toHaveAttribute("decoding", "async");
   });
 
   it("lets a test override an API handler for a single case", async () => {
