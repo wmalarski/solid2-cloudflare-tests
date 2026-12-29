@@ -1,6 +1,6 @@
 import { For, type Component } from "solid-js";
 import * as v from "valibot";
-import { useI18n } from "~/integrations/i18n";
+import { m } from "~/paraglide/messages.js";
 import { FieldError } from "~/ui/field-error/field-error";
 import { FieldRoot } from "~/ui/field/field";
 import { Fieldset, FieldsetLabel } from "~/ui/fieldset/fieldset";
@@ -29,8 +29,6 @@ type TaskFieldsProps = {
 };
 
 export const TaskFields: Component<TaskFieldsProps> = (props) => {
-  const { t } = useI18n();
-
   const statusTranslations = useStatusTranslations();
 
   return (
@@ -38,7 +36,7 @@ export const TaskFields: Component<TaskFieldsProps> = (props) => {
       <FormError message={props.issues?.error} />
 
       <FieldRoot name="note" isInvalid={Boolean(props.issues?.errors?.note)}>
-        <FieldsetLabel>{t("task.note")}</FieldsetLabel>
+        <FieldsetLabel>{m.task_note()}</FieldsetLabel>
         <Input
           disabled={props.pending}
           width="full"
@@ -48,7 +46,7 @@ export const TaskFields: Component<TaskFieldsProps> = (props) => {
       </FieldRoot>
 
       <FieldRoot name="rate" isInvalid={Boolean(props.issues?.errors?.rate)}>
-        <FieldsetLabel>{t("task.rate")}</FieldsetLabel>
+        <FieldsetLabel>{m.task_rate()}</FieldsetLabel>
         <Input
           disabled={props.pending}
           type="number"
@@ -62,7 +60,7 @@ export const TaskFields: Component<TaskFieldsProps> = (props) => {
       </FieldRoot>
 
       <FieldRoot name="status" isInvalid={Boolean(props.issues?.errors?.status)}>
-        <FieldsetLabel>{t("task.status")}</FieldsetLabel>
+        <FieldsetLabel>{m.task_status()}</FieldsetLabel>
         <Select disabled={props.pending} required={true} class="w-full">
           <For each={BOOKMARK_STATUSES}>
             {(status) => (

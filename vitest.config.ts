@@ -1,4 +1,5 @@
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { msw } from "msw/vite";
@@ -32,7 +33,10 @@ const browser = () => ({
  * (`pnpm exec playwright install chromium`).
  */
 export default defineConfig({
-  plugins: [tailwindcss()],
+  define: {
+    "globalThis.__PARAGLIDE_STATIC_LOCALE__": JSON.stringify("en"),
+  },
+  plugins: [paraglideVitePlugin({ project: "./project.inlang" }), tailwindcss()],
   test: {
     projects: [
       {

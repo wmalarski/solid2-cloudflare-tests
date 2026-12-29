@@ -8,7 +8,7 @@ description: "Project architecture and operations for this Solid 2.0 client and 
 ## Runtime shape
 
 - The frontend is a client-rendered Solid 2.0 app. `src/index.tsx` mounts `src/app.tsx` with `render` from `@solidjs/web`. There is no router, SSR, or start mode configured.
-- `src/app.tsx` nests the app providers: `I18nContextProvider` -> `HonoClientContextProvider` -> `Errored` -> `Loading` -> `AuthContextProvider` -> `AuthenticatedApp`. `AuthenticatedApp` shows `SignInForm` or `DashboardContainer` based on auth session state.
+- `src/app.tsx` nests the app providers: `HonoClientContextProvider` -> `Errored` -> `Loading` -> `AuthContextProvider` -> `AuthenticatedApp`. `AuthenticatedApp` shows `SignInForm` or `DashboardContainer` based on auth session state.
 - API requests and the Worker live in `src/worker/`. The Hono app handles `/api/*`; other paths fall through to `context.env.ASSETS.fetch` (except unknown `/api/*`, which returns JSON 404). Cloudflare serves static assets directly for paths not matching `run_worker_first`.
 - `wrangler.jsonc` defines the Cloudflare bindings; `worker-configuration.d.ts` is generated with `pnpm cf-typegen` (`wrangler types`). `tsconfig.app.json` includes it and sets `jsxImportSource: "@solidjs/web"`.
 - `~/*` aliases `src/*`. Use `vp` / `pnpm` scripts rather than a raw Vite dev server. Follow `AGENTS.md` for the validation loop, and run `npx hono --help` before using the Hono CLI instead of a dev server.
@@ -16,7 +16,8 @@ description: "Project architecture and operations for this Solid 2.0 client and 
 ## Source layout
 
 - `src/worker/` - Worker entry and Hono factory (`factory.ts`, `index.ts`), request middleware, env validation (`env/`), error handling, auth integration glue.
-- `src/integrations/` - Better Auth (`better-auth/`), Drizzle/D1 (`drizzle/`), typed Hono client (`hono-client/`), i18n (`i18n/`), logger, Spotify API helpers.
+- `src/integrations/` - Better Auth (`better-auth/`), Drizzle/D1 (`drizzle/`), typed Hono client (`hono-client/`), i18n formatters (`i18n/`), logger, Spotify API helpers.
+- `messages/` and `project.inlang/` - Paraglide JS translation source and compiler config; generated output lives in `src/paraglide/` (git-ignored, compiled on install/build/dev/test).
 - `src/modules/` - feature modules (`auth/`, `common/`, `dashboard/`, `performance/`). Dashboard contains `routes/`, `data-contexts/`, `primitives/`, feature components and tests; worker routes import from module `routes/`.
 - `src/ui/` - reusable UI primitives with recipes, stories and tests. See the `solid-ui` skill.
 - `src/testing/` - shared render helpers, MSW setup/handlers/fixtures, diagnostics budgets, screenshot helpers. See the `solid-testing` skill.
@@ -55,15 +56,15 @@ Request guards in front of `/api/*`:
 
 ## Build, performance and budgets
 
-- `vite.config.ts` wires `@solidjs/vite-plugin` with `diagnostics: true`, Tailwind, the Cloudflare plugin, the `_headers` generator, and Sonda only in `analyze` mode. Lint uses `eslint-plugin-solid/configs/v2` through Vite+.
+- `vite.config.ts` wires `@solidjs/vite-plugin` with `diagnostics: true`, Paraglide, Tailwind, the Cloudflare plugin, the `_headers` generator, and Sonda only in `analyze` mode. Lint uses `eslint-plugin-solid/configs/v2` through Vite+.
 - `vp run analyze` builds with source maps and Sonda, writes reports to `.sonda/`, and runs `scripts/check-bundle-budget.mjs`; check the client report and mention notable bundle changes in the final summary. `performance-budget.json` holds budgets; `src/modules/performance/` contains RUM collection and `/api/rum` routes. See the `solid-testing` skill for Playwright performance flags and the performance-optimization skill for profiling.
-- Storybook has its own `.storybook/vite.config.ts` (Tailwind + daisyUI) because the root config includes the Cloudflare Worker plugin. Share the `~/*` alias and provider setup through Storybook config rather than duplicating components.
+- Storybook has its own `.storybook/vite.config.ts` (Paraglide + Tailwind + daisyUI) because the root config includes the Cloudflare Worker plugin. Share the `~/*` alias through Storybook config rather than duplicating components.
 
 ## Integrations
 
 - Better Auth: `src/integrations/better-auth/init.ts`, `auth-client.ts`, `middleware.ts`, and `auth-context.tsx`; auth routes are handled by the Worker at `/api/auth/*`, sessions feed `AppEnv` and the client context.
 - Drizzle/D1: `src/integrations/drizzle/schema.ts`, `init.ts`, `middleware.ts`; migrations live in `drizzle/` and commands are `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:push`.
-- i18n: `src/integrations/i18n/index.tsx` provides `I18nContextProvider` and date formatting; tests using translated components need that provider (`renderUi` includes it).
+- i18n: Paraglide JS compiles `messages/en.json` into typed message functions imported as `{ m } from "~/paraglide/messages.js"` (single `en` locale, statically inlined via `project.inlang/paraglide.config.ts` and the `globalThis.__PARAGLIDE_STATIC_LOCALE__` Vite define). There is no context provider; `src/integrations/i18n/formatters.ts` provides locale-aware date/artist formatters. Import `m` directly, not through a re-export barrel, so Vite can tree-shake unused messages. Generated `src/paraglide/` is git-ignored; run `pnpm i18n:compile` (also part of install, build, analyze, and the Vite/Vitest/Storybook plugins). `pnpm check:i18n` runs `inlang check` on message-using source files (unused keys and translation consistency); the `paraglide/no-dynamic-message-access` lint rule rejects dynamic message access that would defeat tree-shaking.
 - Hono client: `src/integrations/hono-client/hono-client-context.tsx` supplies the typed client; `renderWithProviders` includes it for integration tests.
 - Spotify: `src/integrations/spotify/` validates, fetches, formats and maps errors; route errors flow through `onSpotifyError`.
 

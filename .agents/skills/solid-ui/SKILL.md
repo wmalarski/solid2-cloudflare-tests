@@ -43,8 +43,8 @@ export const Button: Component<ButtonProps> = (props) => {
 
 - Build class names through the recipe (or `class` array/object form); do not concatenate class strings or use `classList`.
 - Use `createUniqueId()` for ids; do not use `crypto.randomUUID()` for UI ids.
-- Contexts and providers follow the project's `solid-context` skill. Existing examples include `FieldRoot` / `useFieldContext` in `src/ui/field/field.tsx`, `I18nContextProvider`, `AuthContextProvider`, and `HonoClientContextProvider`.
-- Translations come from `src/integrations/i18n`. `Dialog` and `AlertDialog` read translations from context, so component tests render inside the i18n provider.
+- Contexts and providers follow the project's `solid-context` skill. Existing examples include `FieldRoot` / `useFieldContext` in `src/ui/field/field.tsx`, `AuthContextProvider`, and `HonoClientContextProvider`.
+- Translations come from Paraglide: import `{ m }` from `~/paraglide/messages.js` and call the typed message function (e.g. `m.common_close_dialog()`). There is no i18n context provider. Locale-aware date and artist formatting lives in `src/integrations/i18n/formatters.ts`.
 
 ## Storybook
 
@@ -59,8 +59,8 @@ pnpm test-storybook   # run story tests (Vitest browser mode + Playwright)
 Configuration lives in `.storybook/`:
 
 - `main.ts` - stories/addons/framework and the `~/*` alias.
-- `vite.config.ts` - Storybook-only Vite config (Tailwind + daisyUI). The app's root `vite.config.ts` is not used because it wires up the Cloudflare Worker plugin, which Storybook does not need.
-- `preview.tsx` - global decorators (i18n provider) and the library CSS.
+- `vite.config.ts` - Storybook-only Vite config (Paraglide + Tailwind + daisyUI). The app's root `vite.config.ts` is not used because it wires up the Cloudflare Worker plugin, which Storybook does not need.
+- `preview.tsx` - global theme decorator and the library CSS.
 
 Stories are colocated with the components as `src/ui/**/*.stories.tsx`. Visual review lives in Storybook (`pnpm storybook`). Interactive stories (`Dialog`, `AlertDialog`, the controlled `Menu` dropdown) assert behaviour with `play` functions from `storybook/test`; run them with `pnpm test-storybook`.
 
@@ -74,7 +74,7 @@ pnpm test-ui          # run the src/ui behaviour tests
 
 - Assert behaviour with DOM matchers (`@vitest/browser` jest-dom matchers such as `toHaveClass`, `toHaveTextContent`, `toBeVisible`).
 - The `src/ui` project intentionally keeps no screenshot assertions, because they proved flaky. Screenshot helpers are used by integration tests instead (see the `solid-testing` skill).
-- Render UI primitives with `renderUi` from `~/testing/render`. It wraps the component in `I18nContextProvider` and attaches a `data-testid="ui-container"` container to `document.body`.
+- Render UI primitives with `renderUi` from `~/testing/render`. It attaches a `data-testid="ui-container"` container to `document.body`.
 - Components that talk to the Hono API should use `renderWithProviders` from `~/testing` instead, which also provides the Hono client context and MSW worker.
 - `src/testing/test-setup.ts` loads the library CSS, resets MSW, and tears down the DOM and reactive roots after each test.
 - Remember Solid 2.0's write lag: call `flush()` before asserting on reactive state written earlier. See the `testing` skill for Vitest project configuration and diagnostics assertions.

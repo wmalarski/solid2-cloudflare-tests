@@ -22,7 +22,7 @@ import {
   DialogTrigger,
 } from "~/ui/dialog/dialog";
 import { PlusIcon } from "~/ui/icons/plus-icon";
-import { useI18n } from "~/integrations/i18n";
+import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
 import { parseResponse } from "hono/client";
 import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
@@ -34,8 +34,6 @@ type InsertTaskDialogProps = {
 };
 
 export const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
-  const { t } = useI18n();
-
   const formId = createUniqueId();
   const dialogId = createUniqueId();
 
@@ -57,12 +55,12 @@ export const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
     <>
       <DialogTrigger color="secondary" size="sm" for={dialogId}>
         <PlusIcon class="size-4" />
-        {t("currentlyPlaying.addTask.trigger")}
+        {m.currently_playing_add_task_trigger()}
       </DialogTrigger>
       <Dialog id={dialogId}>
         <DialogBox>
-          <DialogTitle>{t("currentlyPlaying.addTask.title")}</DialogTitle>
-          <DialogDescription>{t("currentlyPlaying.addTask.description")}</DialogDescription>
+          <DialogTitle>{m.currently_playing_add_task_title()}</DialogTitle>
+          <DialogDescription>{m.currently_playing_add_task_description()}</DialogDescription>
           <InsertTaskForm
             album={props.album}
             formId={formId}
@@ -80,7 +78,7 @@ export const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
               isLoading={submitting()}
               type="submit"
             >
-              {t("common.save")}
+              {m.common_save()}
             </Button>
           </DialogActions>
         </DialogBox>

@@ -1,5 +1,5 @@
 import type { Component } from "solid-js";
-import { useI18n } from "~/integrations/i18n";
+import { m } from "~/paraglide/messages.js";
 import { Button, type ButtonProps } from "../button/button";
 import { FormError } from "../form-error/form-error";
 import {
@@ -27,8 +27,6 @@ type AlertDialogProps = {
 };
 
 export const AlertDialog: Component<AlertDialogProps> = (props) => {
-  const { t } = useI18n();
-
   return (
     <Dialog open={props.open} onClose={props.onClose} id={props.dialogId}>
       <DialogBox>
@@ -45,7 +43,7 @@ export const AlertDialog: Component<AlertDialogProps> = (props) => {
             onClick={props.onSave}
             type={props.onSave ? "button" : "submit"}
           >
-            {props.submitLabel ?? t("common.save")}
+            {props.submitLabel ?? m.common_save()}
           </Button>
         </DialogActions>
       </DialogBox>

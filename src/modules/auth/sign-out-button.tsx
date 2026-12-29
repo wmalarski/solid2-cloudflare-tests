@@ -2,14 +2,12 @@ import type { ComponentProps } from "@solidjs/web";
 import { action, createSignal, refresh, type Component } from "solid-js";
 import { authClient } from "~/integrations/better-auth/auth-client";
 import { useAuthContext } from "~/integrations/better-auth/auth-context";
-import { useI18n } from "~/integrations/i18n";
+import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
 import { FormError } from "~/ui/form-error/form-error";
 import { parseAuthException, parseFormException, type FormIssues } from "~/ui/utils/forms";
 
 export const SignOutButton: Component = () => {
-  const { t } = useI18n();
-
   const authContext = useAuthContext();
 
   const [issues, setIssues] = createSignal<FormIssues>();
@@ -34,7 +32,7 @@ export const SignOutButton: Component = () => {
 
   return (
     <form class="flex items-center gap-2" onSubmit={onSubmit}>
-      <Button>{t("auth.signOut")}</Button>
+      <Button>{m.auth_sign_out()}</Button>
       <FormError message={issues()?.error} />
     </form>
   );

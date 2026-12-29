@@ -1,5 +1,5 @@
 import { type Accessor, createMemo, onSettled } from "solid-js";
-import { useI18n } from "~/integrations/i18n";
+import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
 import { Card, CardBody } from "~/ui/card/card";
 import { cardTitleRecipe } from "~/ui/card/card.recipe";
@@ -16,7 +16,6 @@ const useErrorMessage = (error: Accessor<unknown>) => {
 };
 
 export const ErrorFallback = (error: Accessor<unknown>, reset: VoidFunction) => {
-  const { t } = useI18n();
   const message = useErrorMessage(error);
 
   onSettled(() => {
@@ -30,10 +29,10 @@ export const ErrorFallback = (error: Accessor<unknown>, reset: VoidFunction) => 
         <CardBody class="items-center">
           <XCircleIcon class="size-10 text-error" />
           <header class="flex items-center justify-between gap-2 text-error">
-            <h2 class={cardTitleRecipe()}>{t("error.title")}</h2>
+            <h2 class={cardTitleRecipe()}>{m.error_title()}</h2>
           </header>
-          <span class="text-center">{t("error.description", { message: message() })}</span>
-          <Button onClick={reset}>{t("error.reload")}</Button>
+          <span class="text-center">{m.error_description({ message: message() })}</span>
+          <Button onClick={reset}>{m.error_reload()}</Button>
         </CardBody>
       </Card>
     </div>
@@ -42,7 +41,6 @@ export const ErrorFallback = (error: Accessor<unknown>, reset: VoidFunction) => 
 
 /** Compact error card for section, column and dialog boundaries. */
 export const InlineErrorFallback = (error: Accessor<unknown>, reset: VoidFunction) => {
-  const { t } = useI18n();
   const message = useErrorMessage(error);
 
   onSettled(() => {
@@ -54,10 +52,10 @@ export const InlineErrorFallback = (error: Accessor<unknown>, reset: VoidFunctio
     <Card class="w-full" size="sm" variant="bordered">
       <CardBody class="items-center gap-2 py-4 text-center">
         <XCircleIcon class="size-6 text-error" />
-        <h2 class={cardTitleRecipe()}>{t("error.title")}</h2>
-        <span class="text-sm">{t("error.description", { message: message() })}</span>
+        <h2 class={cardTitleRecipe()}>{m.error_title()}</h2>
+        <span class="text-sm">{m.error_description({ message: message() })}</span>
         <Button onClick={reset} size="sm">
-          {t("error.reload")}
+          {m.error_reload()}
         </Button>
       </CardBody>
     </Card>

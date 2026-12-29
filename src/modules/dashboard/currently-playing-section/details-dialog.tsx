@@ -22,7 +22,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/ui/dialog/dialog";
-import { useI18n } from "~/integrations/i18n";
+import { formatArtistsNames, formatDate } from "~/integrations/i18n/formatters";
+import { m } from "~/paraglide/messages.js";
 import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
 import { parseImages, parseSimplifiedArtist } from "../primitives/parsers";
 import { AlbumImage, AlbumInformationSection } from "../primitives/album-card-fragments";
@@ -79,8 +80,6 @@ type DetailsDialogProps = {
 };
 
 const DetailsDialog: Component<DetailsDialogProps> = (props) => {
-  const { t, formatters } = useI18n();
-
   const dialogId = createUniqueId();
 
   const [open, setOpen] = createSignal(false);
@@ -97,17 +96,17 @@ const DetailsDialog: Component<DetailsDialogProps> = (props) => {
     <>
       <DialogTrigger color="info" size="sm" for={dialogId} onClick={onOpen}>
         <InfoIcon class="size-4" />
-        {t("task.details.more")}
+        {m.task_details_more()}
       </DialogTrigger>
       <Dialog id={dialogId} open={open()} onClose={onClose}>
         <DialogBox>
           <AlbumImage images={props.images} size={640} alt={props.name} />
           <DialogTitle class="pt-4">{props.name}</DialogTitle>
-          <DialogDescription>{formatters.artistsNames(props.artists)}</DialogDescription>
+          <DialogDescription>{formatArtistsNames(props.artists)}</DialogDescription>
           <InfoRowContainer>
             <InfoRowItem
-              name={t("task.releaseDate")}
-              value={props.relaseDate ? formatters.date(props.relaseDate) : undefined}
+              name={m.task_release_date()}
+              value={props.relaseDate ? formatDate(props.relaseDate) : undefined}
             />
           </InfoRowContainer>
           <Show when={open()}>

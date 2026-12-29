@@ -78,7 +78,6 @@ export const ThingContextProvider: Component<ThingContextProviderProps> = (props
 - Use `createUniqueId()` for ids that must match during SSR/hydration; do not
   use `crypto.randomUUID()` for UI ids.
 
-Existing examples: `src/integrations/i18n/index.tsx`,
-`src/integrations/better-auth/auth-context.tsx`,
+Existing examples: `src/integrations/better-auth/auth-context.tsx`,
 `src/modules/dashboard/data-contexts/tasks-context.tsx`, and
 `src/ui/field/field.tsx`.

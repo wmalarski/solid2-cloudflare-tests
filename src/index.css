@@ -8,6 +8,9 @@
 @source not "../PERF.md";
 @source not "../scripts";
 @source not "../src/worker";
+@source not "../src/paraglide";
+@source not "../project.inlang";
+@source not "../messages";
 
 @plugin "daisyui" {
   themes:

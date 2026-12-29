@@ -22,7 +22,8 @@ import {
 import { BOOKMARK_STATUSES } from "./primitives/constansts";
 import { Card, CardActions, CardBody, CardDescription, CardTitle } from "~/ui/card/card";
 import { AlertDialog } from "~/ui/alert-dialog/alert-dialog";
-import { useI18n } from "~/integrations/i18n";
+import { formatArtistsNames, formatDate } from "~/integrations/i18n/formatters";
+import { m } from "~/paraglide/messages.js";
 import {
   closeDialog,
   Dialog,
@@ -73,7 +74,6 @@ type TasksColumnProps = {
 };
 
 const TasksColumn: Component<TasksColumnProps> = (props) => {
-  const { t } = useI18n();
   const tasksContext = useTasksContext();
 
   const statusTranslations = useStatusTranslations();
@@ -92,8 +92,8 @@ const TasksColumn: Component<TasksColumnProps> = (props) => {
         <h2 id={headingId} class="text-md uppercase text-center">
           {statusTranslations(props.status)}
         </h2>
-        <Button aria-label={t("task.shuffle")} onClick={onShuffleClick} size="xs" variant="ghost">
-          {t("task.shuffle")}
+        <Button aria-label={m.task_shuffle()} onClick={onShuffleClick} size="xs" variant="ghost">
+          {m.task_shuffle()}
         </Button>
       </div>
 
@@ -162,8 +162,6 @@ type ColumnLoadMoreProps = {
 };
 
 const ColumnLoadMore: Component<ColumnLoadMoreProps> = (props) => {
-  const { t } = useI18n();
-
   const tasksContext = useTasksContext();
 
   const onClick = () => {
@@ -179,7 +177,7 @@ const ColumnLoadMore: Component<ColumnLoadMoreProps> = (props) => {
         size="sm"
         variant="outline"
       >
-        {t("common.loadMore")}
+        {m.common_load_more()}
       </Button>
     </div>
   );
@@ -190,8 +188,6 @@ type TaskColumnItemProps = {
 };
 
 const TaskColumnItem: Component<TaskColumnItemProps> = (props) => {
-  const { t, formatters } = useI18n();
-
   return (
     <li class="min-w-xl w-full">
       <Card side>
@@ -199,19 +195,19 @@ const TaskColumnItem: Component<TaskColumnItemProps> = (props) => {
         <CardBody>
           <CardTitle component="span">{props.task.title}</CardTitle>
           <CardDescription>
-            {formatters.artistsNames(parseSimplifiedArtist(props.task.spotifyArtists))}
+            {formatArtistsNames(parseSimplifiedArtist(props.task.spotifyArtists))}
           </CardDescription>
           <InfoRowContainer class="pb-5">
             <InfoRowItem
-              name={t("task.releaseDate")}
-              value={props.task.releaseDate ? formatters.date(props.task.releaseDate) : undefined}
+              name={m.task_release_date()}
+              value={props.task.releaseDate ? formatDate(props.task.releaseDate) : undefined}
             />
-            <InfoRowItem name={t("task.note")} value={props.task.note ?? undefined} />
+            <InfoRowItem name={m.task_note()} value={props.task.note ?? undefined} />
             <InfoRowItem
-              name={t("task.rate")}
+              name={m.task_rate()}
               value={props.task.rate !== null ? String(props.task.rate) : undefined}
             />
-            <InfoRowItem name={t("task.doneAt")} value={props.task.doneAt ?? undefined} />
+            <InfoRowItem name={m.task_done_at()} value={props.task.doneAt ?? undefined} />
           </InfoRowContainer>
           <CardActions>
             <StartTaskPlaybackButton task={props.task} />
@@ -230,8 +226,6 @@ type DeleteTaskDialogProps = {
 };
 
 const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
-  const { t } = useI18n();
-
   const dialogId = createUniqueId();
 
   const honoClient = useHonoClientContext();
@@ -272,17 +266,17 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
     <>
       <DialogTrigger color="warning" size="sm" for={dialogId}>
         <TrashIcon class="size-4" />
-        {t("common.delete")}
+        {m.common_delete()}
       </DialogTrigger>
       <AlertDialog
         dialogId={dialogId}
-        description={t("task.delete.description")}
+        description={m.task_delete_description()}
         error={issues()?.error}
-        title={t("task.delete.title")}
+        title={m.task_delete_title()}
         isLoading={submitting()}
         onSave={onSave}
         submitColor="warning"
-        submitLabel={t("common.delete")}
+        submitLabel={m.common_delete()}
       />
     </>
   );
@@ -293,8 +287,6 @@ type UpdateTaskDialogProps = {
 };
 
 const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
-  const { t } = useI18n();
-
   const formId = createUniqueId();
   const dialogId = createUniqueId();
 
@@ -316,12 +308,12 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
     <>
       <DialogTrigger color="secondary" size="sm" for={dialogId}>
         <PencilIcon class="size-4" />
-        {t("common.update")}
+        {m.common_update()}
       </DialogTrigger>
       <Dialog id={dialogId}>
         <DialogBox>
-          <DialogTitle>{t("task.update.title")}</DialogTitle>
-          <DialogDescription>{t("task.update.description")}</DialogDescription>
+          <DialogTitle>{m.task_update_title()}</DialogTitle>
+          <DialogDescription>{m.task_update_description()}</DialogDescription>
           <UpdateTaskForm
             formId={formId}
             pending={submitting()}
@@ -339,7 +331,7 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
               isLoading={submitting()}
               type="submit"
             >
-              {t("common.update")}
+              {m.common_update()}
             </Button>
           </DialogActions>
         </DialogBox>

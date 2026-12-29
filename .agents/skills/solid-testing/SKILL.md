@@ -35,7 +35,7 @@ Shared test infrastructure lives in `src/testing/` and the module test folders:
 - `msw/db.ts` - a tiny in-memory stand-in for D1, reset between tests, so mutations are visible to the `GET` the UI makes when it refreshes.
 - `src/modules/dashboard/tests/fixtures.ts` - Spotify album/artist/track/task factories. Cover art is inline `data:` SVG, so fixtures are offline and screenshots deterministic.
 - `msw/browser.ts` / `msw/setup.ts` - the `setupWorker(...)` instance and the Vitest life-cycle (start once per file, reset handlers + DB after each test).
-- `src/testing/render.tsx` - `renderWithProviders`, which wraps a component in the i18n and Hono client providers.
+- `src/testing/render.tsx` - `renderWithProviders`, which wraps a component in the Hono client provider.
 
 The `mockServiceWorker.js` script is served by the `msw/vite` plugin configured in `vitest.config.ts` (`mode: "worker-only"`), so there is no `public/` copy to maintain.
 
