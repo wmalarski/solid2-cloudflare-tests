@@ -1,9 +1,5 @@
 import type { PlaybackState, SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
-import {
-  STATUS_IN_PROGRESS,
-  STATUS_NEW,
-  STATUS_REVIEWED,
-} from "~/modules/dashboard/client/primitives/constansts";
+import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED } from "~/modules/dashboard/contract";
 import {
   createImages,
   createSimplifiedAlbum,

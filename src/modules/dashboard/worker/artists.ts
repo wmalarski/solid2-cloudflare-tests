@@ -8,7 +8,7 @@ import {
   getSpotifyRelatedArtists,
 } from "~/integrations/spotify/fetch";
 import { factory } from "~/worker/factory";
-import { artistIdSchema, artistIdsSchema } from "../contract";
+import { artistIdSchema, artistIdsSchema } from "./contract";
 import { spotifyReadRateLimit } from "./rate-limit";
 
 export const artistsRoute = factory

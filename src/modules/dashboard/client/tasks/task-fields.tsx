@@ -6,15 +6,15 @@ import { Fieldset, FieldsetLabel } from "~/ui/fieldset/fieldset";
 import { FormError } from "~/ui/form-error/form-error";
 import { Input } from "~/ui/input/input";
 import { type FormIssues } from "~/ui/utils/forms";
-import type { SelectTasksItem } from "../../worker/types";
+import type { TaskDto } from "../../contract";
 import { Select } from "~/ui/select/select";
-import { BOOKMARK_STATUSES, STATUS_IN_PROGRESS } from "../primitives/constansts";
 import { useStatusTranslations } from "../primitives/use-status-translations";
+import { BOOKMARK_STATUSES, STATUS_IN_PROGRESS } from "../../contract";
 
 type TaskFieldsProps = {
   pending?: boolean;
   issues?: FormIssues;
-  initialValues?: SelectTasksItem;
+  initialValues?: Pick<TaskDto, "note" | "rate" | "status">;
 };
 
 export const TaskFields: Component<TaskFieldsProps> = (props) => {

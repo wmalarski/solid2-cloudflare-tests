@@ -1,8 +1,9 @@
 import { sValidator } from "@hono/standard-validator";
 import { logInfo, logWarn } from "~/integrations/logger";
-import { rateWebVital, type WebVitalName } from "~/modules/performance/worker/budget";
+import type { WebVitalName } from "~/modules/performance/contract";
+import { rateWebVital } from "~/modules/performance/worker/budget";
 import { factory } from "~/worker/factory";
-import { webVitalsReportSchema } from "../contract";
+import { webVitalsReportSchema } from "./contract";
 import { webVitalsRateLimit } from "./rate-limit";
 
 const roundValue = (name: WebVitalName, value: number) =>

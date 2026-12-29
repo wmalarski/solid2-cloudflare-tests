@@ -1,7 +1,7 @@
 import { sValidator } from "@hono/standard-validator";
 import { logError } from "~/integrations/logger";
 import { factory } from "~/worker/factory";
-import { clientErrorReportSchema } from "../contract";
+import { clientErrorReportSchema } from "./contract";
 import { clientErrorRateLimit } from "./rate-limit";
 
 export const clientErrorsRoute = factory

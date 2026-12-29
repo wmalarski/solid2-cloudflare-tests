@@ -9,14 +9,13 @@ import {
   type Component,
 } from "solid-js";
 import { InlineErrorFallback } from "~/modules/common/error-fallback";
-import type { TaskStatus } from "../../contract";
+import { BOOKMARK_STATUSES, type TaskStatus } from "../../contract";
 import {
   createSelectTasksResource,
   useTasksContext,
   type TaskPageStateEntry,
   type TaskResourceItem,
 } from "../data-contexts/tasks-context";
-import { BOOKMARK_STATUSES } from "../primitives/constansts";
 import { Card, CardActions, CardBody, CardDescription, CardTitle } from "~/ui/card/card";
 import { formatArtistsNames, formatDate } from "~/integrations/i18n/formatters";
 import { m } from "~/paraglide/messages.js";

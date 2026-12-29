@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { rateWebVital, webVitalBudget, webVitalNames } from "./budget";
+import { webVitalNames } from "../contract";
+import { rateWebVital, webVitalBudget } from "./budget";
 
 describe("rateWebVital", () => {
   it("rates a value against the good and poor boundaries", () => {

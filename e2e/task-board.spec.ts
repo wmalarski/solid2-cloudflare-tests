@@ -1,9 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import {
-  STATUS_IN_PROGRESS,
-  STATUS_NEW,
-  STATUS_REVIEWED,
-} from "~/modules/dashboard/client/primitives/constansts";
+import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED } from "~/modules/dashboard/contract";
 import { createTask, type MockTask } from "~/modules/dashboard/tests/fixtures";
 import { expect, test } from "./fixtures";
 import { mockTaskBoard, resetMsw, startMsw, stopMsw } from "./msw-api";

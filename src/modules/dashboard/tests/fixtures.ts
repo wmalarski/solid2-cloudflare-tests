@@ -8,29 +8,13 @@ import type {
   SimplifiedTrack,
   Track,
 } from "@spotify/web-api-ts-sdk";
-import type { TaskStatus } from "~/modules/dashboard/contract";
-import { STATUS_NEW } from "~/modules/dashboard/client/primitives/constansts";
+import { STATUS_NEW, type TaskDto } from "~/modules/dashboard/contract";
 
 /**
- * A `task` row as it crosses the wire. The Worker returns a DTO with ISO
- * timestamp strings and without the internal `userId`.
+ * A task as it crosses the wire. The mock handlers build these DTOs with the
+ * same shape the Worker returns.
  */
-export type MockTask = {
-  createdAt: string | null;
-  doneAt: string | null;
-  id: string;
-  note: string | null;
-  preview: string;
-  rate: number | null;
-  releaseDate: string | null;
-  spotifyArtists: string;
-  spotifyId: string;
-  spotifyUri: string;
-  status: TaskStatus;
-  title: string;
-  updatedAt: string | null;
-  url: string | null;
-};
+export type MockTask = TaskDto;
 
 /**
  * Inline SVG as a `data:` URI. Keeps fixtures (and therefore screenshots)

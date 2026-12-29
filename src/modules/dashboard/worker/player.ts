@@ -5,7 +5,7 @@ import {
   startResumeCurrentPlayer,
 } from "~/integrations/spotify/fetch";
 import { factory } from "~/worker/factory";
-import { startResumeSchema } from "../contract";
+import { startResumeSchema } from "./contract";
 import { spotifyPlayerRateLimit } from "./rate-limit";
 
 export const playerRoute = factory

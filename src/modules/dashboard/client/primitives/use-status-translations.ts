@@ -1,6 +1,5 @@
 import { m } from "~/paraglide/messages.js";
-import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED } from "./constansts";
-import type { TaskStatus } from "../../contract";
+import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED, type TaskStatus } from "../../contract";
 
 export const useStatusTranslations = () => {
   return (status: TaskStatus) => {

@@ -10,10 +10,10 @@ import {
   selectTasksSchema,
   taskIdObjectSchema,
   updateTaskSchema,
-} from "../contract";
+} from "./contract";
 import { taskInsertRateLimit } from "./rate-limit";
-import { STATUS_REVIEWED, TASKS_PAGE_SIZE } from "../client/primitives/constansts";
-import { toTaskDto } from "../client/tasks/task-dto";
+import { STATUS_REVIEWED, TASKS_PAGE_SIZE } from "../contract";
+import { toTaskDto } from "./task-dto";
 
 export const tasksRoute = factory
   .createApp()

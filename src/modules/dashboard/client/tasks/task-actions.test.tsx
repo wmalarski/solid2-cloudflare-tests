@@ -6,12 +6,7 @@ import { captureScenario, loadBudgetFile, renderWithProviders } from "~/testing"
 import { seedMockDb, worker } from "~/testing/msw";
 import { getMockDb } from "~/testing/msw/db";
 import budgetFile from "./task-actions.budget.json";
-import {
-  STATUS_IN_PROGRESS,
-  STATUS_NEW,
-  STATUS_REVIEWED,
-  TASKS_PAGE_SIZE,
-} from "../primitives/constansts";
+import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED, TASKS_PAGE_SIZE } from "../../contract";
 import { CurrentlyPlayingContextProvider } from "../data-contexts/currently-playing-context";
 import { TasksContextProvider } from "../data-contexts/tasks-context";
 import { CurrentlyPlayingSection } from "../currently-playing-section/currently-playing-section";

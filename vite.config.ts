@@ -73,6 +73,68 @@ export default defineConfig(({ command, mode }) => {
       },
       options: { typeAware: true, typeCheck: true },
       ignorePatterns: ["worker-configuration.d.ts", ".agents/**"],
+      overrides: [
+        {
+          files: ["src/modules/*/client/**"],
+          rules: {
+            "no-restricted-imports": [
+              "error",
+              {
+                patterns: [
+                  {
+                    regex: "(^|/)worker($|/)",
+                    message:
+                      "Client modules must not import Worker code; use the module contract instead.",
+                  },
+                  {
+                    regex: "^~/integrations/drizzle(/|$)",
+                    message:
+                      "Client modules must not import Drizzle schema types; use a contract DTO instead.",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          files: ["src/modules/*/worker/**"],
+          rules: {
+            "no-restricted-imports": [
+              "error",
+              {
+                patterns: [
+                  {
+                    regex: "(^|/)client($|/)",
+                    message:
+                      "Worker modules must not import client code; use the module contract instead.",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          files: ["src/modules/*/contract.ts", "src/modules/*/contract/**"],
+          rules: {
+            "no-restricted-imports": [
+              "error",
+              {
+                patterns: [
+                  {
+                    regex: "(^|/)(client|worker)($|/)",
+                    message:
+                      "Contract modules must be shared: do not import client or Worker code.",
+                  },
+                  {
+                    regex: "^~/integrations/drizzle(/|$)",
+                    message: "Contract modules must stay client-safe and independent of Drizzle.",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ],
     },
     plugins: [
       solid({
