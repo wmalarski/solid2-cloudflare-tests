@@ -1,5 +1,6 @@
 import type { ComponentProps } from "@solidjs/web";
-import { action, createMemo, isPending, refresh, Show, type Component } from "solid-js";
+import { action, affects, createMemo, isPending, refresh, Show, type Component } from "solid-js";
+import { parseResponse } from "hono/client";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { useI18n } from "~/integrations/i18n";
 import { Button } from "~/ui/button/button";
@@ -41,9 +42,13 @@ const StartPlaybackButton: Component<StartPlaybackButtonProps> = (props) => {
   const onSubmit: ComponentProps<"form">["onSubmit"] = action(function* (event) {
     event.preventDefault();
 
-    yield honoClient.api.player["start-resume"].$put({
-      json: { contextUri: props.contextUri },
-    });
+    affects(currentlyPlayingContext);
+
+    yield parseResponse(
+      honoClient.api.player["start-resume"].$put({
+        json: { contextUri: props.contextUri },
+      }),
+    );
 
     yield refresh(currentlyPlayingContext);
   });
