@@ -18,9 +18,16 @@ export const createSessionResource = () => {
       const controller = new AbortController();
       onCleanup(() => controller.abort());
 
-      const { data } = await authClient.getSession({
+      const { data, error } = await authClient.getSession({
         fetchOptions: { signal: controller.signal },
       });
+
+      if (error) {
+        throw new Error(error.message || error.statusText || "Failed to load session", {
+          cause: error,
+        });
+      }
+
       return data;
     },
     { name: "auth.session" },
