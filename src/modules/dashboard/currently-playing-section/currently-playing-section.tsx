@@ -2,8 +2,8 @@ import { createMemo, Errored, Loading, Show, type Component } from "solid-js";
 import { useCurrentlyPlayingContext } from "../data-contexts/currently-playing-context";
 import { Card, CardActions, CardBody } from "~/ui/card/card";
 import { AlbumImage, AlbumInformationSection } from "../primitives/album-card-fragments";
-import { AlbumDetailsDialog } from "./details-dialog";
-import { InsertTaskDialog } from "../insert-task-dialog";
+import { AlbumDetailsDialogTrigger } from "./details-dialog-trigger";
+import { InsertTaskDialogTrigger } from "../insert-task-dialog-trigger";
 import { InlineErrorFallback } from "~/modules/common/error-fallback";
 import { Skeleton } from "~/ui/skeleton/skeleton";
 
@@ -37,8 +37,8 @@ export const CurrentlyPlayingSection: Component = () => {
               <CardBody class="flex-row justify-between w-full">
                 <AlbumInformationSection album={album()} />
                 <CardActions>
-                  <InsertTaskDialog album={album()} />
-                  <AlbumDetailsDialog album={album()} />
+                  <InsertTaskDialogTrigger album={album()} />
+                  <AlbumDetailsDialogTrigger album={album()} />
                 </CardActions>
               </CardBody>
             </Card>

@@ -1,13 +1,11 @@
 import {
   createMemo,
-  createSignal,
-  createUniqueId,
   Errored,
   For,
   Loading,
   onCleanup,
+  onSettled,
   Repeat,
-  Show,
   type Component,
 } from "solid-js";
 import type { Image, SimplifiedArtist } from "@spotify/web-api-ts-sdk";
@@ -20,7 +18,7 @@ import {
   DialogClose,
   DialogDescription,
   DialogTitle,
-  DialogTrigger,
+  openDialog,
 } from "~/ui/dialog/dialog";
 import { formatArtistsNames, formatDate } from "~/integrations/i18n/formatters";
 import { m } from "~/paraglide/messages.js";
@@ -33,22 +31,25 @@ import { InfoRowContainer, InfoRowItem } from "~/ui/info-row/info-row";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { parseResponse } from "hono/client";
 import { Card, CardActions, CardBody } from "~/ui/card/card";
-import { InsertTaskDialog } from "../insert-task-dialog";
-import { InfoIcon } from "~/ui/icons/info-icon";
+import { InsertTaskDialogTrigger } from "../insert-task-dialog-trigger";
 import { StartAlbumPlaybackButton } from "../primitives/start-playback-button";
 import { Skeleton } from "~/ui/skeleton/skeleton";
 import { InlineErrorFallback } from "~/modules/common/error-fallback";
 
 type TaskDetailsDialogProps = {
   task: TaskResourceItem;
+  dialogId: string;
+  onClose: () => void;
 };
 
 export const TaskDetailsDialog: Component<TaskDetailsDialogProps> = (props) => {
   return (
     <DetailsDialog
       artists={parseSimplifiedArtist(props.task.spotifyArtists)}
+      dialogId={props.dialogId}
       images={parseImages(props.task.preview)}
       name={props.task.title}
+      onClose={props.onClose}
       relaseDate={props.task.releaseDate}
       spotifyId={props.task.spotifyId}
     />
@@ -57,14 +58,18 @@ export const TaskDetailsDialog: Component<TaskDetailsDialogProps> = (props) => {
 
 type AlbumDetailsDialogProps = {
   album: SimplifiedAlbum;
+  dialogId: string;
+  onClose: () => void;
 };
 
 export const AlbumDetailsDialog: Component<AlbumDetailsDialogProps> = (props) => {
   return (
     <DetailsDialog
       artists={props.album.artists}
+      dialogId={props.dialogId}
       images={props.album.images}
       name={props.album.name}
+      onClose={props.onClose}
       relaseDate={props.album.release_date}
       spotifyId={props.album.id}
     />
@@ -77,53 +82,39 @@ type DetailsDialogProps = {
   name: string;
   images: Image[];
   artists: SimplifiedArtist[];
+  dialogId: string;
+  onClose: () => void;
 };
 
 const DetailsDialog: Component<DetailsDialogProps> = (props) => {
-  const dialogId = createUniqueId();
-
-  const [open, setOpen] = createSignal(false);
-
-  const onClose = () => {
-    setOpen(false);
-  };
-
-  const onOpen = () => {
-    setOpen(true);
-  };
+  onSettled(() => {
+    openDialog(props.dialogId);
+  });
 
   return (
-    <>
-      <DialogTrigger color="info" size="sm" for={dialogId} onClick={onOpen}>
-        <InfoIcon class="size-4" />
-        {m.task_details_more()}
-      </DialogTrigger>
-      <Dialog id={dialogId} open={open()} onClose={onClose}>
-        <DialogBox>
-          <AlbumImage images={props.images} size={640} alt={props.name} />
-          <DialogTitle class="pt-4">{props.name}</DialogTitle>
-          <DialogDescription>{formatArtistsNames(props.artists)}</DialogDescription>
-          <InfoRowContainer>
-            <InfoRowItem
-              name={m.task_release_date()}
-              value={props.relaseDate ? formatDate(props.relaseDate) : undefined}
-            />
-          </InfoRowContainer>
-          <Show when={open()}>
-            <div class="flex flex-col gap-4 pt-4">
-              <For each={props.artists}>
-                {(artist) => <ArtistAlbumsList name={artist.name} artistId={artist.id} />}
-              </For>
-              <RelatedArtistAlbumsList artistIds={props.artists.map((artist) => artist.id)} />
-            </div>
-          </Show>
-          <DialogActions>
-            <DialogClose />
-          </DialogActions>
-        </DialogBox>
-        <DialogBackdrop />
-      </Dialog>
-    </>
+    <Dialog id={props.dialogId} open onClose={props.onClose}>
+      <DialogBox>
+        <AlbumImage images={props.images} size={640} alt={props.name} />
+        <DialogTitle class="pt-4">{props.name}</DialogTitle>
+        <DialogDescription>{formatArtistsNames(props.artists)}</DialogDescription>
+        <InfoRowContainer>
+          <InfoRowItem
+            name={m.task_release_date()}
+            value={props.relaseDate ? formatDate(props.relaseDate) : undefined}
+          />
+        </InfoRowContainer>
+        <div class="flex flex-col gap-4 pt-4">
+          <For each={props.artists}>
+            {(artist) => <ArtistAlbumsList name={artist.name} artistId={artist.id} />}
+          </For>
+          <RelatedArtistAlbumsList artistIds={props.artists.map((artist) => artist.id)} />
+        </div>
+        <DialogActions>
+          <DialogClose />
+        </DialogActions>
+      </DialogBox>
+      <DialogBackdrop />
+    </Dialog>
   );
 };
 
@@ -221,7 +212,7 @@ const AlbumsListItem: Component<AlbumsListItemProps> = (props) => {
           <AlbumInformationSection album={props.album} />
           <CardActions>
             <StartAlbumPlaybackButton album={props.album} />
-            <InsertTaskDialog album={props.album} />
+            <InsertTaskDialogTrigger album={props.album} />
           </CardActions>
         </CardBody>
       </Card>

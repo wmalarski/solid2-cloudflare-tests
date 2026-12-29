@@ -12,6 +12,8 @@
     "inputs' and select's disabled state while pending.",
     "`tasks-load-more` includes one extra framework re-run from the column's local",
     "`Errored` boundary around each task page.",
+    "`tasks-update-note` includes one extra framework re-run when the lazy-loaded",
+    "update dialog's `Show` branch opens at the start of the captured submit flow.",
     "Total re-run counts include framework internals and move a few runs with machine",
     "timing under load, so they carry headroom. The strict gates are the diagnostic",
     "channel, zero waste, and the per-scope caps on the app's own computations."
@@ -37,7 +39,7 @@
     },
     "tasks-update-note": {
       "allow": ["OPTIMISTIC_REVERTED"],
-      "maxReruns": 33,
+      "maxReruns": 34,
       "maxWastedRuns": 0,
       "scopes": {
         "createSelectTasksResource.resource": 1

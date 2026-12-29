@@ -285,6 +285,26 @@ describe("task actions", () => {
     await expect.poll(() => cardWithTitle("Kid A"), poll).toBeNull();
   });
 
+  it("only mounts dialog markup while a dialog is open and reopens after closing", async () => {
+    seedMockDb({
+      tasks: [createTask({ id: "task-1", title: "Kid A", status: STATUS_NEW })],
+    });
+
+    renderBoard();
+
+    await expect.poll(() => cardWithTitle("Kid A"), poll).not.toBeNull();
+    expect(document.querySelectorAll("dialog")).toHaveLength(0);
+
+    await page.getByRole("button", { name: "Update" }).first().click();
+    await expect.element(openDialog().getByLabelText("Note")).toBeVisible();
+
+    await openDialog().getByRole("button", { name: "Close" }).first().click();
+    await expect.poll(() => document.querySelectorAll("dialog").length, poll).toBe(0);
+
+    await page.getByRole("button", { name: "Update" }).first().click();
+    await expect.element(openDialog().getByLabelText("Note")).toBeVisible();
+  });
+
   it("keeps the task when the delete dialog is dismissed", async () => {
     seedMockDb({
       tasks: [createTask({ id: "task-1", title: "Kid A", status: STATUS_NEW })],

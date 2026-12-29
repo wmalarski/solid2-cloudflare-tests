@@ -1,7 +1,4 @@
 import {
-  action,
-  createOptimistic,
-  createSignal,
   createUniqueId,
   Errored,
   For,
@@ -21,45 +18,18 @@ import {
 } from "./data-contexts/tasks-context";
 import { BOOKMARK_STATUSES } from "./primitives/constansts";
 import { Card, CardActions, CardBody, CardDescription, CardTitle } from "~/ui/card/card";
-import { AlertDialog } from "~/ui/alert-dialog/alert-dialog";
 import { formatArtistsNames, formatDate } from "~/integrations/i18n/formatters";
 import { m } from "~/paraglide/messages.js";
-import {
-  closeDialog,
-  Dialog,
-  DialogActions,
-  DialogBackdrop,
-  DialogBox,
-  DialogClose,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from "~/ui/dialog/dialog";
-import { TrashIcon } from "~/ui/icons/trash-icon";
-import { parseResponse } from "hono/client";
-import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { AlbumImage } from "./primitives/album-card-fragments";
 import { parseImages, parseSimplifiedArtist } from "./primitives/parsers";
-
-import * as v from "valibot";
-import { TaskFields, taskFieldsSchema } from "./task-fields";
-import {
-  parseFormException,
-  parseFormValidationError,
-  transformFormData,
-  type FormIssues,
-} from "~/ui/utils/forms";
-import type { JSX } from "@solidjs/web";
-import { PencilIcon } from "~/ui/icons/pencil-icon";
 import { Button } from "~/ui/button/button";
-
 import { useStatusTranslations } from "./primitives/use-status-translations";
 import { InfoRowContainer, InfoRowItem } from "~/ui/info-row/info-row";
-import { TaskDetailsDialog } from "./currently-playing-section/details-dialog";
 import { StartTaskPlaybackButton } from "./primitives/start-playback-button";
 import { Skeleton } from "~/ui/skeleton/skeleton";
-
-type FormSubmitEvent = Parameters<JSX.EventHandler<HTMLFormElement, SubmitEvent>>[0];
+import { UpdateTaskDialogTrigger } from "./update-task-dialog-trigger";
+import { DeleteTaskDialogTrigger } from "./delete-task-dialog-trigger";
+import { TaskDetailsDialogTrigger } from "./currently-playing-section/details-dialog-trigger";
 
 export const TasksBoard: Component = () => {
   return (
@@ -211,195 +181,13 @@ const TaskColumnItem: Component<TaskColumnItemProps> = (props) => {
           </InfoRowContainer>
           <CardActions>
             <StartTaskPlaybackButton task={props.task} />
-            <UpdateTaskDialog task={props.task} />
-            <DeleteTaskDialog task={props.task} />
-            <TaskDetailsDialog task={props.task} />
+            <UpdateTaskDialogTrigger task={props.task} />
+            <DeleteTaskDialogTrigger task={props.task} />
+            <TaskDetailsDialogTrigger task={props.task} />
           </CardActions>
         </CardBody>
       </Card>
     </li>
-  );
-};
-
-type DeleteTaskDialogProps = {
-  task: TaskResourceItem;
-};
-
-const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
-  const dialogId = createUniqueId();
-
-  const honoClient = useHonoClientContext();
-  const tasksContext = useTasksContext();
-
-  const [submitting, setSubmitting] = createOptimistic(false);
-  const [issues, setIssues] = createSignal<FormIssues>();
-
-  const deleteTask = action(function* () {
-    setIssues(undefined);
-    setSubmitting(true);
-
-    try {
-      const status = props.task.status as TaskStatus;
-
-      yield parseResponse(
-        honoClient.api.tasks[":taskId"].$delete({
-          param: { taskId: props.task.id },
-        }),
-      );
-
-      const tasksColumn = tasksContext.columns[status];
-      yield tasksColumn.reload();
-
-      closeDialog(dialogId);
-    } catch (error) {
-      setIssues(parseFormException(error));
-    } finally {
-      setSubmitting(false);
-    }
-  });
-
-  const onSave = () => {
-    void deleteTask();
-  };
-
-  return (
-    <>
-      <DialogTrigger color="warning" size="sm" for={dialogId}>
-        <TrashIcon class="size-4" />
-        {m.common_delete()}
-      </DialogTrigger>
-      <AlertDialog
-        dialogId={dialogId}
-        description={m.task_delete_description()}
-        error={issues()?.error}
-        title={m.task_delete_title()}
-        isLoading={submitting()}
-        onSave={onSave}
-        submitColor="warning"
-        submitLabel={m.common_delete()}
-      />
-    </>
-  );
-};
-
-type UpdateTaskDialogProps = {
-  task: TaskResourceItem;
-};
-
-const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
-  const formId = createUniqueId();
-  const dialogId = createUniqueId();
-
-  const [submitting, setSubmitting] = createOptimistic(false);
-
-  const onSubmitStart = () => {
-    setSubmitting(true);
-  };
-
-  const onSubmitEnd = () => {
-    setSubmitting(false);
-  };
-
-  const onSubmitSuccess = () => {
-    closeDialog(dialogId);
-  };
-
-  return (
-    <>
-      <DialogTrigger color="secondary" size="sm" for={dialogId}>
-        <PencilIcon class="size-4" />
-        {m.common_update()}
-      </DialogTrigger>
-      <Dialog id={dialogId}>
-        <DialogBox>
-          <DialogTitle>{m.task_update_title()}</DialogTitle>
-          <DialogDescription>{m.task_update_description()}</DialogDescription>
-          <UpdateTaskForm
-            formId={formId}
-            pending={submitting()}
-            onSubmitStart={onSubmitStart}
-            onSubmitEnd={onSubmitEnd}
-            onSubmitSuccess={onSubmitSuccess}
-            task={props.task}
-          />
-          <DialogActions>
-            <DialogClose />
-            <Button
-              color="primary"
-              disabled={submitting()}
-              form={formId}
-              isLoading={submitting()}
-              type="submit"
-            >
-              {m.common_update()}
-            </Button>
-          </DialogActions>
-        </DialogBox>
-        <DialogBackdrop />
-      </Dialog>
-    </>
-  );
-};
-
-type UpdateTaskFormProps = {
-  formId: string;
-  task: TaskResourceItem;
-  pending: boolean;
-  onSubmitStart: () => void;
-  onSubmitEnd: () => void;
-  onSubmitSuccess: () => void;
-};
-
-const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
-  const honoClient = useHonoClientContext();
-  const tasksContext = useTasksContext();
-
-  const [issues, setIssues] = createSignal<FormIssues>();
-
-  const onSubmit = action(function* (event: FormSubmitEvent) {
-    event.preventDefault();
-    setIssues(undefined);
-    props.onSubmitStart();
-
-    try {
-      const formData = new FormData(event.currentTarget);
-      const parsed = v.safeParse(
-        transformFormData(taskFieldsSchema, { numbers: ["rate"] }),
-        formData,
-      );
-
-      if (!parsed.success) {
-        setIssues(parseFormValidationError(parsed.issues));
-        return;
-      }
-
-      const status = props.task.status as TaskStatus;
-
-      yield parseResponse(
-        honoClient.api.tasks[":taskId"].$put({
-          param: { taskId: props.task.id },
-          json: parsed.output,
-        }),
-      );
-
-      yield tasksContext.columns[status].reload();
-
-      if (status !== parsed.output.status) {
-        yield tasksContext.columns[parsed.output.status].reload();
-      }
-
-      props.onSubmitSuccess();
-    } catch (error) {
-      setIssues(parseFormException(error));
-    } finally {
-      props.onSubmitEnd();
-    }
-  });
-
-  return (
-    <form onSubmit={onSubmit} id={props.formId}>
-      <TaskFields pending={props.pending} initialValues={props.task} issues={issues()} />
-    </form>
   );
 };
 

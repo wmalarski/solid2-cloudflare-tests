@@ -1,5 +1,12 @@
 import type { JSX } from "@solidjs/web";
-import { action, createOptimistic, createSignal, createUniqueId, type Component } from "solid-js";
+import {
+  action,
+  createOptimistic,
+  createSignal,
+  createUniqueId,
+  onSettled,
+  type Component,
+} from "solid-js";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { TaskFields, taskFieldsSchema } from "./task-fields";
 import {
@@ -19,9 +26,8 @@ import {
   DialogClose,
   DialogDescription,
   DialogTitle,
-  DialogTrigger,
+  openDialog,
 } from "~/ui/dialog/dialog";
-import { PlusIcon } from "~/ui/icons/plus-icon";
 import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
 import { parseResponse } from "hono/client";
@@ -31,11 +37,12 @@ type FormSubmitEvent = Parameters<JSX.EventHandler<HTMLFormElement, SubmitEvent>
 
 type InsertTaskDialogProps = {
   album: SimplifiedAlbum;
+  dialogId: string;
+  onClose: () => void;
 };
 
-export const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
+const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
   const formId = createUniqueId();
-  const dialogId = createUniqueId();
 
   const [submitting, setSubmitting] = createOptimistic(false);
 
@@ -48,43 +55,41 @@ export const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
   };
 
   const onSubmitSuccess = () => {
-    closeDialog(dialogId);
+    closeDialog(props.dialogId);
   };
 
+  onSettled(() => {
+    openDialog(props.dialogId);
+  });
+
   return (
-    <>
-      <DialogTrigger color="secondary" size="sm" for={dialogId}>
-        <PlusIcon class="size-4" />
-        {m.currently_playing_add_task_trigger()}
-      </DialogTrigger>
-      <Dialog id={dialogId}>
-        <DialogBox>
-          <DialogTitle>{m.currently_playing_add_task_title()}</DialogTitle>
-          <DialogDescription>{m.currently_playing_add_task_description()}</DialogDescription>
-          <InsertTaskForm
-            album={props.album}
-            formId={formId}
-            pending={submitting()}
-            onSubmitStart={onSubmitStart}
-            onSubmitEnd={onSubmitEnd}
-            onSubmitSuccess={onSubmitSuccess}
-          />
-          <DialogActions>
-            <DialogClose />
-            <Button
-              color="primary"
-              disabled={submitting()}
-              form={formId}
-              isLoading={submitting()}
-              type="submit"
-            >
-              {m.common_save()}
-            </Button>
-          </DialogActions>
-        </DialogBox>
-        <DialogBackdrop />
-      </Dialog>
-    </>
+    <Dialog id={props.dialogId} open onClose={props.onClose}>
+      <DialogBox>
+        <DialogTitle>{m.currently_playing_add_task_title()}</DialogTitle>
+        <DialogDescription>{m.currently_playing_add_task_description()}</DialogDescription>
+        <InsertTaskForm
+          album={props.album}
+          formId={formId}
+          pending={submitting()}
+          onSubmitStart={onSubmitStart}
+          onSubmitEnd={onSubmitEnd}
+          onSubmitSuccess={onSubmitSuccess}
+        />
+        <DialogActions>
+          <DialogClose />
+          <Button
+            color="primary"
+            disabled={submitting()}
+            form={formId}
+            isLoading={submitting()}
+            type="submit"
+          >
+            {m.common_save()}
+          </Button>
+        </DialogActions>
+      </DialogBox>
+      <DialogBackdrop />
+    </Dialog>
   );
 };
 
@@ -143,3 +148,5 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
     </form>
   );
 };
+
+export default InsertTaskDialog;
