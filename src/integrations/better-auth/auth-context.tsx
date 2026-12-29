@@ -1,10 +1,22 @@
-import { createContext, createMemo, useContext, type Component, type ParentProps } from "solid-js";
+import {
+  createContext,
+  createMemo,
+  onCleanup,
+  useContext,
+  type Component,
+  type ParentProps,
+} from "solid-js";
 import { authClient } from "./auth-client";
 
 export const createSessionResource = () => {
   return createMemo(
     async () => {
-      const { data } = await authClient.getSession();
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
+
+      const { data } = await authClient.getSession({
+        fetchOptions: { signal: controller.signal },
+      });
       return data;
     },
     { name: "auth.session" },

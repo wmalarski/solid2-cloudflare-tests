@@ -4,6 +4,7 @@ import {
   createUniqueId,
   For,
   Loading,
+  onCleanup,
   Repeat,
   Show,
   type Component,
@@ -135,11 +136,17 @@ type ArtistAlbumsListProps = {
 const ArtistAlbumsList: Component<ArtistAlbumsListProps> = (props) => {
   const honoClient = useHonoClientContext();
 
-  const artistAlbums = createMemo(() =>
-    parseResponse(
-      honoClient.api.artists[":artistId"].albums.$get({ param: { artistId: props.artistId } }),
-    ),
-  );
+  const artistAlbums = createMemo(() => {
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+
+    return parseResponse(
+      honoClient.api.artists[":artistId"].albums.$get(
+        { param: { artistId: props.artistId } },
+        { init: { signal: controller.signal } },
+      ),
+    );
+  });
 
   return <AlbumsList albums={artistAlbums()?.items ?? []} name={props.name} />;
 };
@@ -151,11 +158,17 @@ type RelatedArtistAlbumsListProps = {
 const RelatedArtistAlbumsList: Component<RelatedArtistAlbumsListProps> = (props) => {
   const honoClient = useHonoClientContext();
 
-  const relatedArtistsAndAlbums = createMemo(() =>
-    parseResponse(
-      honoClient.api.artists.related.$get({ query: { artistIds: props.artistIds.join(",") } }),
-    ),
-  );
+  const relatedArtistsAndAlbums = createMemo(() => {
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+
+    return parseResponse(
+      honoClient.api.artists.related.$get(
+        { query: { artistIds: props.artistIds.join(",") } },
+        { init: { signal: controller.signal } },
+      ),
+    );
+  });
 
   return (
     <For each={relatedArtistsAndAlbums()}>

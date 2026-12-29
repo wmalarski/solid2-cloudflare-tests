@@ -2,6 +2,7 @@ import {
   createContext,
   createProjection,
   createSignal,
+  onCleanup,
   useContext,
   type Accessor,
   type Component,
@@ -29,11 +30,16 @@ export const createSelectTasksResource = (args: Accessor<CreateSelectTasksResour
       // Reading `args()` tracks all four fields, including the revision that
       // reloads bump. Only the three request fields go on the wire.
       const { page, startSeed, status } = args();
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
 
       return parseResponse(
-        honoClient.api.tasks.$get({
-          query: { page: String(page), startSeed: String(startSeed), status },
-        }),
+        honoClient.api.tasks.$get(
+          {
+            query: { page: String(page), startSeed: String(startSeed), status },
+          },
+          { init: { signal: controller.signal } },
+        ),
       );
     },
     { hasNext: false, items: [] },

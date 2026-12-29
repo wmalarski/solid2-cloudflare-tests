@@ -1,11 +1,27 @@
-import { createContext, createMemo, useContext, type Component, type ParentProps } from "solid-js";
+import {
+  createContext,
+  createMemo,
+  onCleanup,
+  useContext,
+  type Component,
+  type ParentProps,
+} from "solid-js";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { parseResponse } from "hono/client";
 
 const createCurrentlyPlayingContext = () => {
   const honoClient = useHonoClientContext();
 
-  return createMemo(() => parseResponse(honoClient.api.player["currently-playing"].$get()));
+  return createMemo(() => {
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+
+    return parseResponse(
+      honoClient.api.player["currently-playing"].$get(undefined, {
+        init: { signal: controller.signal },
+      }),
+    );
+  });
 };
 
 type CurrentlyPlayingContextValue = ReturnType<typeof createCurrentlyPlayingContext>;
