@@ -11,7 +11,7 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:tailwind": "tailwind-lint --config ./src/storybook.css --auto",
     "i18n:compile": "paraglide-js compile --project ./project.inlang",
-    "cf-typegen": "wrangler types",
+    "cf-typegen": "cf workers types --output ./worker-configuration.d.ts",
     "dev": "vp dev",
     "knip": "knip",
     "prepare": "vp config && paraglide-js compile --project ./project.inlang",

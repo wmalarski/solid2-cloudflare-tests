@@ -18,7 +18,7 @@ dump-remote.sql ──processing.ts──▶ data.json
                                       └──transforming.ts──▶ seed.sql     (INSERT OR IGNORE rows)
 ```
 
-`seed.sql` is then applied to the remote D1 database with Wrangler.
+`seed.sql` is then applied to the remote D1 database with `cf`.
 
 All paths inside the scripts are relative to the repository root, so always run
 them from there.
@@ -82,10 +82,11 @@ schema in `src/integrations/drizzle/schema.ts`.
 node src/scripts/transforming.ts
 ```
 
-Apply the generated seed to the remote database named `albums`:
+Apply the generated seed to the remote `albums` database (the database ID is
+defined in `cloudflare.config.ts`):
 
 ```bash
-npx wrangler d1 execute albums --remote --file=src/scripts/seed.sql
+npx cf d1 query df3d96ef-6606-4b4b-bc92-12e94189d16f --sql "$(cat src/scripts/seed.sql)"
 ```
 
 `INSERT OR IGNORE` makes re-running the seed harmless, but note the generated

@@ -11,7 +11,7 @@ description: "Project architecture and operations for this Solid 2.0 client and 
 - `src/client-setup.ts` runs before mount: it wires `configureClientErrors` to `reportClientError` and lazy-loads web-vitals reporting.
 - `src/App.tsx` nested the app providers: `HonoClientContextProvider` -> `Errored` -> `Loading` -> `AuthContextProvider` -> `AuthenticatedApp`. `AuthenticatedApp` shows `SignInForm` or `DashboardContainer` based on auth session state.
 - API requests and the Worker live in `src/worker/`. The Hono app handles `/api/*`; other paths fall through to `context.env.ASSETS.fetch` (except unknown `/api/*`, which returns JSON 404). Cloudflare serves static assets directly for paths not matching `run_worker_first`.
-- `wrangler.jsonc` defines the Cloudflare bindings; `worker-configuration.d.ts` is generated with `pnpm cf-typegen` (`wrangler types`). `tsconfig.app.json` includes it and sets `jsxImportSource: "@solidjs/web"`.
+- `cloudflare.config.ts` is the single source of truth for the Worker name, entrypoint, assets, secrets and bindings; `worker-configuration.d.ts` is generated with `pnpm cf-typegen` (`cf workers types --output ./worker-configuration.d.ts`). `tsconfig.app.json` includes it and sets `jsxImportSource: "@solidjs/web"`.
 - `~/*` aliases `src/*`. Use `vp` / `pnpm` scripts rather than a raw Vite dev server. Follow `AGENTS.md` for the validation loop, and run `npx hono --help` before using the Hono CLI instead of a dev server.
 
 ## Source layout

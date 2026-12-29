@@ -174,7 +174,7 @@ const main = async () => {
 
   await writeFile(OUTPUT_SQL, sql);
   console.log(`Wrote ${rows.length} task rows to ${OUTPUT_SQL}`);
-  console.log(`Seed with: wrangler d1 execute ${DATABASE_NAME} --remote --file=${OUTPUT_SQL}`);
+  console.log(`Seed with: cf d1 query <database-id> --sql "$(cat ${OUTPUT_SQL})"`);
 };
 
 void main();
