@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
  *
  * These drive the *real* app through a browser — Solid client, Hono Worker and
  * its Cloudflare bindings (D1 via `cloudflare.config.ts`) all run together. They are
- * deliberately separate from the Vitest projects in `vitest.config.ts`, which
+ * deliberately separate from the Vitest projects in `vite.config.ts`, which
  * mock the API with MSW and never touch the Worker. Specs that need data behind
  * an interactive login (see `e2e/task-board.spec.ts`) reuse those MSW handlers
  * through a Node bridge and fulfil just that HTTP boundary, so the shipped

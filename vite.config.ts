@@ -1,14 +1,27 @@
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { cloudflare } from "@cloudflare/vite-plugin";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
+import solidV2 from "eslint-plugin-solid/configs/v2";
+import { msw } from "msw/vite";
+import { fileURLToPath } from "node:url";
+import Sonda from "sonda/vite";
 import { defineConfig } from "vite-plus";
 import type { Plugin } from "vite-plus";
-import solid from "@solidjs/vite-plugin";
-import { paraglideVitePlugin } from "@inlang/paraglide-js";
-import Sonda from "sonda/vite";
-import solidV2 from "eslint-plugin-solid/configs/v2";
+import { playwright } from "vite-plus/test/browser-playwright";
 import { renderHeadersFile } from "./src/worker/security-headers/policy";
 
 const ANALYZE_MODE = "analyze";
+const srcDir = fileURLToPath(new URL("./src", import.meta.url));
+
+/** Shared browser-mode settings for the DOM test projects. */
+const browser = () => ({
+  enabled: true,
+  headless: true,
+  provider: playwright(),
+  instances: [{ browser: "chromium" as const }],
+});
 
 /**
  * Static assets never reach the Worker (`run_worker_first` only matches
@@ -28,8 +41,22 @@ const securityHeadersFile = (): Plugin => ({
   },
 });
 
+/**
+ * Application build/dev config plus the Vitest projects.
+ *
+ * Tests run in separate projects selected by filename suffix:
+ *
+ * - `browser`: `*.browser.test.tsx` UI and composed-UI tests in Chromium.
+ * - `worker`: `*.worker.test.tsx` Node-environment Worker and tooling tests.
+ * - `storybook`: Storybook story tests (see `pnpm test-storybook`).
+ *
+ * The Cloudflare and Solid start plugins are skipped during tests so the test
+ * projects keep their isolated setup. The Playwright Chromium browser must be
+ * installed once (`pnpm exec playwright install chromium`).
+ */
 export default defineConfig(({ command, mode }) => {
   const analyze = command === "build" && mode === ANALYZE_MODE;
+  const isTest = Boolean(process.env.VITEST);
 
   return {
     staged: {
@@ -137,16 +164,20 @@ export default defineConfig(({ command, mode }) => {
       ],
     },
     plugins: [
-      solid({
-        diagnostics: true,
-        start: {
-          clientSetup: "./src/client-setup.ts",
-        },
-      }),
+      ...(isTest
+        ? []
+        : [
+            solid({
+              diagnostics: true,
+              start: {
+                clientSetup: "./src/client-setup.ts",
+              },
+            }),
+            cloudflare({ viteEnvironment: { name: "worker" } }),
+            securityHeadersFile(),
+          ]),
       paraglideVitePlugin({ project: "./project.inlang" }),
       tailwindcss(),
-      cloudflare({ viteEnvironment: { name: "worker" } }),
-      securityHeadersFile(),
       ...(analyze ? [Sonda({ open: false }) as any] : []),
     ],
     define: {
@@ -161,6 +192,46 @@ export default defineConfig(({ command, mode }) => {
     },
     server: {
       host: "127.0.0.1",
+    },
+    test: {
+      projects: [
+        {
+          extends: true,
+          plugins: [solid(), msw({ mode: "worker-only" })],
+          resolve: {
+            // Mirror the app-wide `~/*` -> `./src/*` alias from `tsconfig.app.json`.
+            alias: { "~": srcDir },
+            // Avoid duplicate Solid instances when the optimizer races on cold
+            // starts, which otherwise breaks the reactive owner chain in dev.
+            dedupe: ["solid-js", "@solidjs/web"],
+          },
+          test: {
+            name: "browser",
+            include: ["src/**/*.browser.test.tsx"],
+            setupFiles: ["./src/testing/test-setup.ts"],
+            browser: browser(),
+          },
+        },
+        {
+          extends: true,
+          resolve: {
+            alias: { "~": srcDir },
+          },
+          test: {
+            name: "worker",
+            include: ["src/**/*.worker.test.tsx"],
+            environment: "node",
+          },
+        },
+        {
+          extends: true,
+          plugins: [storybookTest({ configDir: ".storybook" })],
+          test: {
+            name: "storybook",
+            browser: browser(),
+          },
+        },
+      ],
     },
   };
 });

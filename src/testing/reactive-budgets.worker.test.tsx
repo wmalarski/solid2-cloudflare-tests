@@ -7,8 +7,8 @@ import { loadBudgetFile } from "./budget";
 /**
  * Guards the per-test-file split of reactive re-run budgets.
  *
- * A budget is a small `<name>.budget.json` next to the `<name>.test.ts(x)` that
- * captures its scenarios. Splitting keeps each change reviewable and stops the
+ * A budget is a small `<name>.budget.json` next to the
+ * `<name>.browser.test.tsx` or `<name>.worker.test.tsx` that captures its scenarios. Splitting keeps each change reviewable and stops the
  * shared file from growing with the suite; these checks stop the chunks from
  * drifting apart:
  *
@@ -21,7 +21,7 @@ const srcDir = fileURLToPath(new URL("..", import.meta.url));
 const selfFile = fileURLToPath(import.meta.url);
 
 const BUDGET_SUFFIX = ".budget.json";
-const TEST_SUFFIXES = [".test.ts", ".test.tsx"];
+const TEST_SUFFIXES = [".browser.test.tsx", ".worker.test.tsx"];
 const CAPTURE_CALL = "captureScenario(";
 const SCENARIO_LITERAL = /captureScenario\(\s*["']([^"']+)["']/g;
 
@@ -54,7 +54,7 @@ describe("reactive budget files", () => {
 
       expect(
         TEST_SUFFIXES.some((suffix) => testFiles.has(testFile + suffix)),
-        `${relativePath(budgetFile)} has no sibling ${relativePath(testFile)}.test.ts(x)`,
+        `${relativePath(budgetFile)} has no sibling ${relativePath(testFile)}.browser.test.tsx or .worker.test.tsx`,
       ).toBe(true);
     }
   });

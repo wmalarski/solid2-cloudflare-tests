@@ -11,7 +11,7 @@ description: "Project conventions for components in src/ui and feature modules o
   - `<component>.tsx` - the Solid 2.0 component.
   - `<component>.recipe.ts` - a `tailwind-variants/lite` (`tv` from `src/ui/utils/tv.ts`) recipe using Tailwind and daisyUI classes.
   - `<component>.stories.tsx` - Storybook stories.
-  - `<component>.test.tsx` - Vitest browser-mode behaviour tests.
+  - `<component>.browser.test.tsx` - Vitest browser-mode behaviour tests.
 - Feature composition lives in `src/modules/<feature>/`, with `client/` for browser code, `worker/` for Worker routes, and topic folders under `client/` as needed (`data-contexts/`, `primitives/`, `tasks/`, `currently-playing-section/`).
 - `@solidjs/web` is the JSX runtime (`"jsxImportSource": "@solidjs/web"` in `tsconfig.app.json`), and `~/*` aliases `src/*`.
 - Read props instead of destructuring them, and pass values (`count={count()}`) instead of accessors. See the `components-jsx` skill for `lazy`, `clientOnly`, and compiler-inlineable JSX.
@@ -74,14 +74,14 @@ Stories are colocated with the components as `src/ui/**/*.stories.tsx`. Visual r
 
 ## Component tests
 
-The `src/ui` components have behaviour tests colocated as `src/ui/**/*.test.tsx`. They run in [Vitest browser mode](https://vitest.dev/guide/browser) against a real Chromium page via Playwright, which lets them exercise real DOM behaviour.
+The `src/ui` components have behaviour tests colocated as `src/ui/**/*.browser.test.tsx`. They run in [Vitest browser mode](https://vitest.dev/guide/browser) against a real Chromium page via Playwright, which lets them exercise real DOM behaviour.
 
 ```bash
-pnpm test-ui          # run the src/ui behaviour tests
+pnpm test-browser     # run all browser-mode tests (including src/ui)
 ```
 
 - Assert behaviour with DOM matchers (`@vitest/browser` jest-dom matchers such as `toHaveClass`, `toHaveTextContent`, `toBeVisible`).
-- The `src/ui` project intentionally keeps no screenshot assertions, because they proved flaky. Screenshot helpers are used by integration tests instead (see the `solid-testing` skill).
+- The `src/ui` tests intentionally keep no screenshot assertions, because they proved flaky. Screenshot helpers are used by composed-UI browser tests instead (see the `solid-testing` skill).
 - Render UI primitives with `renderUi` from `~/testing/render`. It attaches a `data-testid="ui-container"` container to `document.body`.
 - Components that talk to the Hono API should use `renderWithProviders` from `~/testing` instead, which also provides the Hono client context and MSW worker.
 - `src/testing/test-setup.ts` loads the library CSS, resets MSW, and tears down the DOM and reactive roots after each test.

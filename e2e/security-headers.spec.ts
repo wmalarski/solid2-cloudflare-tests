@@ -44,7 +44,7 @@ test.describe("security headers", () => {
     expect(response.status()).toBe(404);
     // The Worker only sends HSTS when the request itself is HTTPS; the preview
     // server used by the suite is plain HTTP. HTTPS behaviour is unit-tested in
-    // `src/worker/security-headers/index.test.ts`.
+    // `src/worker/security-headers/index.worker.test.tsx`.
     assertSecurityHeaders(response.headers(), { hsts: false });
   });
 });

@@ -1,6 +1,6 @@
 {
   "$comment": [
-    "Reactive budgets for `task-actions.test.tsx`; see `.agents/skills/solid-testing/SKILL.md`.",
+    "Reactive budgets for `task-actions.browser.test.tsx`; see `.agents/skills/solid-testing/SKILL.md`.",
     "Each scenario is one user-visible interaction captured through `captureScenario` and",
     "enforced by `assertBudgetFile`.",
     "Budgets are Chromium-browser mode counts from `pnpm test`; raise one deliberately,",
