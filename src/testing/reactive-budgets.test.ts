@@ -42,7 +42,7 @@ const relativePath = (file: string) => relative(srcDir, file);
 const isTestFile = (file: string) => TEST_SUFFIXES.some((suffix) => file.endsWith(suffix));
 
 const scenariosCapturedIn = (source: string) =>
-  [...source.matchAll(SCENARIO_LITERAL)].map((match) => match[1]);
+  Array.from(source.matchAll(SCENARIO_LITERAL), (match) => match[1]);
 
 describe("reactive budget files", () => {
   it("co-locates each budget file with its test file", async () => {

@@ -1,7 +1,6 @@
 import { readFile, writeFile, access, constants } from "node:fs/promises";
-import { config } from "dotenv";
 
-config();
+process.loadEnvFile();
 
 const QUOTA_EXCEEDED = "QUOTA_EXCEEDED";
 
@@ -51,7 +50,7 @@ const fetchAlbum = async (title: string, accessToken: string) => {
 };
 
 const wait = (time: number) => {
-  return new Promise((resolve) => setTimeout(() => resolve(undefined), time));
+  return new Promise<void>((resolve) => setTimeout(resolve, time));
 };
 
 const checkFile = async (filepath: string) => {

@@ -53,7 +53,7 @@ client-credentials flow, and searches for the first album matching each entry's
 - Waits 500 ms between requests to stay under the rate limit.
 - Aborts the whole run on a Spotify `QUOTA_EXCEEDED` error.
 - Requires `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`; `.env` is loaded
-  via `dotenv`.
+  via `process.loadEnvFile()`.
 
 ```bash
 node src/scripts/fetching.ts

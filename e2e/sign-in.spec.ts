@@ -7,13 +7,15 @@ import { expect, test } from "./fixtures";
  * boots unauthenticated, so the first thing a visitor sees is the "Sign In
  * With Spotify" screen (see `src/app.tsx` -> `src/modules/auth/sign-in-form.tsx`).
  */
+const APP_TITLE = /solid2-cloudflare-tests/;
+
 test.describe("sign-in screen", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
   });
 
   test("renders the app and the sign-in form", async ({ page }) => {
-    await expect(page).toHaveTitle(/solid2-cloudflare-tests/);
+    await expect(page).toHaveTitle(APP_TITLE);
     await expect(page.locator("form")).toBeVisible();
   });
 

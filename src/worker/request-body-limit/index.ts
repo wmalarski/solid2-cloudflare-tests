@@ -7,6 +7,8 @@ import { factory } from "~/worker/factory";
  */
 export const MAX_JSON_BODY_BYTES = 64 * 1024;
 
+const CONTENT_LENGTH = /^\d+$/;
+
 const payloadTooLarge = () =>
   new HTTPException(413, {
     message: `Request body must not exceed ${MAX_JSON_BODY_BYTES} bytes`,
@@ -43,7 +45,7 @@ export const requestBodyLimit = factory.createMiddleware(async (context, next) =
 
   // `Transfer-Encoding` wins over `Content-Length`, matching fetch semantics.
   if (contentLength !== null && !chunked) {
-    if (!/^\d+$/.test(contentLength)) {
+    if (!CONTENT_LENGTH.test(contentLength)) {
       throw invalidContentLength();
     }
 

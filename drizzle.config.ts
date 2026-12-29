@@ -1,6 +1,7 @@
 /** biome-ignore-all lint/style/noNonNullAssertion: needed */
-import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
+
+process.loadEnvFile();
 
 export default defineConfig({
   dbCredentials: {

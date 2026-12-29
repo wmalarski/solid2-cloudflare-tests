@@ -6,6 +6,8 @@ import { CardDescription, CardTitle } from "~/ui/card/card";
 import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
 import { InfoRowContainer, InfoRowItem } from "~/ui/info-row/info-row";
 
+const HTTP_URL = /^https?:\/\//;
+
 type AlbumImageProps = {
   images: Image[];
   size: 64 | 300 | 640;
@@ -24,7 +26,7 @@ export const AlbumImage: Component<AlbumImageProps> = (props) => {
   const sourceSet = createMemo(() =>
     props.images
       // Comma separators in data: URLs break srcset candidate parsing.
-      .filter((image) => /^https?:\/\//.test(image.url) && image.width > 0)
+      .filter((image) => HTTP_URL.test(image.url) && image.width > 0)
       .toSorted((a, b) => a.width - b.width)
       .map((image) => `${image.url} ${image.width}w`)
       .join(", "),
