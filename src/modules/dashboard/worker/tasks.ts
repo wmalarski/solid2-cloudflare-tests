@@ -1,53 +1,19 @@
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { sValidator } from "@hono/standard-validator";
-import * as v from "valibot";
 import { factory } from "~/worker/factory";
 import { accessTokenMiddleware, authorizedMiddleware } from "~/integrations/better-auth/middleware";
 import { getSpotifyAlbum } from "~/integrations/spotify/fetch";
-import { spotifyIdSchema } from "~/integrations/spotify/validation";
 import { schema } from "~/integrations/drizzle/schema";
+import {
+  insertTaskSchema,
+  selectTasksSchema,
+  taskIdObjectSchema,
+  updateTaskSchema,
+} from "../contract";
 import { taskInsertRateLimit } from "./rate-limit";
 import { STATUS_REVIEWED, TASKS_PAGE_SIZE } from "../client/primitives/constansts";
 import { toTaskDto } from "../client/tasks/task-dto";
-import { taskStatusSchema } from "../client/primitives/validation";
-
-const taskIdSchema = v.pipe(v.string(), v.uuid("Expected a UUID"));
-
-const taskIdObjectSchema = v.object({ taskId: taskIdSchema });
-
-const taskFieldsSchema = {
-  note: v.optional(v.pipe(v.string(), v.maxLength(2_000))),
-  rate: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(10))),
-  status: taskStatusSchema,
-};
-
-const insertTaskSchema = v.object({
-  albumId: spotifyIdSchema,
-  ...taskFieldsSchema,
-});
-
-const updateTaskSchema = v.object(taskFieldsSchema);
-
-const pageSchema = v.pipe(
-  v.string(),
-  v.regex(/^\d+$/, "Expected a non-negative integer"),
-  v.transform(Number),
-  v.integer(),
-  v.minValue(0),
-);
-
-const startSeedSchema = v.pipe(
-  v.string(),
-  v.regex(/^-?\d+(?:\.\d+)?$/, "Expected a number"),
-  v.transform(Number),
-);
-
-const selectTasksSchema = v.object({
-  page: v.optional(pageSchema),
-  startSeed: startSeedSchema,
-  status: taskStatusSchema,
-});
 
 export const tasksRoute = factory
   .createApp()

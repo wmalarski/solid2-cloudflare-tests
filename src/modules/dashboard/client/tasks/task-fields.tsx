@@ -1,5 +1,4 @@
 import { For, type Component } from "solid-js";
-import * as v from "valibot";
 import { m } from "~/paraglide/messages.js";
 import { FieldError } from "~/ui/field-error/field-error";
 import { FieldRoot } from "~/ui/field/field";
@@ -10,17 +9,7 @@ import { type FormIssues } from "~/ui/utils/forms";
 import type { SelectTasksItem } from "../../worker/types";
 import { Select } from "~/ui/select/select";
 import { BOOKMARK_STATUSES, STATUS_IN_PROGRESS } from "../primitives/constansts";
-import { taskStatusSchema } from "../primitives/validation";
 import { useStatusTranslations } from "../primitives/use-status-translations";
-
-export const taskFieldsSchema = v.object({
-  note: v.string(),
-  rate: v.pipe(
-    v.nullable(v.number()),
-    v.transform((value) => value ?? undefined),
-  ),
-  status: taskStatusSchema,
-});
 
 type TaskFieldsProps = {
   pending?: boolean;

@@ -8,7 +8,7 @@ import type {
   SimplifiedTrack,
   Track,
 } from "@spotify/web-api-ts-sdk";
-import type { TaskStatus } from "~/modules/dashboard/client/primitives/validation";
+import type { TaskStatus } from "~/modules/dashboard/contract";
 import { STATUS_NEW } from "~/modules/dashboard/client/primitives/constansts";
 
 /**

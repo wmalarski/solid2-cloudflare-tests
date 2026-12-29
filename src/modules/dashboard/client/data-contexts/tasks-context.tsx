@@ -8,7 +8,7 @@ import {
   type Component,
   type ParentProps,
 } from "solid-js";
-import type { TaskStatus } from "../primitives/validation";
+import type { TaskStatus } from "../../contract";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED } from "../primitives/constansts";
 import { parseResponse } from "hono/client";

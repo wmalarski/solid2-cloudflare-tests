@@ -1,17 +1,12 @@
+import { sValidator } from "@hono/standard-validator";
 import { accessTokenMiddleware, authorizedMiddleware } from "~/integrations/better-auth/middleware";
 import {
   getSpotifyCurrentlyPlayingTrack,
   startResumeCurrentPlayer,
 } from "~/integrations/spotify/fetch";
-import { spotifyContextUriSchema } from "~/integrations/spotify/validation";
 import { factory } from "~/worker/factory";
+import { startResumeSchema } from "../contract";
 import { spotifyPlayerRateLimit } from "./rate-limit";
-import * as v from "valibot";
-import { sValidator } from "@hono/standard-validator";
-
-const startResumeSchema = v.object({
-  contextUri: spotifyContextUriSchema,
-});
 
 export const playerRoute = factory
   .createApp()

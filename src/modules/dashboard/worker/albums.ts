@@ -1,13 +1,9 @@
+import { sValidator } from "@hono/standard-validator";
 import { accessTokenMiddleware, authorizedMiddleware } from "~/integrations/better-auth/middleware";
 import { getSpotifyAlbum, getSpotifyAlbums } from "~/integrations/spotify/fetch";
-import { spotifyIdSchema, spotifyIdsQuerySchema } from "~/integrations/spotify/validation";
 import { factory } from "~/worker/factory";
+import { albumIdSchema, albumIdsSchema } from "../contract";
 import { spotifyReadRateLimit } from "./rate-limit";
-import { sValidator } from "@hono/standard-validator";
-import * as v from "valibot";
-
-const albumIdSchema = v.object({ albumId: spotifyIdSchema });
-const albumIdsSchema = v.object({ albumIds: spotifyIdsQuerySchema });
 
 export const albumsRoute = factory
   .createApp()

@@ -1,27 +1,9 @@
 import { sValidator } from "@hono/standard-validator";
-import * as v from "valibot";
 import { logInfo, logWarn } from "~/integrations/logger";
-import {
-  rateWebVital,
-  webVitalNames,
-  type WebVitalName,
-} from "~/modules/performance/worker/budget";
+import { rateWebVital, type WebVitalName } from "~/modules/performance/worker/budget";
 import { factory } from "~/worker/factory";
+import { webVitalsReportSchema } from "../contract";
 import { webVitalsRateLimit } from "./rate-limit";
-
-const metricSchema = v.object({
-  name: v.picklist(webVitalNames),
-  value: v.pipe(v.number(), v.finite(), v.minValue(0)),
-  delta: v.pipe(v.number(), v.finite(), v.minValue(0)),
-  id: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
-  navigationType: v.optional(v.pipe(v.string(), v.maxLength(32))),
-});
-
-const reportSchema = v.object({
-  path: v.pipe(v.string(), v.maxLength(512)),
-  connection: v.optional(v.pipe(v.string(), v.maxLength(32))),
-  metrics: v.pipe(v.array(metricSchema), v.minLength(1), v.maxLength(10)),
-});
 
 const roundValue = (name: WebVitalName, value: number) =>
   name === "CLS" ? Math.round(value * 1_000) / 1_000 : Math.round(value);
@@ -29,7 +11,7 @@ const roundValue = (name: WebVitalName, value: number) =>
 export const webVitalsRoute = factory
   .createApp()
   .use(webVitalsRateLimit)
-  .post("/", sValidator("json", reportSchema), (context) => {
+  .post("/", sValidator("json", webVitalsReportSchema), (context) => {
     const requestId = context.get("requestId");
     const { connection, metrics, path } = context.req.valid("json");
 

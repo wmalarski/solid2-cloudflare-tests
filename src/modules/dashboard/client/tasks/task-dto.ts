@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import type { task } from "~/integrations/drizzle/schema";
-import { taskStatusSchema, type TaskStatus } from "../primitives/validation";
+import { taskStatusSchema, type TaskStatus } from "../../contract";
 
 type TaskRow = typeof task.$inferSelect;
 

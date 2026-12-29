@@ -14,7 +14,7 @@ import { CurrentlyPlayingContextProvider } from "../data-contexts/currently-play
 import { TasksContextProvider, useTasksContext } from "../data-contexts/tasks-context";
 import { TasksBoard } from "./tasks-board";
 import { createTask } from "../../tests/fixtures";
-import type { TaskStatus } from "../primitives/validation";
+import type { TaskStatus } from "../../contract";
 
 /** Per-test override of the default `/api/tasks` handler. */
 const getTasksOverride = () =>

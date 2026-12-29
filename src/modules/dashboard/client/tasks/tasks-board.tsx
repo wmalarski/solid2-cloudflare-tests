@@ -9,7 +9,7 @@ import {
   type Component,
 } from "solid-js";
 import { InlineErrorFallback } from "~/modules/common/error-fallback";
-import type { TaskStatus } from "../primitives/validation";
+import type { TaskStatus } from "../../contract";
 import {
   createSelectTasksResource,
   useTasksContext,

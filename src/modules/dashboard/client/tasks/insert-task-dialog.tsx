@@ -8,7 +8,8 @@ import {
   type Component,
 } from "solid-js";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
-import { TaskFields, taskFieldsSchema } from "./task-fields";
+import { TaskFields } from "./task-fields";
+import { taskFormSchema } from "../../contract";
 import {
   parseFormException,
   parseFormValidationError,
@@ -116,7 +117,7 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
     try {
       const formData = new FormData(event.currentTarget);
       const parsed = v.safeParse(
-        transformFormData(taskFieldsSchema, { numbers: ["rate"] }),
+        transformFormData(taskFormSchema, { numbers: ["rate"] }),
         formData,
       );
 
