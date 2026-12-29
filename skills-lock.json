@@ -1,11 +1,83 @@
 {
-  "version": 1,
   "skills": {
+    "app-setup": {
+      "commit": "85c014dadcc0744099142a34d4f3608b30988561",
+      "computedHash": "f43e3fb7c34f16e82daf8293604f6d1131ea98f7a5cd39e25272ba390ed438b2",
+      "installMode": "copy",
+      "skillPath": "skills/app-setup/SKILL.md",
+      "source": "lxsmnsyc/solid-skills",
+      "sourceType": "github"
+    },
+    "async-boundaries": {
+      "commit": "85c014dadcc0744099142a34d4f3608b30988561",
+      "computedHash": "5bc689d4ab54d31590e64921d8c52e764cc9a98125e5fa026dea2da184a780c4",
+      "installMode": "copy",
+      "skillPath": "skills/async-boundaries/SKILL.md",
+      "source": "lxsmnsyc/solid-skills",
+      "sourceType": "github"
+    },
+    "community-primitives": {
+      "commit": "85c014dadcc0744099142a34d4f3608b30988561",
+      "computedHash": "5d2380d3bd8926b10cabdac7a6edfd0fd44b33bb52a320522a575888905df56c",
+      "installMode": "copy",
+      "skillPath": "skills/community-primitives/SKILL.md",
+      "source": "lxsmnsyc/solid-skills",
+      "sourceType": "github"
+    },
+    "components-jsx": {
+      "commit": "85c014dadcc0744099142a34d4f3608b30988561",
+      "computedHash": "0c8d3e56434af7ac85d44cb67c15d5f2db8dd9e17321055cd4005e8014b69694",
+      "installMode": "copy",
+      "skillPath": "skills/components-jsx/SKILL.md",
+      "source": "lxsmnsyc/solid-skills",
+      "sourceType": "github"
+    },
+    "derived-state": {
+      "commit": "85c014dadcc0744099142a34d4f3608b30988561",
+      "computedHash": "0ca99f3b95eea0e97d6e2d731196a306370549033e7398d9007214a510381933",
+      "installMode": "copy",
+      "skillPath": "skills/derived-state/SKILL.md",
+      "source": "lxsmnsyc/solid-skills",
+      "sourceType": "github"
+    },
+    "observability": {
+      "commit": "85c014dadcc0744099142a34d4f3608b30988561",
+      "computedHash": "008810b2bbb45cda7103494ee7ab02514c0adb17995bce75caaa55597f70d048",
+      "installMode": "copy",
+      "skillPath": "skills/observability/SKILL.md",
+      "source": "lxsmnsyc/solid-skills",
+      "sourceType": "github"
+    },
     "performance-optimization": {
-      "source": "addyosmani/agent-skills",
-      "sourceType": "github",
+      "computedHash": "ae335cc127f0d157d868e5a8dff8077f53d699ff5a1f72f6cd5c8cb53e15bd56",
       "skillPath": "skills/performance-optimization/SKILL.md",
-      "computedHash": "a2cdba94ff8f898183b3d5af736272dc439826083723b17a88782e75d2351530"
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "reactivity": {
+      "commit": "85c014dadcc0744099142a34d4f3608b30988561",
+      "computedHash": "565a5d3bc3a37ec7de295598eec3dd348ddec885dcfac51849ae9d1bd0b61759",
+      "installMode": "copy",
+      "skillPath": "skills/reactivity/SKILL.md",
+      "source": "lxsmnsyc/solid-skills",
+      "sourceType": "github"
+    },
+    "testing": {
+      "commit": "85c014dadcc0744099142a34d4f3608b30988561",
+      "computedHash": "9d6b481d4f393edce21d8b451ad8d3f9d277ee5add006973afa235f388c6f2c9",
+      "installMode": "copy",
+      "skillPath": "skills/testing/SKILL.md",
+      "source": "lxsmnsyc/solid-skills",
+      "sourceType": "github"
+    },
+    "typescript": {
+      "commit": "85c014dadcc0744099142a34d4f3608b30988561",
+      "computedHash": "cc0acd20622de6ddfd0cef719e80632dead29764b1652767939d1fedabc01ddb",
+      "installMode": "copy",
+      "skillPath": "skills/typescript/SKILL.md",
+      "source": "lxsmnsyc/solid-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

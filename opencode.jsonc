@@ -1,7 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "skills": [
+    "node_modules/solid-js/skills/solid-2.0",
+    "node_modules/solid-js/skills/solid-2.0-cheatsheet",
     "node_modules/solid-js/skills/reactivity-diagnostics",
+    "node_modules/@solidjs/diagnostics/skills/agent-loops",
     "node_modules/@solidjs/web/skills/server-components",
   ],
 }

@@ -1,0 +1,76 @@
+---
+name: solid-app
+description: "Project architecture and operations for this Solid 2.0 client and Cloudflare Worker/Hono app. Use when working on app structure, Worker or Hono routes, middleware, env bindings, Drizzle/D1, Better Auth, Spotify, i18n, security headers, request guards, performance/RUM, build configuration, or deployment."
+---
+
+# App architecture and operations
+
+## Runtime shape
+
+- The frontend is a client-rendered Solid 2.0 app. `src/index.tsx` mounts `src/app.tsx` with `render` from `@solidjs/web`. There is no router, SSR, or start mode configured.
+- `src/app.tsx` nests the app providers: `I18nContextProvider` -> `HonoClientContextProvider` -> `Errored` -> `Loading` -> `AuthContextProvider` -> `AuthenticatedApp`. `AuthenticatedApp` shows `SignInForm` or `DashboardContainer` based on auth session state.
+- API requests and the Worker live in `src/worker/`. The Hono app handles `/api/*`; other paths fall through to `context.env.ASSETS.fetch` (except unknown `/api/*`, which returns JSON 404). Cloudflare serves static assets directly for paths not matching `run_worker_first`.
+- `wrangler.jsonc` defines the Cloudflare bindings; `worker-configuration.d.ts` is generated with `pnpm cf-typegen` (`wrangler types`). `tsconfig.app.json` includes it and sets `jsxImportSource: "@solidjs/web"`.
+- `~/*` aliases `src/*`. Use `vp` / `pnpm` scripts rather than a raw Vite dev server. Follow `AGENTS.md` for the validation loop, and run `npx hono --help` before using the Hono CLI instead of a dev server.
+
+## Source layout
+
+- `src/worker/` - Worker entry and Hono factory (`factory.ts`, `index.ts`), request middleware, env validation (`env/`), error handling, auth integration glue.
+- `src/integrations/` - Better Auth (`better-auth/`), Drizzle/D1 (`drizzle/`), typed Hono client (`hono-client/`), i18n (`i18n/`), logger, Spotify API helpers.
+- `src/modules/` - feature modules (`auth/`, `common/`, `dashboard/`, `performance/`). Dashboard contains `routes/`, `data-contexts/`, `primitives/`, feature components and tests; worker routes import from module `routes/`.
+- `src/ui/` - reusable UI primitives with recipes, stories and tests. See the `solid-ui` skill.
+- `src/testing/` - shared render helpers, MSW setup/handlers/fixtures, diagnostics budgets, screenshot helpers. See the `solid-testing` skill.
+- `src/scripts/` - standalone manual Node migration scripts, not bundled or tested; read `src/scripts/AGENTS.md` before touching them.
+
+## Worker request flow
+
+`src/worker/index.ts` composes the Hono app with `factory.createApp()`:
+
+1. `requestLogger` and `securityHeaders` on `*`.
+2. `methodNotAllowedFor(app)` turns a 404 into a 405 with `Allow` when another method matches the path.
+3. On `/api/*`: `csrfProtection`, `requestBodyLimit`.
+4. `/api/rum` is mounted before auth so field performance reports do not need a session.
+5. `/api/*`: `envMiddleware`, `dbMiddleware`, `authMiddleware`; `/api/auth/*` forwards every method to `auth.handler`.
+6. `/api/*`: `sessionMiddleware`, then `albumsRoute`, `artistsRoute`, `playerRoute`, `tasksRoute`.
+7. `notFound` returns JSON 404 for `/api/*` and serves assets otherwise; `onError` maps `EnvValidationError`, `SpotifyError`, and the default fallback.
+
+`AppEnv` in `src/worker/factory.ts` lists all Hono variables (`auth`, `db`, `config`, `requestId`, `session`, `user`, tokens). Add new bindings to the env schema in `src/worker/env/schema.ts` and regenerate Worker types; do not read Cloudflare bindings ad hoc. The client uses `hc<AppType>` from `src/integrations/hono-client/create-client.ts`, so route changes must keep the exported `AppType` accurate.
+
+## Security headers and request guards
+
+Security headers are applied on both delivery paths from the single source of truth `src/worker/security-headers/policy.ts`:
+
+- Static assets and the HTML document get headers from a `_headers` file in `dist/client`, generated at build time by the `securityHeadersFile` plugin in `vite.config.ts`.
+- Worker responses (`/api/*`, error responses and proxied assets) get the same headers from `src/worker/security-headers/index.ts` after the handler, including streamed bodies.
+
+The policy sets a strict `Content-Security-Policy` (same-origin scripts/styles/connections, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, album art from `data:` and `https://i.scdn.co`), HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`/`Cross-Origin-Resource-Policy`, a restrictive `Permissions-Policy`, and `X-XSS-Protection: 0`. Dev builds relax `script-src`/`style-src`/`connect-src` for Vite HMR.
+
+Add every new external origin (API, font, image host) to the matching directive in `policy.ts`; both delivery paths and the generated `_headers` update from that one change. `pnpm test` unit-tests the policy and middleware, and `e2e/security-headers.spec.ts` asserts production preview headers on the document and `/api/*`.
+
+Request guards in front of `/api/*`:
+
+- `hono/csrf`, wrapped by `src/worker/csrf/`, rejects unsafe form-shaped requests unless `Origin` and `Sec-Fetch-Site` are same-origin. JSON requests are left alone because a cross-origin one needs a CORS preflight the Worker never answers.
+- `hono/method-not-allowed`, wrapped by `src/worker/method-not-allowed/`, returns 405 with `Allow` when the path exists for another method. Unknown paths still return 404, `/api/auth/*` answers every method itself, and route groups guarded by `.use(...)` answer 401 before a 405 is derived for signed-in callers.
+- `src/worker/request-body-limit/` guards request bodies, and `src/worker/rate-limit/` plus module rate-limit helpers protect API routes.
+
+## Build, performance and budgets
+
+- `vite.config.ts` wires `@solidjs/vite-plugin` with `diagnostics: true`, Tailwind, the Cloudflare plugin, the `_headers` generator, and Sonda only in `analyze` mode. Lint uses `eslint-plugin-solid/configs/v2` through Vite+.
+- `vp run analyze` builds with source maps and Sonda, writes reports to `.sonda/`, and runs `scripts/check-bundle-budget.mjs`; check the client report and mention notable bundle changes in the final summary. `performance-budget.json` holds budgets; `src/modules/performance/` contains RUM collection and `/api/rum` routes. See the `solid-testing` skill for Playwright performance flags and the performance-optimization skill for profiling.
+- Storybook has its own `.storybook/vite.config.ts` (Tailwind + daisyUI) because the root config includes the Cloudflare Worker plugin. Share the `~/*` alias and provider setup through Storybook config rather than duplicating components.
+
+## Integrations
+
+- Better Auth: `src/integrations/better-auth/init.ts`, `auth-client.ts`, `middleware.ts`, and `auth-context.tsx`; auth routes are handled by the Worker at `/api/auth/*`, sessions feed `AppEnv` and the client context.
+- Drizzle/D1: `src/integrations/drizzle/schema.ts`, `init.ts`, `middleware.ts`; migrations live in `drizzle/` and commands are `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:push`.
+- i18n: `src/integrations/i18n/index.tsx` provides `I18nContextProvider` and date formatting; tests using translated components need that provider (`renderUi` includes it).
+- Hono client: `src/integrations/hono-client/hono-client-context.tsx` supplies the typed client; `renderWithProviders` includes it for integration tests.
+- Spotify: `src/integrations/spotify/` validates, fetches, formats and maps errors; route errors flow through `onSpotifyError`.
+
+## Related skills
+
+- `solid-context` - provider and context conventions.
+- `solid-ui` - component library, Storybook and component tests.
+- `solid-testing` - Vitest projects, MSW, reactivity budgets, E2E and performance collection.
+- `app-setup` - general Solid 2.0 app setup shapes (this repo is client-rendered plus Hono Worker, not start mode).
+- `typescript`, `components-jsx`, `derived-state`, `reactivity`, `async-boundaries`, `observability` - general Solid 2.0 guidance.
