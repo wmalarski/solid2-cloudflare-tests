@@ -5,7 +5,7 @@ import {
   rateWebVital,
   webVitalNames,
   type WebVitalName,
-} from "~/modules/performance/routes/budget";
+} from "~/modules/performance/worker/budget";
 import { factory } from "~/worker/factory";
 import { webVitalsRateLimit } from "./rate-limit";
 

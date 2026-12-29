@@ -9,27 +9,27 @@ import {
   type Component,
 } from "solid-js";
 import { InlineErrorFallback } from "~/modules/common/error-fallback";
-import type { TaskStatus } from "./primitives/validation";
+import type { TaskStatus } from "../primitives/validation";
 import {
   createSelectTasksResource,
   useTasksContext,
   type TaskPageStateEntry,
   type TaskResourceItem,
-} from "./data-contexts/tasks-context";
-import { BOOKMARK_STATUSES } from "./primitives/constansts";
+} from "../data-contexts/tasks-context";
+import { BOOKMARK_STATUSES } from "../primitives/constansts";
 import { Card, CardActions, CardBody, CardDescription, CardTitle } from "~/ui/card/card";
 import { formatArtistsNames, formatDate } from "~/integrations/i18n/formatters";
 import { m } from "~/paraglide/messages.js";
-import { AlbumImage } from "./primitives/album-card-fragments";
-import { parseImages, parseSimplifiedArtist } from "./primitives/parsers";
+import { AlbumImage } from "../primitives/album-card-fragments";
+import { parseImages, parseSimplifiedArtist } from "../primitives/parsers";
 import { Button } from "~/ui/button/button";
-import { useStatusTranslations } from "./primitives/use-status-translations";
+import { useStatusTranslations } from "../primitives/use-status-translations";
 import { InfoRowContainer, InfoRowItem } from "~/ui/info-row/info-row";
-import { StartTaskPlaybackButton } from "./primitives/start-playback-button";
+import { StartTaskPlaybackButton } from "../primitives/start-playback-button";
 import { Skeleton } from "~/ui/skeleton/skeleton";
 import { UpdateTaskDialogTrigger } from "./update-task-dialog-trigger";
 import { DeleteTaskDialogTrigger } from "./delete-task-dialog-trigger";
-import { TaskDetailsDialogTrigger } from "./currently-playing-section/details-dialog-trigger";
+import { TaskDetailsDialogTrigger } from "../currently-playing-section/details-dialog-trigger";
 
 export const TasksBoard: Component = () => {
   return (

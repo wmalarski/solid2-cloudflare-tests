@@ -8,19 +8,19 @@ import {
   type Component,
 } from "solid-js";
 import { Button } from "~/ui/button/button";
-import { PencilIcon } from "~/ui/icons/pencil-icon";
+import { TrashIcon } from "~/ui/icons/trash-icon";
 import { m } from "~/paraglide/messages.js";
 import { InlineErrorFallback } from "~/modules/common/error-fallback";
-import type { TaskResourceItem } from "./data-contexts/tasks-context";
+import type { TaskResourceItem } from "../data-contexts/tasks-context";
 
-const UpdateTaskDialog = lazy(() => import("./update-task-dialog"));
+const DeleteTaskDialog = lazy(() => import("./delete-task-dialog"));
 
-type UpdateTaskDialogTriggerProps = {
+type DeleteTaskDialogTriggerProps = {
   task: TaskResourceItem;
 };
 
-export const UpdateTaskDialogTrigger: Component<UpdateTaskDialogTriggerProps> = (props) => {
-  const [open, setOpen] = createSignal(false, { name: "updateTaskDialog.open" });
+export const DeleteTaskDialogTrigger: Component<DeleteTaskDialogTriggerProps> = (props) => {
+  const [open, setOpen] = createSignal(false, { name: "deleteTaskDialog.open" });
   const dialogId = createUniqueId();
 
   const onOpen = () => {
@@ -31,25 +31,25 @@ export const UpdateTaskDialogTrigger: Component<UpdateTaskDialogTriggerProps> = 
     setOpen(false);
   };
 
-  const preload = () => UpdateTaskDialog.preload();
+  const preload = () => DeleteTaskDialog.preload();
 
   return (
     <>
       <Button
-        color="secondary"
+        color="warning"
         onFocus={preload}
         onClick={onOpen}
         onPointerEnter={preload}
         size="sm"
         type="button"
       >
-        <PencilIcon class="size-4" />
-        {m.common_update()}
+        <TrashIcon class="size-4" />
+        {m.common_delete()}
       </Button>
       <Show when={open()}>
         <Errored fallback={InlineErrorFallback}>
           <Loading fallback={null}>
-            <UpdateTaskDialog dialogId={dialogId} onClose={onClose} task={props.task} />
+            <DeleteTaskDialog dialogId={dialogId} onClose={onClose} task={props.task} />
           </Loading>
         </Errored>
       </Show>

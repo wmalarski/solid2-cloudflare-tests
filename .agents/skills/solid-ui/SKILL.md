@@ -12,7 +12,7 @@ description: "Project conventions for components in src/ui and feature modules o
   - `<component>.recipe.ts` - a `tailwind-variants/lite` (`tv` from `src/ui/utils/tv.ts`) recipe using Tailwind and daisyUI classes.
   - `<component>.stories.tsx` - Storybook stories.
   - `<component>.test.tsx` - Vitest browser-mode behaviour tests.
-- Feature composition lives in `src/modules/<feature>/`, often with `data-contexts/`, `routes/`, `primitives/` and feature components.
+- Feature composition lives in `src/modules/<feature>/`, with `client/` for browser code, `worker/` for Worker routes, and topic folders under `client/` as needed (`data-contexts/`, `primitives/`, `tasks/`, `currently-playing-section/`).
 - `@solidjs/web` is the JSX runtime (`"jsxImportSource": "@solidjs/web"` in `tsconfig.app.json`), and `~/*` aliases `src/*`.
 - Read props instead of destructuring them, and pass values (`count={count()}`) instead of accessors. See the `components-jsx` skill for `lazy`, `clientOnly`, and compiler-inlineable JSX.
 - When a component wraps a native element and accepts recipe variants, omit the variant props from the spread and forward them to the recipe:

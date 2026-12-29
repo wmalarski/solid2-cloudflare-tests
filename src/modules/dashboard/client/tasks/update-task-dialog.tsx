@@ -16,7 +16,7 @@ import {
   type FormIssues,
 } from "~/ui/utils/forms";
 import * as v from "valibot";
-import { useTasksContext, type TaskResourceItem } from "./data-contexts/tasks-context";
+import { useTasksContext, type TaskResourceItem } from "../data-contexts/tasks-context";
 import {
   closeDialog,
   Dialog,

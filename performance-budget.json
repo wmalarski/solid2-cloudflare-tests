@@ -1,7 +1,7 @@
 {
   "$comment": [
     "Performance budgets enforced by `pnpm budget` (scripts/check-bundle-budget.mjs),",
-    "evaluated against field data by src/performance/budget.ts, and asserted in",
+    "evaluated against field data by src/modules/performance/worker/budget.ts, and asserted in",
     "Playwright E2E runs by e2e/fixtures.ts (the `lab` section).",
     "Sizes are gzip level 9, measured in kB (1000 bytes) to match Vite.",
     "Raise a budget deliberately, in the change that adds the weight."

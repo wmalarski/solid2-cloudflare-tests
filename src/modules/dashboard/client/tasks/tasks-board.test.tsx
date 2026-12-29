@@ -9,12 +9,12 @@ import {
   STATUS_NEW,
   STATUS_REVIEWED,
   TASKS_PAGE_SIZE,
-} from "./primitives/constansts";
-import { CurrentlyPlayingContextProvider } from "./data-contexts/currently-playing-context";
-import { TasksContextProvider, useTasksContext } from "./data-contexts/tasks-context";
+} from "../primitives/constansts";
+import { CurrentlyPlayingContextProvider } from "../data-contexts/currently-playing-context";
+import { TasksContextProvider, useTasksContext } from "../data-contexts/tasks-context";
 import { TasksBoard } from "./tasks-board";
-import { createTask } from "./tests/fixtures";
-import type { TaskStatus } from "./primitives/validation";
+import { createTask } from "../../tests/fixtures";
+import type { TaskStatus } from "../primitives/validation";
 
 /** Per-test override of the default `/api/tasks` handler. */
 const getTasksOverride = () =>

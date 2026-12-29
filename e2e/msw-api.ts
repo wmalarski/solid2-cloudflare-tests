@@ -3,7 +3,7 @@ import { HttpResponse, http } from "msw/http";
 import { setupServer } from "msw/node";
 import { authHandlers } from "~/modules/auth/tests/handlers";
 import { dashboardHandlers } from "~/modules/dashboard/tests/handlers";
-import type { TaskStatus } from "~/modules/dashboard/primitives/validation";
+import type { TaskStatus } from "~/modules/dashboard/client/primitives/validation";
 import { webVitalsHandlers } from "~/modules/performance/tests/handlers";
 import { getMockDb, resetMockDb, seedMockDb } from "~/testing/msw/db";
 import type { MockTask } from "~/modules/dashboard/tests/fixtures";

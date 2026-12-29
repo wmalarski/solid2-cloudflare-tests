@@ -3,7 +3,7 @@ import { AlertDialog } from "~/ui/alert-dialog/alert-dialog";
 import { closeDialog, openDialog } from "~/ui/dialog/dialog";
 import { parseResponse } from "hono/client";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
-import { useTasksContext, type TaskResourceItem } from "./data-contexts/tasks-context";
+import { useTasksContext, type TaskResourceItem } from "../data-contexts/tasks-context";
 import { m } from "~/paraglide/messages.js";
 import { parseFormException, type FormIssues } from "~/ui/utils/forms";
 

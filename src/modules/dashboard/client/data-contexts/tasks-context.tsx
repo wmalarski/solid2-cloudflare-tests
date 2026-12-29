@@ -12,7 +12,7 @@ import type { TaskStatus } from "../primitives/validation";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED } from "../primitives/constansts";
 import { parseResponse } from "hono/client";
-import type { TaskDto, TasksPageDto } from "../task-dto";
+import type { TaskDto, TasksPageDto } from "../tasks/task-dto";
 import { createStartSeeds, writeStartSeeds } from "./start-seed";
 
 type CreateSelectTasksResourceArgs = {

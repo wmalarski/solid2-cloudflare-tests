@@ -31,7 +31,7 @@ import { InfoRowContainer, InfoRowItem } from "~/ui/info-row/info-row";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { parseResponse } from "hono/client";
 import { Card, CardActions, CardBody } from "~/ui/card/card";
-import { InsertTaskDialogTrigger } from "../insert-task-dialog-trigger";
+import { InsertTaskDialogTrigger } from "../tasks/insert-task-dialog-trigger";
 import { StartAlbumPlaybackButton } from "../primitives/start-playback-button";
 import { Skeleton } from "~/ui/skeleton/skeleton";
 import { InlineErrorFallback } from "~/modules/common/error-fallback";

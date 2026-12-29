@@ -1,10 +1,10 @@
 import { dbMiddleware } from "~/integrations/drizzle/middleware";
 import { factory } from "./factory";
 import { authMiddleware, sessionMiddleware } from "~/integrations/better-auth/middleware";
-import { albumsRoute } from "~/modules/dashboard/routes/albums";
-import { artistsRoute } from "~/modules/dashboard/routes/artists";
-import { playerRoute } from "~/modules/dashboard/routes/player";
-import { tasksRoute } from "~/modules/dashboard/routes/tasks";
+import { albumsRoute } from "~/modules/dashboard/worker/albums";
+import { artistsRoute } from "~/modules/dashboard/worker/artists";
+import { playerRoute } from "~/modules/dashboard/worker/player";
+import { tasksRoute } from "~/modules/dashboard/worker/tasks";
 import { envMiddleware } from "./env/middleware";
 import { SpotifyError, onSpotifyError } from "~/integrations/spotify/errors";
 import { onEnvValidationError, EnvValidationError } from "./env/errors";
@@ -14,8 +14,8 @@ import { methodNotAllowedFor } from "./method-not-allowed";
 import { requestBodyLimit } from "./request-body-limit";
 import { requestLogger } from "./request-logger";
 import { securityHeaders } from "./security-headers";
-import { clientErrorsRoute } from "../modules/performance/routes/client-errors";
-import { webVitalsRoute } from "../modules/performance/routes/web-vitals";
+import { clientErrorsRoute } from "../modules/performance/worker/client-errors";
+import { webVitalsRoute } from "../modules/performance/worker/web-vitals";
 
 const app = factory.createApp();
 

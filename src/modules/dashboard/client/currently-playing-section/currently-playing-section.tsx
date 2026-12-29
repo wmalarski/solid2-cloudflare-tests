@@ -3,7 +3,7 @@ import { useCurrentlyPlayingContext } from "../data-contexts/currently-playing-c
 import { Card, CardActions, CardBody } from "~/ui/card/card";
 import { AlbumImage, AlbumInformationSection } from "../primitives/album-card-fragments";
 import { AlbumDetailsDialogTrigger } from "./details-dialog-trigger";
-import { InsertTaskDialogTrigger } from "../insert-task-dialog-trigger";
+import { InsertTaskDialogTrigger } from "../tasks/insert-task-dialog-trigger";
 import { InlineErrorFallback } from "~/modules/common/error-fallback";
 import { Skeleton } from "~/ui/skeleton/skeleton";
 

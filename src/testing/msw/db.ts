@@ -3,7 +3,7 @@ import {
   STATUS_IN_PROGRESS,
   STATUS_NEW,
   STATUS_REVIEWED,
-} from "~/modules/dashboard/primitives/constansts";
+} from "~/modules/dashboard/client/primitives/constansts";
 import {
   createImages,
   createSimplifiedAlbum,

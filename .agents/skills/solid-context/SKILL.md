@@ -79,5 +79,5 @@ export const ThingContextProvider: Component<ThingContextProviderProps> = (props
   use `crypto.randomUUID()` for UI ids.
 
 Existing examples: `src/integrations/better-auth/auth-context.tsx`,
-`src/modules/dashboard/data-contexts/tasks-context.tsx`, and
+`src/modules/dashboard/client/data-contexts/tasks-context.tsx`, and
 `src/ui/field/field.tsx`.

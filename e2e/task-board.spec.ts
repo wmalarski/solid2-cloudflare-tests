@@ -3,7 +3,7 @@ import {
   STATUS_IN_PROGRESS,
   STATUS_NEW,
   STATUS_REVIEWED,
-} from "~/modules/dashboard/primitives/constansts";
+} from "~/modules/dashboard/client/primitives/constansts";
 import { createTask, type MockTask } from "~/modules/dashboard/tests/fixtures";
 import { expect, test } from "./fixtures";
 import { mockTaskBoard, resetMsw, startMsw, stopMsw } from "./msw-api";
@@ -21,7 +21,7 @@ import { mockTaskBoard, resetMsw, startMsw, stopMsw } from "./msw-api";
  * The HTTP mock is the same MSW handler set (and seeded mock DB) used by the
  * Vitest integration tests; `./msw-api.ts` runs it in Node and bridges it to
  * the browser. This suite is intentionally the complement of
- * `src/modules/dashboard/task-actions.test.tsx`: those mount individual
+ * `src/modules/dashboard/client/tasks/task-actions.test.tsx`: those mount individual
  * components; these boot the shipped app and walk through it like a user.
  */
 

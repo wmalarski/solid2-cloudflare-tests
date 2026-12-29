@@ -53,21 +53,21 @@ await expect.element(page.getByText("Nude").first()).toBeVisible();
 worker.use(http.get("/api/tasks", () => HttpResponse.json([])));
 ```
 
-The same worker is wired into the `ui` project, so unit tests can opt into API mocking when needed. See `src/modules/dashboard/tasks-board.test.tsx` for a worked example.
+The same worker is wired into the `ui` project, so unit tests can opt into API mocking when needed. See `src/modules/dashboard/client/tasks/tasks-board.test.tsx` for a worked example.
 
 ## Reactivity diagnostics
 
 The dashboard has a small evidence-loop suite that captures Solid's dev diagnostic and attribution channels with `@solidjs/diagnostics` and checks the stable invariants checked in next to the test that captures them:
 
 ```bash
-pnpm test-integration  # includes the budgeted scenarios in src/modules/dashboard/task-actions.test.tsx
+pnpm test-integration  # includes the budgeted scenarios in src/modules/dashboard/client/tasks/task-actions.test.tsx
 ```
 
 The budgets assert zero diagnostics, zero wasted recomputes, and **named application-scope** re-run caps for loading the dashboard, paging, updating, moving, and reshuffling tasks. Do not add total `maxReruns` caps: framework-internal effects and lazy component branches vary with timing and are not app regressions. Use the diagnostics logs/artifacts while building or changing UI to investigate re-runs, then keep only stable app-scope guards in tests. Add a scenario with `captureScenario` from `~/testing`, name it with a string literal, and add the matching entry to the test file's budget:
 
 ```
-src/modules/dashboard/task-actions.test.tsx        # captures the scenarios
-src/modules/dashboard/task-actions.budget.json    # budgets for that file only
+src/modules/dashboard/client/tasks/task-actions.test.tsx        # captures the scenarios
+src/modules/dashboard/client/tasks/task-actions.budget.json    # budgets for that file only
 ```
 
 Load the file with `loadBudgetFile` from `~/testing`; an unbudgeted scenario still fails loudly, but only against that test file's budgets. Keeping one small budget per test file means adding tests grows the suite instead of a shared monolith, and a change touches one reviewable JSON file. `pnpm test` also runs `src/testing/reactive-budgets.test.ts`, which fails if a budget file has no matching test, a test that captures scenarios has no budget, or the budget's scenario names and the test's `captureScenario` calls disagree.

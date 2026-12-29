@@ -13,9 +13,9 @@ General method lives in `.agents/skills/performance-optimization/SKILL.md` (vend
 | --- | --- |
 | Thresholds | `performance-budget.json` (`client`, `worker`, `webVitals`, `lab`) |
 | Build byte budget | `scripts/check-bundle-budget.mjs`; run by `pnpm build` / `pnpm analyze`, standalone `pnpm budget` |
-| Field RUM | `src/modules/performance/report-web-vitals.ts` -> `POST /api/rum` -> `src/modules/performance/routes/web-vitals.ts` |
-| Client errors | `src/modules/performance/report-client-errors.ts` -> `POST /api/rum/errors` -> `src/modules/performance/routes/client-errors.ts` |
-| RUM thresholds/logging | `src/modules/performance/routes/budget.ts`, `src/modules/performance/routes/rate-limit.ts` |
+| Field RUM | `src/modules/performance/client/report-web-vitals.ts` -> `POST /api/rum` -> `src/modules/performance/worker/web-vitals.ts` |
+| Client errors | `src/modules/performance/client/report-client-errors.ts` -> `POST /api/rum/errors` -> `src/modules/performance/worker/client-errors.ts` |
+| RUM thresholds/logging | `src/modules/performance/worker/budget.ts`, `src/modules/performance/worker/rate-limit.ts` |
 | Lab E2E | `e2e/fixtures.ts`, `e2e/performance.ts` |
 | Stylesheet scanning | `src/index.css` (app subset), `src/storybook.css` (full UI library) |
 
@@ -43,7 +43,7 @@ Rules:
 Measure before and after using the commands above. Do not cite the deleted October 2026 `PERF.md` baseline numbers as current (the file remains in git history if the method is needed).
 
 1. **Dashboard card layout shift (CLS).** The `<figure>` wrapping `AlbumImage` reserves no width; daisyUI `.card-side :where(figure > *)` sets the img to `width/height: 100%`, so the card body reflows when cover art resolves. Recent unthrottled task-board E2E snapshots report CLS ~0.21-0.26 against the `lab.cls` budget of 0.1. Fix direction: give the figure/container a fixed square size (or explicit `aspect-ratio` + width) so the body never reflows; verify with `PERF_BUDGET=1 pnpm test-e2e` and layout-shift attribution. Keep the currently-playing cover eager/high priority.
-2. **`accessTokenMiddleware` on every task route.** `src/modules/dashboard/routes/tasks.ts` applies `authorizedMiddleware, accessTokenMiddleware` to the whole route group, but only `POST /api/tasks` calls Spotify (`getSpotifyAlbum`). `GET`, `PUT`, and `DELETE` only touch D1 yet still perform a Spotify account lookup and `auth.api.getAccessToken`. Move `accessTokenMiddleware` to POST only; a dashboard load makes three task GETs plus the player request.
+2. **`accessTokenMiddleware` on every task route.** `src/modules/dashboard/worker/tasks.ts` applies `authorizedMiddleware, accessTokenMiddleware` to the whole route group, but only `POST /api/tasks` calls Spotify (`getSpotifyAlbum`). `GET`, `PUT`, and `DELETE` only touch D1 yet still perform a Spotify account lookup and `auth.api.getAccessToken`. Move `accessTokenMiddleware` to POST only; a dashboard load makes three task GETs plus the player request.
 3. **Sign-in downloads the dashboard.** `src/App.tsx` statically imports `DashboardContainer`, so the main client chunk contains the dashboard/dialogs before authentication. Lazy-load the dashboard after a session exists and verify the sign-in payload with Sonda and `pnpm budget`.
 4. **Spotify related-album fan-out and cache key.** `getSpotifyRelatedAlbums` in `src/integrations/spotify/fetch.ts` fans out related-artist calls and then up to `MAX_RELATED_ARTISTS = 10` artist-albums calls (metadata cache TTL 300 s, artist albums 60 s). The Cache API key is the request URL only, with no market/country, while Spotify catalogue responses can vary by market. If touching this, consider an explicit market and include it in the cache key; count requests before widening the fan-out.
 5. **No synthetic CI gate.** Byte budgets run on local builds and RUM exists, but no CI config enforces either yet.
