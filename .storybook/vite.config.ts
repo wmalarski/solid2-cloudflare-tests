@@ -6,8 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
  *
  * The root `vite.config.ts` wires up the Cloudflare Worker plugin, which
  * Storybook has no use for. This config keeps the plugins Storybook needs
- * (Paraglide + Tailwind + daisyUI); the Solid compiler is added by the
- * `storybook-solidjs-vite` framework.
+ * (Paraglide + Tailwind + daisyUI); the Solid compiler is added in
+ * `.storybook/main.ts` so the Vitest story runner gets it too.
  */
 export default {
   define: {

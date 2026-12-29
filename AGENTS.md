@@ -73,6 +73,8 @@ Load these on demand for work in this repository:
   Storybook, component tests.
 - `.agents/skills/solid-testing/SKILL.md` - Vitest projects, MSW fixtures,
   reactivity budgets, Playwright E2E, performance collection.
+- `.agents/skills/solid-performance/SKILL.md` - performance guard, budgets,
+  RUM/lab measurement, and current known performance issues.
 - `.agents/skills/solid-context/SKILL.md` - project context and provider
   conventions.
 - `.agents/skills/daisyui/SKILL.md` - official daisyUI 5 component, theme and

@@ -1,3 +1,4 @@
+import solid from "@solidjs/vite-plugin";
 import { fileURLToPath } from "node:url";
 import type { StorybookConfig } from "storybook-solidjs-vite";
 
@@ -15,6 +16,10 @@ const config: StorybookConfig = {
     },
   },
   viteFinal(config) {
+    // Storybook 11 delegates the framework compiler to the user's Vite config.
+    // Add it here so both the browser build and the Vitest story runner get it.
+    config.plugins ??= [];
+    config.plugins.push(solid({ diagnostics: true }));
     // Resolve the app-wide `~/*` -> `./src/*` alias from `tsconfig.app.json` for
     // both the browser build and the Vitest story runner.
     config.resolve ??= {};
