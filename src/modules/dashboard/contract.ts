@@ -1,3 +1,4 @@
+import type { Artist, SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
 import * as v from "valibot";
 
 export const STATUS_NEW = "new";
@@ -68,4 +69,21 @@ export type TaskDto = {
 export type TasksPageDto = {
   hasNext: boolean;
   items: TaskDto[];
+};
+
+/** One artist's albums in the details dialog aggregate response. */
+export type ArtistAlbumsDto = {
+  albums: SimplifiedAlbum[];
+  artistId: string;
+};
+
+/** A related artist and its albums in the details dialog aggregate response. */
+export type RelatedArtistAlbumsDto = {
+  albums: SimplifiedAlbum[];
+  artist: Artist;
+};
+
+export type ArtistDetailsDto = {
+  artists: ArtistAlbumsDto[];
+  related: RelatedArtistAlbumsDto[];
 };

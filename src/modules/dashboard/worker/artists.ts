@@ -3,6 +3,7 @@ import { accessTokenMiddleware, authorizedMiddleware } from "~/integrations/bett
 import {
   getSpotifyArtist,
   getSpotifyArtistAlbums,
+  getSpotifyArtistDetails,
   getSpotifyArtists,
   getSpotifyRelatedAlbums,
   getSpotifyRelatedArtists,
@@ -24,6 +25,12 @@ export const artistsRoute = factory
     const accessTokens = context.get("accessTokens");
     const artistIds = context.req.valid("query").artistIds;
     const response = await getSpotifyRelatedAlbums({ artistIds, accessTokens });
+    return context.json(response);
+  })
+  .get("/details", sValidator("query", artistIdsSchema), async (context) => {
+    const accessTokens = context.get("accessTokens");
+    const artistIds = context.req.valid("query").artistIds;
+    const response = await getSpotifyArtistDetails({ artistIds, accessTokens });
     return context.json(response);
   })
   .get("/:artistId", sValidator("param", artistIdSchema), async (context) => {

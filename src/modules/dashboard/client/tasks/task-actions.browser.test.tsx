@@ -409,7 +409,7 @@ describe("task actions", () => {
     let fail = true;
 
     worker.use(
-      http.get("/api/artists/:artistId/albums", () => {
+      http.get("/api/artists/details", () => {
         attempts += 1;
 
         if (fail) {
@@ -417,13 +417,8 @@ describe("task actions", () => {
         }
 
         return HttpResponse.json({
-          href: "https://api.spotify.com/v1/albums",
-          items: [],
-          limit: 0,
-          next: null,
-          offset: 0,
-          previous: null,
-          total: 0,
+          artists: [{ albums: [], artistId: "artist-1" }],
+          related: [],
         });
       }),
     );
@@ -445,6 +440,51 @@ describe("task actions", () => {
     await expect
       .poll(() => openDialog().element().textContent, poll)
       .not.toContain("Something went wrong");
+  });
+
+  it("loads details in one aggregate request and caches them across reopens", async () => {
+    seedMockDb({
+      tasks: [createTask({ id: "task-1", title: "Kid A", status: STATUS_NEW })],
+    });
+    const detailRequests: string[] = [];
+    const legacyRequests: string[] = [];
+
+    worker.use(
+      http.get("/api/artists/details", ({ request }) => {
+        detailRequests.push(new URL(request.url).search);
+
+        return HttpResponse.json({
+          artists: [{ albums: getMockDb().albums, artistId: "artist-1" }],
+          related: [],
+        });
+      }),
+      http.get("/api/artists/:artistId/albums", () => {
+        legacyRequests.push("artist-albums");
+        return HttpResponse.json({ items: [] });
+      }),
+      http.get("/api/artists/related", () => {
+        legacyRequests.push("related");
+        return HttpResponse.json([]);
+      }),
+    );
+
+    renderBoard();
+
+    await expect.poll(() => cardWithTitle("Kid A"), poll).not.toBeNull();
+    await page.getByRole("button", { name: "More" }).first().click();
+    await expect.element(openDialog().getByText("In Rainbows").first()).toBeVisible();
+
+    expect(detailRequests).toHaveLength(1);
+    expect(legacyRequests).toHaveLength(0);
+
+    await openDialog().getByRole("button", { name: "Close" }).first().click();
+    await expect.poll(() => document.querySelectorAll("dialog").length, poll).toBe(0);
+
+    await page.getByRole("button", { name: "More" }).first().click();
+    await expect.element(openDialog().getByText("In Rainbows").first()).toBeVisible();
+
+    expect(detailRequests).toHaveLength(1);
+    expect(legacyRequests).toHaveLength(0);
   });
 });
 

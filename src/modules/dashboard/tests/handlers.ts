@@ -145,6 +145,23 @@ const getRelatedArtists = () =>
     );
   });
 
+const getArtistDetails = () =>
+  http.get("/api/artists/details", ({ request }) => {
+    const url = new URL(request.url);
+    const artistIds = asStringList(url.searchParams.get("artistIds"));
+
+    return HttpResponse.json({
+      artists: artistIds.map((artistId) => ({
+        albums: getMockDb().albums,
+        artistId,
+      })),
+      related: artistIds.map((artistId) => ({
+        albums: getMockDb().albums,
+        artist: createArtistFor(artistId),
+      })),
+    });
+  });
+
 const getArtists = () =>
   http.get("/api/artists", ({ request }) => {
     const url = new URL(request.url);
@@ -181,8 +198,9 @@ const startResumePlayer = () => http.put("/api/player/start-resume", () => HttpR
  * Requests hit the relative URLs built by the `hc` client, so paths are
  * prefix-less (`/api/tasks`) rather than absolute.
  *
- * Ordering note: MSW returns the first matching handler, so the literal
- * `/api/artists/related` must be registered before `/api/artists/:artistId`.
+ * Ordering note: MSW returns the first matching handler, so literal artist
+ * routes `/api/artists/related` and `/api/artists/details` must be registered
+ * before `/api/artists/:artistId`.
  */
 export const dashboardHandlers = [
   // Tasks
@@ -195,8 +213,9 @@ export const dashboardHandlers = [
   getAlbums(),
   getAlbum(),
 
-  // Artists (literal `/related` before the `:artistId` wildcard)
+  // Artists (literals before the `:artistId` wildcard)
   getRelatedArtists(),
+  getArtistDetails(),
   getArtists(),
   getArtistAlbums(),
   getArtistRelatedArtists(),

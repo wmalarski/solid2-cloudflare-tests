@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll } from "vite-plus/test";
+import { clearArtistDetailsCache } from "~/modules/dashboard/client/api";
 import { worker } from "./browser";
 import { resetMockDb } from "./db";
 
@@ -32,6 +33,7 @@ beforeAll(async () => {
 afterEach(() => {
   worker.resetHandlers();
   resetMockDb();
+  clearArtistDetailsCache();
 });
 
 afterAll(async () => {

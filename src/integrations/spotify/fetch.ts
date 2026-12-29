@@ -332,6 +332,33 @@ export const getSpotifyRelatedAlbums = async ({
   });
 };
 
+type GetSpotifyArtistDetailsArgs = WithAccessTokens<{
+  artistIds: string[];
+}>;
+
+/**
+ * Fetches the details dialog in parallel: each input artist's albums and the
+ * deduplicated related artists' albums. The caller still makes one HTTP
+ * request, so the fan-out to Spotify stays at the edge.
+ */
+export const getSpotifyArtistDetails = async ({
+  accessTokens,
+  artistIds,
+}: GetSpotifyArtistDetailsArgs) => {
+  const [artists, related] = await Promise.all([
+    Promise.all(
+      artistIds.map(async (artistId) => {
+        const albums = await getSpotifyArtistAlbums({ accessTokens, artistId });
+
+        return { albums: albums?.items ?? [], artistId };
+      }),
+    ),
+    getSpotifyRelatedAlbums({ accessTokens, artistIds }),
+  ]);
+
+  return { artists, related };
+};
+
 type GetSpotifyCurrentlyPlayingTrackArgs = WithAccessTokens;
 
 export const getSpotifyCurrentlyPlayingTrack = ({

@@ -42,7 +42,7 @@ Rules:
 
 Measure before and after using the commands above. Do not cite the deleted October 2026 `PERF.md` baseline numbers as current (the file remains in git history if the method is needed).
 
-1. **Spotify related-album fan-out and cache key.** `getSpotifyRelatedAlbums` in `src/integrations/spotify/fetch.ts` fans out related-artist calls and then up to `MAX_RELATED_ARTISTS = 10` artist-albums calls (metadata cache TTL 300 s, artist albums 60 s). The Cache API key is the request URL only, with no market/country, while Spotify catalogue responses can vary by market. If touching this, consider an explicit market and include it in the cache key; count requests before widening the fan-out.
+1. **Spotify related-album server fan-out and cache key.** `getSpotifyRelatedAlbums` in `src/integrations/spotify/fetch.ts` fans out related-artist calls and then up to `MAX_RELATED_ARTISTS = 10` artist-albums calls (metadata cache TTL 300 s, artist albums 60 s). The Cache API key is the request URL only, with no market/country, while Spotify catalogue responses can vary by market. If touching this, consider an explicit market and include it in the cache key; count requests before widening the fan-out.
 2. **No synthetic CI gate.** Byte budgets run on local builds and RUM exists, but no CI config enforces either yet.
 
 ## Already addressed (do not re-open from old notes)
@@ -52,6 +52,7 @@ Measure before and after using the commands above. Do not cite the deleted Octob
 - The dashboard is lazy-loaded behind the auth session branch in `src/App.tsx` with an explicit `Errored`/`Loading` boundary; `AuthContextProvider` owns the single root boundary, so sign-in does not fetch the dashboard chunk. The client JS budget is 93 kB because the total now includes lazy chunks (sign-in main chunk is ~73 kB vs ~80 kB before).
 - `CurrentlyPlayingSection` has its own `Errored`/`Loading` boundary; a slow or failed player request no longer suspends the task board. Keep the footer isolated.
 - `AlbumImage` sets `width`/`height`, `srcset`/`sizes`, `decoding="async"`, and defaults to `loading="lazy"`; the currently-playing card opts into `loading="eager"` and `fetchpriority="high"`. The old closed-details-dialog 640 px fetch is handled at the image-loading level; recheck request counts before restructuring dialogs.
+- The details dialog loads primary-artist and related-artist albums through one `GET /api/artists/details?artistIds=` request (the Worker fetches both branches in parallel and keeps the related fan-out capped) and caches successful responses client-side for 60 s, so reopening a dialog does not refetch. Keep the client requests at one per open/cache miss and preserve the retry path for failures.
 - Explicit Tailwind sources and the restricted daisyUI `include` list are in place (client CSS ~10.4 kB gzip). Do not restore automatic content detection.
 - Task ordering is intentionally seeded random (`startSeed` + `randomValue`, tie-broken by `id`) to support shuffle. Do not apply the old `ORDER BY created_at` recommendation without replacing that design.
 

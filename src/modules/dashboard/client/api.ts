@@ -1,6 +1,6 @@
 import { parseResponse } from "hono/client";
 import type { HonoClient } from "~/integrations/hono-client/create-client";
-import type { TaskDto, TaskStatus, TasksPageDto } from "../contract";
+import type { ArtistDetailsDto, TaskDto, TaskStatus, TasksPageDto } from "../contract";
 
 export type TasksPageQuery = {
   page: number;
@@ -82,21 +82,45 @@ export const startResumePlayback = async (
   );
 };
 
-export const fetchArtistAlbums = (client: HonoClient, artistId: string, signal: AbortSignal) => {
-  return parseResponse(
-    client.api.artists[":artistId"].albums.$get({ param: { artistId } }, { init: { signal } }),
-  );
+const ARTIST_DETAILS_CACHE_TTL_MS = 60_000;
+
+type ArtistDetailsCacheEntry = {
+  expiresAt: number;
+  value: ArtistDetailsDto;
 };
 
-export const fetchRelatedArtistAlbums = (
+const artistDetailsCache = new Map<string, ArtistDetailsCacheEntry>();
+
+/** Clears the short-lived details cache (used by tests between cases). */
+export const clearArtistDetailsCache = () => {
+  artistDetailsCache.clear();
+};
+
+export const fetchArtistDetails = async (
   client: HonoClient,
   artistIds: string[],
   signal: AbortSignal,
-) => {
-  return parseResponse(
-    client.api.artists.related.$get(
-      { query: { artistIds: artistIds.join(",") } },
-      { init: { signal } },
-    ),
+): Promise<ArtistDetailsDto> => {
+  const cacheKey = [...new Set(artistIds)].join(",");
+  const now = Date.now();
+  const cached = artistDetailsCache.get(cacheKey);
+
+  if (cached && cached.expiresAt > now) {
+    return cached.value;
+  }
+
+  if (cached) {
+    artistDetailsCache.delete(cacheKey);
+  }
+
+  const value = await parseResponse(
+    client.api.artists.details.$get({ query: { artistIds: cacheKey } }, { init: { signal } }),
   );
+
+  artistDetailsCache.set(cacheKey, {
+    expiresAt: Date.now() + ARTIST_DETAILS_CACHE_TTL_MS,
+    value,
+  });
+
+  return value;
 };

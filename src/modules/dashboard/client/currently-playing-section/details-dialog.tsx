@@ -21,7 +21,7 @@ import { InfoRowContainer, InfoRowItem } from "~/ui/info-row/info-row";
 
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { createRequestResource } from "~/utils/request-resource";
-import { fetchArtistAlbums, fetchRelatedArtistAlbums } from "../api";
+import { fetchArtistDetails } from "../api";
 import { Card, CardActions, CardBody } from "~/ui/card/card";
 import { InsertTaskDialogTrigger } from "../tasks/insert-task-dialog-trigger";
 import { StartAlbumPlaybackButton } from "../primitives/start-playback-button";
@@ -96,10 +96,7 @@ const DetailsDialog: Component<DetailsDialogProps> = (props) => {
           />
         </InfoRowContainer>
         <div class="flex flex-col gap-4 pt-4">
-          <For each={props.artists}>
-            {(artist) => <ArtistAlbumsList name={artist.name} artistId={artist.id} />}
-          </For>
-          <RelatedArtistAlbumsList artistIds={props.artists.map((artist) => artist.id)} />
+          <ArtistDetailsLists artists={props.artists} />
         </div>
         <DialogActions>
           <DialogClose />
@@ -110,44 +107,35 @@ const DetailsDialog: Component<DetailsDialogProps> = (props) => {
   );
 };
 
-type ArtistAlbumsListProps = {
-  artistId: string;
-  name: string;
+type ArtistDetailsListsProps = {
+  artists: SimplifiedArtist[];
 };
 
-const ArtistAlbumsList: Component<ArtistAlbumsListProps> = (props) => {
+const ArtistDetailsLists: Component<ArtistDetailsListsProps> = (props) => {
   const honoClient = useHonoClientContext();
 
-  const artistAlbums = createRequestResource(
-    (signal) => fetchArtistAlbums(honoClient, props.artistId, signal),
-    { name: "detailsDialog.artistAlbums.resource" },
+  const details = createRequestResource(
+    (signal) =>
+      fetchArtistDetails(
+        honoClient,
+        props.artists.map((artist) => artist.id),
+        signal,
+      ),
+    { name: "detailsDialog.artistDetails.resource" },
   );
 
   return (
     <Errored fallback={InlineErrorFallback}>
       <Loading fallback={<SkeletonList />}>
-        <AlbumsList albums={artistAlbums()?.items ?? []} name={props.name} />
-      </Loading>
-    </Errored>
-  );
-};
-
-type RelatedArtistAlbumsListProps = {
-  artistIds: string[];
-};
-
-const RelatedArtistAlbumsList: Component<RelatedArtistAlbumsListProps> = (props) => {
-  const honoClient = useHonoClientContext();
-
-  const relatedArtistsAndAlbums = createRequestResource(
-    (signal) => fetchRelatedArtistAlbums(honoClient, props.artistIds, signal),
-    { name: "detailsDialog.relatedArtistsAndAlbums.resource" },
-  );
-
-  return (
-    <Errored fallback={InlineErrorFallback}>
-      <Loading fallback={<SkeletonList />}>
-        <For each={relatedArtistsAndAlbums()}>
+        <For each={props.artists}>
+          {(artist) => (
+            <AlbumsList
+              albums={details().artists.find((entry) => entry.artistId === artist.id)?.albums ?? []}
+              name={artist.name}
+            />
+          )}
+        </For>
+        <For each={details().related}>
           {(element) => <AlbumsList albums={element.albums} name={element.artist.name} />}
         </For>
       </Loading>

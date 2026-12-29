@@ -17,8 +17,9 @@ const authFallback = () => http.all("/api/auth/*", () => HttpResponse.json({}));
  * Requests hit the relative URLs built by the `hc` client, so paths are
  * prefix-less (`/api/tasks`) rather than absolute.
  *
- * Ordering note: MSW returns the first matching handler, so the literal
- * `/api/artists/related` must be registered before `/api/artists/:artistId`.
+ * Ordering note: MSW returns the first matching handler, so literal artist
+ * routes such as `/api/artists/related` and `/api/artists/details` must be
+ * registered before `/api/artists/:artistId`.
  */
 export const authHandlers = [
   // better-auth
