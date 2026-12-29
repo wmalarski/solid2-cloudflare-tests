@@ -1,5 +1,6 @@
+import * as v from "valibot";
 import type { task } from "~/integrations/drizzle/schema";
-import type { TaskStatus } from "./primitives/validation";
+import { taskStatusSchema, type TaskStatus } from "./primitives/validation";
 
 type TaskRow = typeof task.$inferSelect;
 
@@ -30,7 +31,7 @@ export const toTaskDto = (row: TaskRow): TaskDto => ({
   spotifyArtists: row.spotifyArtists,
   spotifyId: row.spotifyId,
   spotifyUri: row.spotifyUri,
-  status: row.status as TaskStatus,
+  status: v.parse(taskStatusSchema, row.status),
   title: row.title,
   updatedAt: row.updatedAt?.toISOString() ?? null,
   url: row.url,

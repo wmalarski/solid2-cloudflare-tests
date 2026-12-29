@@ -123,8 +123,6 @@ const createSelectPageState = (status: TaskStatus) => {
 
 export type TaskResourceItem = TaskDto;
 
-export type TasksColumnResource = ReturnType<typeof createSelectPageState>;
-
 const createTasksContext = () => {
   const columns = {
     [STATUS_NEW]: createSelectPageState(STATUS_NEW),

@@ -21,7 +21,7 @@ const browser = () => ({
  * Browser-mode tests.
  *
  * Kept in `vitest.config.ts` (not `vite.config.ts`) so the app's Cloudflare
- * dev/build config stays untouched. Three projects run here:
+ * dev/build config stays untouched. Four projects run here:
  *
  * - `ui`: behaviour tests for the `src/ui` component library.
  * - `integration`: tests for composed UI (`src/modules`, `src/integrations`)

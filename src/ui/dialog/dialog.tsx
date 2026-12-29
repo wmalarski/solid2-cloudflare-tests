@@ -78,11 +78,11 @@ export const DialogDescription: Component<DialogDescriptionProps> = (props) => {
   return <p {...props} class={modalDescriptionRecipe({ class: props.class })} />;
 };
 
-export type DialogBackdropProps = Record<string, never>;
+export type DialogBackdropProps = ComponentPropsWithClass<"form">;
 
 export const DialogBackdrop: Component<DialogBackdropProps> = (props) => {
   return (
-    <form class={modalBackdropRecipe({ class: props.class })} method="dialog">
+    <form {...props} class={modalBackdropRecipe({ class: props.class })} method="dialog">
       <button type="submit">{m.common_close_dialog()}</button>
     </form>
   );

@@ -31,7 +31,6 @@ import {
 import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
 import { parseResponse } from "hono/client";
-import type { TaskStatus } from "./primitives/validation";
 
 type FormSubmitEvent = Parameters<JSX.EventHandler<HTMLFormElement, SubmitEvent>>[0];
 
@@ -125,7 +124,7 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
         return;
       }
 
-      const status = props.task.status as TaskStatus;
+      const status = props.task.status;
 
       yield parseResponse(
         honoClient.api.tasks[":taskId"].$put({
