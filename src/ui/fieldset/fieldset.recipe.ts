@@ -1,4 +1,4 @@
-import { tv } from "tailwind-variants";
+import { tv } from "../utils/tv";
 
 export const fieldsetRecipe = tv({
   base: "fieldset bg-base-200 border border-base-300 p-4 rounded-box",

@@ -1,4 +1,4 @@
-import { tv } from "tailwind-variants";
+import { tv } from "../utils/tv";
 
 export const cardRecipe = tv({
   base: "card bg-base-200",

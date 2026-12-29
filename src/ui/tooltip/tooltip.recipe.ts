@@ -1,4 +1,4 @@
-import { tv } from "tailwind-variants";
+import { tv } from "../utils/tv";
 
 export const tooltipRecipe = tv({
   base: "tooltip",

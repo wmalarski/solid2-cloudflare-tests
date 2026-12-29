@@ -9,7 +9,7 @@ description: "Project conventions for components in src/ui and feature modules o
 
 - Generic primitives live in `src/ui/<component>/` as:
   - `<component>.tsx` - the Solid 2.0 component.
-  - `<component>.recipe.ts` - a `tailwind-variants` (`tv`) recipe using Tailwind and daisyUI classes.
+  - `<component>.recipe.ts` - a `tailwind-variants/lite` (`tv` from `src/ui/utils/tv.ts`) recipe using Tailwind and daisyUI classes.
   - `<component>.stories.tsx` - Storybook stories.
   - `<component>.test.tsx` - Vitest browser-mode behaviour tests.
 - Feature composition lives in `src/modules/<feature>/`, often with `data-contexts/`, `routes/`, `primitives/` and feature components.

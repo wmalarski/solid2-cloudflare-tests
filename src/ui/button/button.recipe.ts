@@ -1,4 +1,4 @@
-import { tv } from "tailwind-variants";
+import { tv } from "../utils/tv";
 
 export const buttonRecipe = tv({
   base: "btn flex items-center gap-1",

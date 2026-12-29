@@ -1,6 +1,6 @@
 import type { ComponentProps, ValidComponent } from "@solidjs/web";
 import type { ClassNameValue } from "tailwind-merge";
-import type { VariantProps } from "tailwind-variants";
+import type { VariantProps } from "tailwind-variants/lite";
 
 export type ComponentVariantProps<
   T extends ValidComponent,

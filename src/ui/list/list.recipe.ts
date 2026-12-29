@@ -1,4 +1,4 @@
-import { tv } from "tailwind-variants";
+import { tv } from "../utils/tv";
 
 export const listRecipe = tv({
   base: "list bg-base-100 rounded-box shadow-md",

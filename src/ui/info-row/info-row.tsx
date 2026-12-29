@@ -1,6 +1,6 @@
 import type { ComponentProps } from "@solidjs/web";
 import { Show, type Component } from "solid-js";
-import { cx } from "tailwind-variants";
+import { cx } from "tailwind-variants/lite";
 
 type InfoRowItemProps = {
   name: string;

@@ -1,4 +1,4 @@
-import { tv } from "tailwind-variants";
+import { tv } from "../utils/tv";
 
 export const alertRecipe = tv({
   base: "alert justify-start text-xs",
