@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [".storybook/vite.config.ts", "src/scripts/*.ts"],
+  "entry": [".storybook/vite.config.ts", "src/scripts/*.ts", "src/client-setup.ts"],
   "ignoreDependencies": ["@inlang/cli"],
   "ignoreExportsUsedInFile": true,
   "project": ["src/**/*.{ts,tsx,css,mdx}"]

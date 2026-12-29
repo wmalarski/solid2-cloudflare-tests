@@ -4,7 +4,7 @@ import { connectionType, sendTelemetry } from "./telemetry";
 /**
  * Client-side error reporting.
  *
- * `configureClientErrors` (wired in `src/index.tsx`) hands us every error an
+ * `configureClientErrors` (wired in `src/client-setup.ts`) hands us every error an
  * `<Errored>` boundary catches. Reports are posted to `/api/rum/errors`, where
  * the Worker logs one structured `client_error` line. Reporting is best-effort
  * and never takes the app down.

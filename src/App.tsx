@@ -1,4 +1,5 @@
 import { Errored, Loading, Show } from "solid-js";
+import "./index.css";
 import { ErrorFallback } from "./modules/common/error-fallback";
 import { AuthContextProvider, useAuthContext } from "./integrations/better-auth/auth-context";
 import { SignInForm } from "./modules/auth/sign-in-form";
@@ -16,7 +17,7 @@ const AuthenticatedApp = () => {
   );
 };
 
-export const App = () => {
+export default function App() {
   return (
     <HonoClientContextProvider>
       <Errored fallback={ErrorFallback}>
@@ -28,4 +29,4 @@ export const App = () => {
       </Errored>
     </HonoClientContextProvider>
   );
-};
+}

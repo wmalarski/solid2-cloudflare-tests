@@ -52,6 +52,7 @@
     "@inlang/paraglide-js": "^3.5.1",
     "@playwright/test": "1.66.1",
     "@solidjs/diagnostics": "2.0.6",
+    "@solidjs/start-devtools": "^1.0.1",
     "@solidjs/vite-plugin": "3.0.1",
     "@storybook/addon-a11y": "11.1.2",
     "@storybook/addon-docs": "11.1.2",

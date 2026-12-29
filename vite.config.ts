@@ -77,10 +77,13 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       solid({
         diagnostics: true,
+        start: {
+          clientSetup: "./src/client-setup.ts",
+        },
       }),
       paraglideVitePlugin({ project: "./project.inlang" }),
       tailwindcss(),
-      cloudflare(),
+      cloudflare({ viteEnvironment: { name: "worker" } }),
       securityHeadersFile(),
       ...(analyze ? [Sonda({ open: false }) as any] : []),
     ],

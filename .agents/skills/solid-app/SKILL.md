@@ -7,8 +7,9 @@ description: "Project architecture and operations for this Solid 2.0 client and 
 
 ## Runtime shape
 
-- The frontend is a client-rendered Solid 2.0 app. `src/index.tsx` mounts `src/app.tsx` with `render` from `@solidjs/web`. There is no router, SSR, or start mode configured.
-- `src/app.tsx` nests the app providers: `HonoClientContextProvider` -> `Errored` -> `Loading` -> `AuthContextProvider` -> `AuthenticatedApp`. `AuthenticatedApp` shows `SignInForm` or `DashboardContainer` based on auth session state.
+- The frontend is a Solid 2.0 app in client start mode (`solid({ start: { clientSetup: "./src/client-setup.ts" } })`). `@solidjs/vite-plugin` owns the client entry and prerenders the static document shell; there is no `index.html` or `src/index.tsx`. `src/Document.tsx` is the document shell and `src/App.tsx` is the root component that mounts in the browser.
+- `src/client-setup.ts` runs before mount: it wires `configureClientErrors` to `reportClientError` and lazy-loads web-vitals reporting.
+- `src/App.tsx` nested the app providers: `HonoClientContextProvider` -> `Errored` -> `Loading` -> `AuthContextProvider` -> `AuthenticatedApp`. `AuthenticatedApp` shows `SignInForm` or `DashboardContainer` based on auth session state.
 - API requests and the Worker live in `src/worker/`. The Hono app handles `/api/*`; other paths fall through to `context.env.ASSETS.fetch` (except unknown `/api/*`, which returns JSON 404). Cloudflare serves static assets directly for paths not matching `run_worker_first`.
 - `wrangler.jsonc` defines the Cloudflare bindings; `worker-configuration.d.ts` is generated with `pnpm cf-typegen` (`wrangler types`). `tsconfig.app.json` includes it and sets `jsxImportSource: "@solidjs/web"`.
 - `~/*` aliases `src/*`. Use `vp` / `pnpm` scripts rather than a raw Vite dev server. Follow `AGENTS.md` for the validation loop, and run `npx hono --help` before using the Hono CLI instead of a dev server.
@@ -41,7 +42,7 @@ description: "Project architecture and operations for this Solid 2.0 client and 
 
 Security headers are applied on both delivery paths from the single source of truth `src/worker/security-headers/policy.ts`:
 
-- Static assets and the HTML document get headers from a `_headers` file in `dist/client`, generated at build time by the `securityHeadersFile` plugin in `vite.config.ts`.
+- Static assets and the HTML document get headers from a `_headers` file in the client build output (`.cloudflare/output/v1/workers/<worker>/assets/`), generated at build time by the `securityHeadersFile` plugin in `vite.config.ts`.
 - Worker responses (`/api/*`, error responses and proxied assets) get the same headers from `src/worker/security-headers/index.ts` after the handler, including streamed bodies.
 
 The policy sets a strict `Content-Security-Policy` (same-origin scripts/styles/connections, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, album art from `data:` and `https://i.scdn.co`), HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`/`Cross-Origin-Resource-Policy`, a restrictive `Permissions-Policy`, and `X-XSS-Protection: 0`. Dev builds relax `script-src`/`style-src`/`connect-src` for Vite HMR.
@@ -56,10 +57,10 @@ Request guards in front of `/api/*`:
 
 ## Build, performance and budgets
 
-- `vite.config.ts` wires `@solidjs/vite-plugin` with `diagnostics: true`, Paraglide, Tailwind, the Cloudflare plugin, the `_headers` generator, and Sonda only in `analyze` mode. Lint uses `eslint-plugin-solid/configs/v2` through Vite+; `pnpm check:tailwind` runs Tailwind language-server diagnostics.
+- `vite.config.ts` wires `@solidjs/vite-plugin` with `diagnostics: true` and client start mode (`start.clientSetup`), Paraglide, Tailwind, the Cloudflare plugin (its Worker environment is named `worker` so it does not collide with start mode's `ssr` shell-render environment), the `_headers` generator, and Sonda only in `analyze` mode. Lint uses `eslint-plugin-solid/configs/v2` through Vite+; `pnpm check:tailwind` runs Tailwind language-server diagnostics.
 - `src/index.css` is the production stylesheet with explicit Tailwind sources and a restricted daisyUI `include` list. `src/storybook.css` is the full UI library stylesheet for Storybook and browser tests. Keep both lists in sync when adding a UI primitive.
 - `vp run analyze` builds with source maps and Sonda, writes reports to `.sonda/`, and runs `scripts/check-bundle-budget.mjs`; check the client report and mention notable bundle changes in the final summary. `performance-budget.json` holds budgets; `src/modules/performance/` contains RUM collection and `/api/rum` routes. See `solid-performance` for the project guard and known issues, `solid-testing` for Playwright performance flags, and the vendored `performance-optimization` skill for the general profiling method.
-- Storybook has its own `.storybook/vite.config.ts` (Paraglide + Tailwind + daisyUI) because the root config includes the Cloudflare Worker plugin. Share the `~/*` alias through Storybook config rather than duplicating components.
+- Storybook has its own `.storybook/vite.config.ts` (Paraglide + Tailwind + daisyUI) because the root config includes the Cloudflare Worker plugin. Share the `~/*` alias through Storybook config rather than duplicating components. It stays on the plain `solid()` transform without start mode.
 
 ## Integrations
 
@@ -75,5 +76,5 @@ Request guards in front of `/api/*`:
 - `solid-ui` - component library, Storybook and component tests.
 - `solid-testing` - Vitest projects, MSW, reactivity budgets, E2E and performance collection.
 - `solid-performance` - project performance guard, budgets and known performance issues.
-- `app-setup` - general Solid 2.0 app setup shapes (this repo is client-rendered plus Hono Worker, not start mode).
+- `app-setup` - general Solid 2.0 app setup shapes (this repo uses client start mode plus a Hono Worker).
 - `typescript`, `components-jsx`, `derived-state`, `reactivity`, `async-boundaries`, `observability` - general Solid 2.0 guidance.

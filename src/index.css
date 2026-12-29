@@ -7,9 +7,8 @@
    The UI directories below are the ones the application imports. When an app
    module starts using another `src/ui` component, add its directory here and
    its daisyUI component to the `include` list. */
-@source "../index.html";
-@source "../src/index.tsx";
-@source "../src/app.tsx";
+@source "../src/App.tsx";
+@source "../src/Document.tsx";
 @source "../src/integrations/**/*.tsx";
 @source "../src/modules/**/*.tsx";
 @source "../src/ui/alert";

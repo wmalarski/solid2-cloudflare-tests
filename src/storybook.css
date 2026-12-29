@@ -5,8 +5,8 @@
    component, story and test, plus the app modules they compose with. Keep the
    daisyUI `include` list in sync when adding a new UI primitive. */
 @source "../.storybook/preview.tsx";
-@source "./app.tsx";
-@source "./index.tsx";
+@source "./App.tsx";
+@source "./Document.tsx";
 @source "./integrations/**/*.tsx";
 @source "./modules/**/*.tsx";
 @source "./ui/**/*.{ts,tsx}";

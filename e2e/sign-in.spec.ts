@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
  *
  * Runs against the real dev server started by `playwright.config.ts`. The app
  * boots unauthenticated, so the first thing a visitor sees is the "Sign In
- * With Spotify" screen (see `src/app.tsx` -> `src/modules/auth/sign-in-form.tsx`).
+ * With Spotify" screen (see `src/App.tsx` -> `src/modules/auth/sign-in-form.tsx`).
  */
 const APP_TITLE = /solid2-cloudflare-tests/;
 

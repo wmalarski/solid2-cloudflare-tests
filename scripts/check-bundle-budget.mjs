@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,7 +7,9 @@ import { gzipSync } from "node:zlib";
 
 /**
  * Enforces the byte budgets in `performance-budget.json` against a finished
- * build. Run `pnpm build` first, or use `pnpm budget` after a build.
+ * build. Run `pnpm build` first, or use `pnpm budget` after a build. Reads
+ * Cloudflare's `.cloudflare/output/v1/workers` build output, falling back to
+ * the legacy `dist/client` + `dist/<worker>` layout.
  *
  * Sourcemaps are ignored: they are only emitted by `pnpm analyze` and are not
  * served to browsers. Sizes are gzip level 9 in kB (1000 bytes), matching Vite.
@@ -14,6 +17,7 @@ import { gzipSync } from "node:zlib";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const distDir = join(root, "dist");
+const cloudflareWorkersDir = join(root, ".cloudflare", "output", "v1", "workers");
 
 const walk = async (dir) => {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -46,27 +50,92 @@ const readIfPresent = async (dir) => {
 
 const budget = JSON.parse(await readFile(join(root, "performance-budget.json"), "utf8"));
 
-const clientFiles = await readIfPresent(join(distDir, "client"));
+const readCloudflareBuild = async () => {
+  let entries;
 
-if (clientFiles === null) {
-  console.error("No `dist/client` build found. Run `pnpm build` before checking the budget.");
-  process.exit(1);
-}
+  try {
+    entries = await readdir(cloudflareWorkersDir, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return null;
+    }
 
-const workerDirs = (await readdir(distDir, { withFileTypes: true }))
-  .filter((entry) => entry.isDirectory() && entry.name !== "client")
-  .map((entry) => join(distDir, entry.name));
-const workerFiles = (await Promise.all(workerDirs.map(walk))).flat();
+    throw error;
+  }
 
-if (workerFiles.length === 0) {
-  console.error("No Worker build found in `dist/`. Run `pnpm build` before checking the budget.");
-  process.exit(1);
+  const assetFiles = [];
+  const bundleFiles = [];
+  const entryCandidates = [];
+
+  for (const entry of entries) {
+    if (!entry.isDirectory()) {
+      continue;
+    }
+
+    const workerDir = join(cloudflareWorkersDir, entry.name);
+    const assetsDir = join(workerDir, "assets");
+    const bundleDir = join(workerDir, "bundle");
+    const assets = await readIfPresent(assetsDir);
+    const bundle = await readIfPresent(bundleDir);
+
+    if (assets !== null) {
+      assetFiles.push(...assets);
+    }
+
+    if (bundle !== null) {
+      bundleFiles.push(...bundle);
+      entryCandidates.push(join(bundleDir, "index.js"));
+    }
+  }
+
+  if (assetFiles.length === 0 || bundleFiles.length === 0) {
+    return null;
+  }
+
+  return { clientFiles: assetFiles, workerFiles: bundleFiles, entryCandidates };
+};
+
+const cloudflareBuild = await readCloudflareBuild();
+
+let clientFiles;
+let workerFiles;
+let workerEntry;
+
+if (cloudflareBuild !== null) {
+  clientFiles = cloudflareBuild.clientFiles;
+  workerFiles = cloudflareBuild.workerFiles;
+  workerEntry = cloudflareBuild.entryCandidates.find((file) => existsSync(file));
+} else {
+  // Legacy layout fallback.
+  clientFiles = await readIfPresent(join(distDir, "client"));
+
+  if (clientFiles === null) {
+    console.error("No client build found. Run `pnpm build` before checking the budget.");
+    process.exit(1);
+  }
+
+  const workerDirs = (await readdir(distDir, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory() && entry.name !== "client")
+    .map((entry) => join(distDir, entry.name));
+  workerFiles = (await Promise.all(workerDirs.map(walk))).flat();
+
+  if (workerFiles.length === 0) {
+    console.error("No Worker build found. Run `pnpm build` before checking the budget.");
+    process.exit(1);
+  }
+
+  // Wrangler bundles `src/worker/index.ts` to `<worker>/index.js`; that entry is
+  // what a cold start evaluates. The remaining chunks are lazy dialect imports,
+  // which still count toward the uploaded script size.
+  workerEntry = workerDirs.map((dir) => join(dir, "index.js")).find((file) => existsSync(file));
 }
 
 const sizes = new Map();
 
 for (const file of [...clientFiles, ...workerFiles]) {
-  sizes.set(file, gzipSync(await readFile(file), { level: 9 }).length);
+  if (file.endsWith(".js") || file.endsWith(".css")) {
+    sizes.set(file, gzipSync(await readFile(file), { level: 9 }).length);
+  }
 }
 
 const sum = (files) => files.reduce((total, file) => total + (sizes.get(file) ?? 0), 0);
@@ -77,13 +146,10 @@ const clientJs = clientFiles.filter((file) => file.endsWith(".js"));
 const clientCss = clientFiles.filter((file) => file.endsWith(".css"));
 const workerJs = workerFiles.filter((file) => file.endsWith(".js"));
 
-// Wrangler bundles `src/worker/index.ts` to `<worker>/index.js`; that entry is
-// what a cold start evaluates. The remaining chunks are lazy dialect imports,
-// which still count toward the uploaded script size.
-const workerEntry = workerDirs.map((dir) => join(dir, "index.js")).find((file) => sizes.has(file));
-
 if (workerEntry === undefined) {
-  console.error("No Worker entry (`dist/<worker>/index.js`) found. Run `pnpm build` first.");
+  console.error(
+    "No Worker entry (`bundle/index.js` or `dist/<worker>/index.js`) found. Run `pnpm build` first.",
+  );
   process.exit(1);
 }
 

@@ -8,7 +8,7 @@ import { connectionType, sendTelemetry } from "./telemetry";
  * flags anything over the budgets in `performance-budget.json`. Reporting is
  * best-effort: it never blocks rendering, and a failed request is swallowed.
  *
- * Enabled by `src/index.tsx` in production builds, or in development with
+ * Enabled by `src/client-setup.ts` in production builds, or in development with
  * `?vitals` in the URL.
  */
 
