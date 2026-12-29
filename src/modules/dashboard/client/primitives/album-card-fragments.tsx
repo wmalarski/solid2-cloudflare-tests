@@ -32,14 +32,16 @@ export const AlbumImage: Component<AlbumImageProps> = (props) => {
       .join(", "),
   );
 
+  const renderedSize = () => props.containerSize ?? props.size;
+
   return (
     <Show when={source()}>
       {(source) => (
-        <figure>
+        <figure class="aspect-square max-w-full shrink-0" style={{ width: `${renderedSize()}px` }}>
           <img
             src={source().url}
             srcset={sourceSet() || undefined}
-            sizes={props.sizes ?? `${props.containerSize ?? props.size}px`}
+            sizes={props.sizes ?? `${renderedSize()}px`}
             alt={props.alt}
             width={props.containerSize ?? source().width}
             height={props.containerSize ?? source().height}

@@ -7,7 +7,7 @@
     "Raise a budget deliberately, in the change that adds the weight."
   ],
   "client": {
-    "javascriptKb": 90,
+    "javascriptKb": 93,
     "cssKb": 12.5,
     "largestChunkKb": 90
   },

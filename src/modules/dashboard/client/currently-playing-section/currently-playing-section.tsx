@@ -29,6 +29,7 @@ export const CurrentlyPlayingSection: Component = () => {
               <AlbumImage
                 images={album().images}
                 size={300}
+                containerSize={112}
                 sizes="7rem"
                 alt={album().name}
                 loading="eager"

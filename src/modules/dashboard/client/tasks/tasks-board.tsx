@@ -33,7 +33,7 @@ import { TaskDetailsDialogTrigger } from "../currently-playing-section/details-d
 
 export const TasksBoard: Component = () => {
   return (
-    <div class="grid grid-cols-[auto_auto_auto] p-4 max-w-full overflow-auto items-stretch gap-2">
+    <div class="grid grid-cols-[repeat(3,minmax(38.125rem,1fr))] p-4 max-w-full overflow-auto items-stretch gap-2">
       <For each={BOOKMARK_STATUSES}>{(status) => <TasksColumn status={status} />}</For>
     </div>
   );
