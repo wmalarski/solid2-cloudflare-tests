@@ -2,7 +2,6 @@ import {
   createContext,
   createProjection,
   createSignal,
-  onCleanup,
   useContext,
   type Accessor,
   type Component,
@@ -10,48 +9,43 @@ import {
 } from "solid-js";
 import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED, type TaskStatus } from "../../contract";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
-import { parseResponse } from "hono/client";
-import type { TaskDto, TasksPageDto } from "../../contract";
+import { createRequestProjection } from "~/utils/request-resource";
+import type { TaskDto } from "../../contract";
+import { fetchTasksPage } from "../api";
 import { createStartSeeds, writeStartSeeds } from "./start-seed";
 
 type CreateSelectTasksResourceArgs = {
   status: TaskStatus;
   page: number;
   startSeed: number;
-  revision: string;
+  revision: number;
 };
 
 export const createSelectTasksResource = (args: Accessor<CreateSelectTasksResourceArgs>) => {
   const honoClient = useHonoClientContext();
 
-  return createProjection<TasksPageDto>(
-    async () => {
+  return createRequestProjection(
+    (signal) => {
       // Reading `args()` tracks all four fields, including the revision that
-      // reloads bump. Only the three request fields go on the wire.
+      // invalidations bump. Only the three request fields go on the wire.
       const { page, startSeed, status } = args();
-      const controller = new AbortController();
-      onCleanup(() => controller.abort());
 
-      return parseResponse(
-        honoClient.api.tasks.$get(
-          {
-            query: { page: String(page), startSeed: String(startSeed), status },
-          },
-          { init: { signal: controller.signal } },
-        ),
-      );
+      return fetchTasksPage(honoClient, { page, startSeed, status }, signal);
     },
-    { hasNext: false, items: [] },
-    // The page object is reconciled by task id, so a shuffle or reload that
-    // returns the same rows keeps their store identity and DOM.
-    { name: "createSelectTasksResource.resource", key: "id" },
+    {
+      key: "id",
+      name: "createSelectTasksResource.resource",
+      // The page object is reconciled by task id, so a shuffle or invalidation
+      // that returns the same rows keeps their store identity and DOM.
+      seed: { hasNext: false, items: [] },
+    },
   );
 };
 
 export type TaskPageStateEntry = {
   page: number;
   startSeed: number;
-  revision: string;
+  revision: number;
 };
 
 const createSelectPageState = (status: TaskStatus) => {
@@ -59,27 +53,32 @@ const createSelectPageState = (status: TaskStatus) => {
     name: "tasks.startSeeds",
   });
   const [loadedPages, setLoadedPages] = createSignal(1, { name: "tasks.loadedPages" });
-  const [revision, setRevision] = createSignal(crypto.randomUUID(), { name: "tasks.revision" });
+  const [pageRevisions, setPageRevisions] = createSignal<number[]>([], {
+    name: "tasks.pageRevisions",
+  });
 
   /**
    * Page entries are a projection, not a fresh array: a page that stays loaded
    * keeps its store identity and its `<Loading>` branch. Only leaves that
-   * actually change (a new page, a new seed, a reload revision) re-run.
+   * actually change (a new page, a new seed, or an invalidated page revision)
+   * re-run.
    */
   const pageEntries = createProjection<TaskPageStateEntry[]>(
     (draft) => {
       const pages = loadedPages();
       const seeds = startSeeds();
-      const nextRevision = revision();
+      const revisions = pageRevisions();
 
       for (let page = 0; page < pages; page++) {
         const entry = draft[page];
+        const startSeed = seeds[page];
+        const revision = revisions[page] ?? 0;
 
         if (entry) {
-          entry.startSeed = seeds[page];
-          entry.revision = nextRevision;
+          entry.startSeed = startSeed;
+          entry.revision = revision;
         } else {
-          draft[page] = { page, startSeed: seeds[page], revision: nextRevision };
+          draft[page] = { page, startSeed, revision };
         }
       }
 
@@ -105,10 +104,35 @@ const createSelectPageState = (status: TaskStatus) => {
     setStartSeeds(nextSeeds);
     writeStartSeeds(status, nextSeeds);
     setLoadedPages(1);
+    setPageRevisions([]);
   };
 
-  const reload = () => {
-    setRevision(crypto.randomUUID());
+  /** Refetches only the given page; use when item membership and order are unchanged. */
+  const invalidatePage = (page: number) => {
+    setPageRevisions((current) => {
+      const next = [...current];
+      next[page] = (next[page] ?? 0) + 1;
+      return next;
+    });
+  };
+
+  /**
+   * Refetches the given page and every loaded page after it. Insertions,
+   * deletions and status moves shift offsets, so later pages must reload to
+   * avoid hiding/duplicating items at page boundaries.
+   */
+  const invalidateFromPage = (page: number) => {
+    const pages = loadedPages();
+
+    setPageRevisions((current) => {
+      const next = [...current];
+
+      for (let index = page; index < pages; index++) {
+        next[index] = (next[index] ?? 0) + 1;
+      }
+
+      return next;
+    });
   };
 
   return {
@@ -116,7 +140,8 @@ const createSelectPageState = (status: TaskStatus) => {
     pageCount: loadedPages,
     loadMore,
     updateSeed,
-    reload,
+    invalidatePage,
+    invalidateFromPage,
   };
 };
 

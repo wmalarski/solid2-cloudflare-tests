@@ -1,30 +1,73 @@
 import {
   createContext,
-  createMemo,
-  onCleanup,
+  onSettled,
+  refresh,
   useContext,
   type Component,
   type ParentProps,
 } from "solid-js";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
-import { parseResponse } from "hono/client";
+import { createRequestResource } from "~/utils/request-resource";
+import { fetchCurrentlyPlaying } from "../api";
 
 const createCurrentlyPlayingContext = () => {
   const honoClient = useHonoClientContext();
 
-  return createMemo(
-    () => {
-      const controller = new AbortController();
-      onCleanup(() => controller.abort());
-
-      return parseResponse(
-        honoClient.api.player["currently-playing"].$get(undefined, {
-          init: { signal: controller.signal },
-        }),
-      );
-    },
+  const currentlyPlaying = createRequestResource(
+    (signal) => fetchCurrentlyPlaying(honoClient, signal),
     { name: "currentlyPlaying.resource" },
   );
+
+  let refreshing = false;
+
+  const refreshCurrentlyPlaying = () => {
+    if (refreshing) {
+      return;
+    }
+
+    refreshing = true;
+    void refresh(currentlyPlaying)
+      .catch(() => {
+        // The resource surfaces the error to its own boundary.
+      })
+      .finally(() => {
+        refreshing = false;
+      });
+  };
+
+  onSettled(() => {
+    let focusLost = false;
+
+    const onBlur = () => {
+      focusLost = true;
+    };
+
+    const onFocus = () => {
+      if (focusLost && document.visibilityState === "visible") {
+        focusLost = false;
+        refreshCurrentlyPlaying();
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        focusLost = false;
+        refreshCurrentlyPlaying();
+      }
+    };
+
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  });
+
+  return currentlyPlaying;
 };
 
 type CurrentlyPlayingContextValue = ReturnType<typeof createCurrentlyPlayingContext>;

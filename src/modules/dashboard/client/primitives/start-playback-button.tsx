@@ -11,7 +11,6 @@ import {
   Show,
   type Component,
 } from "solid-js";
-import { parseResponse } from "hono/client";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
@@ -22,6 +21,7 @@ import { useCurrentlyPlayingContext } from "../data-contexts/currently-playing-c
 import type { TaskResourceItem } from "../data-contexts/tasks-context";
 import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
 import { PlayIcon } from "~/ui/icons/play-icon";
+import { startResumePlayback } from "../api";
 
 type StartTaskPlaybackButtonProps = {
   task: TaskResourceItem;
@@ -77,11 +77,7 @@ const PlaybackButton: Component<StartPlaybackButtonProps> = (props) => {
     affects(currentlyPlayingContext);
 
     try {
-      yield parseResponse(
-        honoClient.api.player["start-resume"].$put({
-          json: { contextUri: props.contextUri },
-        }),
-      );
+      yield startResumePlayback(honoClient, props.contextUri);
 
       yield refresh(currentlyPlayingContext);
     } catch (error) {

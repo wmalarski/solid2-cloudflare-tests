@@ -1,13 +1,4 @@
-import {
-  createMemo,
-  Errored,
-  For,
-  Loading,
-  onCleanup,
-  onSettled,
-  Repeat,
-  type Component,
-} from "solid-js";
+import { Errored, For, Loading, onSettled, Repeat, type Component } from "solid-js";
 import type { Image, SimplifiedArtist } from "@spotify/web-api-ts-sdk";
 import { type TaskResourceItem } from "../data-contexts/tasks-context";
 import {
@@ -29,7 +20,8 @@ import { AlbumImage, AlbumInformationSection } from "../primitives/album-card-fr
 import { InfoRowContainer, InfoRowItem } from "~/ui/info-row/info-row";
 
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
-import { parseResponse } from "hono/client";
+import { createRequestResource } from "~/utils/request-resource";
+import { fetchArtistAlbums, fetchRelatedArtistAlbums } from "../api";
 import { Card, CardActions, CardBody } from "~/ui/card/card";
 import { InsertTaskDialogTrigger } from "../tasks/insert-task-dialog-trigger";
 import { StartAlbumPlaybackButton } from "../primitives/start-playback-button";
@@ -126,18 +118,8 @@ type ArtistAlbumsListProps = {
 const ArtistAlbumsList: Component<ArtistAlbumsListProps> = (props) => {
   const honoClient = useHonoClientContext();
 
-  const artistAlbums = createMemo(
-    () => {
-      const controller = new AbortController();
-      onCleanup(() => controller.abort());
-
-      return parseResponse(
-        honoClient.api.artists[":artistId"].albums.$get(
-          { param: { artistId: props.artistId } },
-          { init: { signal: controller.signal } },
-        ),
-      );
-    },
+  const artistAlbums = createRequestResource(
+    (signal) => fetchArtistAlbums(honoClient, props.artistId, signal),
     { name: "detailsDialog.artistAlbums.resource" },
   );
 
@@ -157,18 +139,8 @@ type RelatedArtistAlbumsListProps = {
 const RelatedArtistAlbumsList: Component<RelatedArtistAlbumsListProps> = (props) => {
   const honoClient = useHonoClientContext();
 
-  const relatedArtistsAndAlbums = createMemo(
-    () => {
-      const controller = new AbortController();
-      onCleanup(() => controller.abort());
-
-      return parseResponse(
-        honoClient.api.artists.related.$get(
-          { query: { artistIds: props.artistIds.join(",") } },
-          { init: { signal: controller.signal } },
-        ),
-      );
-    },
+  const relatedArtistsAndAlbums = createRequestResource(
+    (signal) => fetchRelatedArtistAlbums(honoClient, props.artistIds, signal),
     { name: "detailsDialog.relatedArtistsAndAlbums.resource" },
   );
 

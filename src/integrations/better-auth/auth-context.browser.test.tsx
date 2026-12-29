@@ -4,6 +4,8 @@ import { page } from "vite-plus/test/browser";
 import { renderWithProviders } from "~/testing";
 import { HttpResponse, http, worker } from "~/testing/msw";
 import { AuthContextProvider, useAuthContext } from "./auth-context";
+import { TasksBoard } from "~/modules/dashboard/client/tasks/tasks-board";
+import { TasksContextProvider } from "~/modules/dashboard/client/data-contexts/tasks-context";
 
 const SessionView = () => {
   const { session } = useAuthContext();
@@ -11,6 +13,18 @@ const SessionView = () => {
   return (
     <Show when={session()} fallback={<span>Signed out</span>}>
       <span>Signed in</span>
+    </Show>
+  );
+};
+
+const SessionTasksBoard = () => {
+  const { session } = useAuthContext();
+
+  return (
+    <Show when={session()} fallback={<span>Signed out</span>}>
+      <TasksContextProvider>
+        <TasksBoard />
+      </TasksContextProvider>
     </Show>
   );
 };
@@ -48,5 +62,35 @@ describe("AuthContextProvider", () => {
     } finally {
       errorLog.mockRestore();
     }
+  });
+
+  it("signs out centrally when an API request returns 401", async () => {
+    let signedIn = true;
+    let signOutCalls = 0;
+
+    worker.use(
+      http.get("/api/auth/get-session", () =>
+        HttpResponse.json(
+          signedIn ? { session: { id: "session-1" }, user: { id: "user-1" } } : null,
+        ),
+      ),
+      http.post("/api/auth/sign-out", () => {
+        signOutCalls += 1;
+        signedIn = false;
+        return HttpResponse.json({ success: true });
+      }),
+      http.get("/api/tasks", () =>
+        HttpResponse.json({ message: "Spotify authorization expired" }, { status: 401 }),
+      ),
+    );
+
+    renderWithProviders(() => (
+      <AuthContextProvider>
+        <SessionTasksBoard />
+      </AuthContextProvider>
+    ));
+
+    await expect.element(page.getByText("Signed out")).toBeVisible();
+    expect(signOutCalls).toBeGreaterThan(0);
   });
 });

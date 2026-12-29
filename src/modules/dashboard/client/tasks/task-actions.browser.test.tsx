@@ -133,6 +133,52 @@ describe("task actions", () => {
     await expect.poll(() => columnText("In progress"), poll).toContain("Great record");
   });
 
+  it("invalidates every loaded page after inserting into a multi-page column", async () => {
+    seedMockDb({
+      currentlyPlaying: createPlaybackState(),
+      tasks: seedColumn(12),
+    });
+    const requestedPages: number[] = [];
+
+    worker.use(
+      http.get("/api/tasks", ({ request }) => {
+        const url = new URL(request.url);
+        const status = url.searchParams.get("status");
+        const page = Number(url.searchParams.get("page") ?? 0);
+        requestedPages.push(page);
+
+        const tasks = getMockDb().tasks.filter((task) => task.status === status);
+        const start = page * TASKS_PAGE_SIZE;
+
+        return HttpResponse.json({
+          hasNext: start + TASKS_PAGE_SIZE < tasks.length,
+          items: tasks.slice(start, start + TASKS_PAGE_SIZE),
+        });
+      }),
+    );
+
+    renderBoard(true);
+
+    await expect.element(page.getByRole("button", { name: "Save" })).toBeVisible();
+    await expect.element(page.getByText("New 01").first()).toBeVisible();
+    columnButton("New", "Load more")?.click();
+    await expect.element(page.getByText("New 11").first()).toBeVisible();
+    requestedPages.length = 0;
+
+    await page.getByRole("button", { name: "Save" }).click();
+
+    const dialog = openDialog();
+    await dialog.getByLabelText("Note").fill("Shift pages");
+    await dialog.getByLabelText("Status").selectOptions(STATUS_NEW);
+    await dialog.getByRole("button", { name: "Save" }).click();
+
+    await expect.poll(() => columnText("New"), poll).toContain("Shift pages");
+    expect(requestedPages.toSorted((a, b) => a - b)).toEqual([0, 1]);
+    expect(columnText("New")).toContain("New 10");
+    expect(columnText("New")).toContain("New 11");
+    expect(columnText("New")).toContain("New 12");
+  });
+
   it("updates a task's note and rate", async () => {
     seedMockDb({
       tasks: [createTask({ id: "task-1", note: null, rate: null, status: STATUS_NEW })],
@@ -263,6 +309,44 @@ describe("task actions", () => {
 
     await expect.poll(() => columnText("Reviewed"), poll).toContain("Kid A");
     expect(columnText("New")).not.toContain("Kid A");
+  });
+
+  it("refetches only the affected page when a task is updated", async () => {
+    seedMockDb({ tasks: seedColumn(12) });
+    const requestedPages: number[] = [];
+
+    worker.use(
+      http.get("/api/tasks", ({ request }) => {
+        const url = new URL(request.url);
+        const status = url.searchParams.get("status");
+        const page = Number(url.searchParams.get("page") ?? 0);
+        requestedPages.push(page);
+
+        const tasks = getMockDb().tasks.filter((task) => task.status === status);
+        const start = page * TASKS_PAGE_SIZE;
+
+        return HttpResponse.json({
+          hasNext: start + TASKS_PAGE_SIZE < tasks.length,
+          items: tasks.slice(start, start + TASKS_PAGE_SIZE),
+        });
+      }),
+    );
+
+    renderBoard();
+
+    await expect.element(page.getByText("New 01").first()).toBeVisible();
+    columnButton("New", "Load more")?.click();
+    await expect.element(page.getByText("New 11").first()).toBeVisible();
+    requestedPages.length = 0;
+
+    await page.getByRole("button", { name: "Update" }).first().click();
+
+    const dialog = openDialog();
+    await dialog.getByLabelText("Note").fill("Only this page");
+    await dialog.getByRole("button", { name: "Update" }).click();
+
+    await expect.poll(() => cardWithTitle("New 01")?.textContent, poll).toContain("Only this page");
+    expect(requestedPages).toEqual([0]);
   });
 
   it("deletes a task after confirming the alert dialog", async () => {

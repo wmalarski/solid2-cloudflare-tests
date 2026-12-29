@@ -1,25 +1,25 @@
 import {
+  action,
   createContext,
-  createMemo,
   Errored,
   Loading,
-  onCleanup,
+  onSettled,
+  refresh,
   useContext,
   type Component,
   type ParentProps,
 } from "solid-js";
 import { ErrorFallback } from "~/modules/common/error-fallback";
 import { LoadingFallback } from "~/modules/common/loading-fallback";
+import { createRequestResource } from "~/utils/request-resource";
 import { authClient } from "./auth-client";
+import { onSessionExpired } from "./session-events";
 
 export const createSessionResource = () => {
-  return createMemo(
-    async () => {
-      const controller = new AbortController();
-      onCleanup(() => controller.abort());
-
+  return createRequestResource(
+    async (signal) => {
       const { data, error } = await authClient.getSession({
-        fetchOptions: { signal: controller.signal },
+        fetchOptions: { signal },
       });
 
       if (error) {
@@ -36,6 +36,35 @@ export const createSessionResource = () => {
 
 const createAuthContext = () => {
   const session = createSessionResource();
+  let expiringSession = false;
+
+  const expireSession = action(async function* () {
+    if (expiringSession) {
+      return;
+    }
+
+    expiringSession = true;
+
+    try {
+      try {
+        yield authClient.signOut();
+      } catch {
+        // The session may already be gone; still re-read it below.
+      }
+
+      yield refresh(session);
+    } finally {
+      expiringSession = false;
+    }
+  });
+
+  onSettled(() => {
+    return onSessionExpired(() => {
+      void expireSession().catch(() => {
+        // The session resource owns any surfaced error.
+      });
+    });
+  });
 
   return { session };
 };

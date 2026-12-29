@@ -30,8 +30,8 @@ import {
 } from "~/ui/dialog/dialog";
 import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
-import { parseResponse } from "hono/client";
 import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
+import { createTask } from "../api";
 
 type FormSubmitEvent = Parameters<JSX.EventHandler<HTMLFormElement, SubmitEvent>>[0];
 
@@ -125,14 +125,9 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
         return;
       }
 
-      yield parseResponse(
-        honoClient.api.tasks.$post({
-          json: { albumId: props.album.id, ...parsed.output },
-        }),
-      );
+      yield createTask(honoClient, { albumId: props.album.id, ...parsed.output });
 
-      const status = parsed.output.status;
-      yield tasksContext.columns[status].reload();
+      tasksContext.columns[parsed.output.status].invalidateFromPage(0);
 
       props.onSubmitSuccess();
     } catch (error) {

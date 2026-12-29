@@ -30,12 +30,13 @@ import {
 } from "~/ui/dialog/dialog";
 import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
-import { parseResponse } from "hono/client";
+import { updateTask } from "../api";
 
 type FormSubmitEvent = Parameters<JSX.EventHandler<HTMLFormElement, SubmitEvent>>[0];
 
 type UpdateTaskDialogProps = {
   task: TaskResourceItem;
+  page: number;
   controller: DialogController;
   onClose: () => void;
 };
@@ -72,6 +73,7 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
           onSubmitStart={onSubmitStart}
           onSubmitEnd={onSubmitEnd}
           onSubmitSuccess={onSubmitSuccess}
+          page={props.page}
           task={props.task}
         />
         <DialogActions>
@@ -95,6 +97,7 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
 type UpdateTaskFormProps = {
   formId: string;
   task: TaskResourceItem;
+  page: number;
   pending: boolean;
   onSubmitStart: () => void;
   onSubmitEnd: () => void;
@@ -126,17 +129,13 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
 
       const status = props.task.status;
 
-      yield parseResponse(
-        honoClient.api.tasks[":taskId"].$put({
-          param: { taskId: props.task.id },
-          json: parsed.output,
-        }),
-      );
+      yield updateTask(honoClient, props.task.id, parsed.output);
 
-      yield tasksContext.columns[status].reload();
-
-      if (status !== parsed.output.status) {
-        yield tasksContext.columns[parsed.output.status].reload();
+      if (status === parsed.output.status) {
+        tasksContext.columns[status].invalidatePage(props.page);
+      } else {
+        tasksContext.columns[status].invalidateFromPage(props.page);
+        tasksContext.columns[parsed.output.status].invalidateFromPage(0);
       }
 
       props.onSubmitSuccess();

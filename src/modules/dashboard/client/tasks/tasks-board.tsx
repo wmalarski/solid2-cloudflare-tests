@@ -106,7 +106,7 @@ const TaskColumnLoader: Component<TaskColumnLoaderProps> = (props) => {
 
   return (
     <Errored fallback={InlineErrorFallback}>
-      <TaskColumnFragment tasks={tasks.items} />
+      <TaskColumnFragment page={props.entry.page} tasks={tasks.items} />
       <Show when={isLast() && tasks.hasNext}>
         <ColumnLoadMore
           labelledBy={props.labelledBy}
@@ -119,6 +119,7 @@ const TaskColumnLoader: Component<TaskColumnLoaderProps> = (props) => {
 };
 
 type TaskColumnFragmentProps = {
+  page: number;
   tasks: readonly TaskResourceItem[];
 };
 
@@ -126,7 +127,7 @@ const TaskColumnFragment: Component<TaskColumnFragmentProps> = (props) => {
   return (
     <ul class="flex flex-row flex-wrap gap-4">
       <For each={props.tasks} keyed={(task) => task.id}>
-        {(task) => <TaskColumnItem task={task()} />}
+        {(task) => <TaskColumnItem page={props.page} task={task()} />}
       </For>
     </ul>
   );
@@ -161,6 +162,7 @@ const ColumnLoadMore: Component<ColumnLoadMoreProps> = (props) => {
 };
 
 type TaskColumnItemProps = {
+  page: number;
   task: TaskResourceItem;
 };
 
@@ -191,7 +193,7 @@ const TaskColumnItem: Component<TaskColumnItemProps> = (props) => {
             <LazyDialogTrigger
               color="secondary"
               dialog={UpdateTaskDialog}
-              dialogProps={{ task: props.task }}
+              dialogProps={{ page: props.page, task: props.task }}
               errorFallback={InlineErrorFallback}
               signalName="updateTaskDialog.open"
               size="sm"
@@ -202,7 +204,7 @@ const TaskColumnItem: Component<TaskColumnItemProps> = (props) => {
             <LazyDialogTrigger
               color="warning"
               dialog={DeleteTaskDialog}
-              dialogProps={{ task: props.task }}
+              dialogProps={{ page: props.page, task: props.task }}
               errorFallback={InlineErrorFallback}
               signalName="deleteTaskDialog.open"
               size="sm"

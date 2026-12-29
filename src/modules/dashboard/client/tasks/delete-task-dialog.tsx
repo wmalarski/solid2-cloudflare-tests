@@ -1,14 +1,15 @@
 import { action, createOptimistic, createSignal, onSettled, type Component } from "solid-js";
 import { AlertDialog } from "~/ui/alert-dialog/alert-dialog";
 import type { DialogController } from "~/ui/dialog/dialog";
-import { parseResponse } from "hono/client";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { useTasksContext, type TaskResourceItem } from "../data-contexts/tasks-context";
 import { m } from "~/paraglide/messages.js";
 import { parseFormException, type FormIssues } from "~/ui/utils/forms";
+import { deleteTask } from "../api";
 
 type DeleteTaskDialogProps = {
   task: TaskResourceItem;
+  page: number;
   controller: DialogController;
   onClose: () => void;
 };
@@ -24,21 +25,16 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
     props.controller.open();
   });
 
-  const deleteTask = action(function* () {
+  const deleteTaskAction = action(function* () {
     setIssues(undefined);
     setSubmitting(true);
 
     try {
       const status = props.task.status;
 
-      yield parseResponse(
-        honoClient.api.tasks[":taskId"].$delete({
-          param: { taskId: props.task.id },
-        }),
-      );
+      yield deleteTask(honoClient, props.task.id);
 
-      const tasksColumn = tasksContext.columns[status];
-      yield tasksColumn.reload();
+      tasksContext.columns[status].invalidateFromPage(props.page);
 
       props.controller.close();
     } catch (error) {
@@ -49,7 +45,7 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
   });
 
   const onSave = () => {
-    void deleteTask();
+    void deleteTaskAction();
   };
 
   return (
