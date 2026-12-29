@@ -2,7 +2,12 @@ import type { JSX } from "@solidjs/web";
 import { action, createOptimistic, createSignal, createUniqueId, type Component } from "solid-js";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { TaskFields, taskFieldsSchema } from "./task-fields";
-import { parseFormValidationError, transformFormData, type FormIssues } from "~/ui/utils/forms";
+import {
+  parseFormException,
+  parseFormValidationError,
+  transformFormData,
+  type FormIssues,
+} from "~/ui/utils/forms";
 import * as v from "valibot";
 import { useTasksContext } from "./data-contexts/tasks-context";
 import {
@@ -100,6 +105,7 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
 
   const onSubmit = action(function* (event: FormSubmitEvent) {
     event.preventDefault();
+    setIssues(undefined);
     props.onSubmitStart();
 
     try {
@@ -124,6 +130,8 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
       yield tasksContext.columns[status].reload();
 
       props.onSubmitSuccess();
+    } catch (error) {
+      setIssues(parseFormException(error));
     } finally {
       props.onSubmitEnd();
     }

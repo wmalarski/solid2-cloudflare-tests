@@ -3,6 +3,7 @@ import {
   action,
   affects,
   createMemo,
+  createSignal,
   Errored,
   isPending,
   Loading,
@@ -14,7 +15,9 @@ import { parseResponse } from "hono/client";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { useI18n } from "~/integrations/i18n";
 import { Button } from "~/ui/button/button";
+import { FormError } from "~/ui/form-error/form-error";
 import { Skeleton } from "~/ui/skeleton/skeleton";
+import { parseFormException, type FormIssues } from "~/ui/utils/forms";
 import { useCurrentlyPlayingContext } from "../data-contexts/currently-playing-context";
 import type { TaskResourceItem } from "../data-contexts/tasks-context";
 import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
@@ -69,28 +72,36 @@ const PlaybackButton: Component<StartPlaybackButtonProps> = (props) => {
   const honoClient = useHonoClientContext();
   const currentlyPlayingContext = useCurrentlyPlayingContext();
 
+  const [issues, setIssues] = createSignal<FormIssues>();
+
   const onSubmit: ComponentProps<"form">["onSubmit"] = action(function* (event) {
     event.preventDefault();
+    setIssues(undefined);
 
     affects(currentlyPlayingContext);
 
-    yield parseResponse(
-      honoClient.api.player["start-resume"].$put({
-        json: { contextUri: props.contextUri },
-      }),
-    );
+    try {
+      yield parseResponse(
+        honoClient.api.player["start-resume"].$put({
+          json: { contextUri: props.contextUri },
+        }),
+      );
 
-    yield refresh(currentlyPlayingContext);
+      yield refresh(currentlyPlayingContext);
+    } catch (error) {
+      setIssues(parseFormException(error));
+    }
   });
 
   const isLoading = createMemo(() => isPending(currentlyPlayingContext));
 
   return (
-    <form onSubmit={onSubmit}>
+    <form class="flex flex-col gap-2" onSubmit={onSubmit}>
       <Button size="sm" color="primary" isLoading={isLoading()} disabled={isLoading()}>
         <PlayIcon class="size-4" />
         {t("task.play")}
       </Button>
+      <FormError message={issues()?.error} />
     </form>
   );
 };

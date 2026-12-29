@@ -19,8 +19,37 @@ export const parseFormValidationError = (issues: v.BaseIssue<unknown>[]): FormIs
   };
 };
 
-export const parseFormException = (error: { message: string }): FormIssues => {
-  return { error: error.message, success: false };
+const getErrorMessage = (error: unknown): string => {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  if (typeof error === "object" && error !== null && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+
+    if (typeof message === "string") {
+      return message;
+    }
+  }
+
+  return String(error);
+};
+
+export const parseFormException = (error: unknown): FormIssues => {
+  return { error: getErrorMessage(error), success: false };
+};
+
+type AuthError = {
+  message?: string;
+  status?: number;
+  statusText?: string;
+};
+
+export const parseAuthException = (error: AuthError): FormIssues => {
+  const message =
+    error.message || [error.status, error.statusText].filter(Boolean).join(" ") || "Request failed";
+
+  return parseFormException({ message });
 };
 
 type GetInvalidStateProps = {

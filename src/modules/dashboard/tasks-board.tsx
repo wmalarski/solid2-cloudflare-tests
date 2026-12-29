@@ -42,7 +42,12 @@ import { parseImages, parseSimplifiedArtist } from "./primitives/parsers";
 
 import * as v from "valibot";
 import { TaskFields, taskFieldsSchema } from "./task-fields";
-import { parseFormValidationError, transformFormData, type FormIssues } from "~/ui/utils/forms";
+import {
+  parseFormException,
+  parseFormValidationError,
+  transformFormData,
+  type FormIssues,
+} from "~/ui/utils/forms";
 import type { JSX } from "@solidjs/web";
 import { PencilIcon } from "~/ui/icons/pencil-icon";
 import { Button } from "~/ui/button/button";
@@ -233,8 +238,10 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
   const tasksContext = useTasksContext();
 
   const [submitting, setSubmitting] = createOptimistic(false);
+  const [issues, setIssues] = createSignal<FormIssues>();
 
   const deleteTask = action(function* () {
+    setIssues(undefined);
     setSubmitting(true);
 
     try {
@@ -250,6 +257,8 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
       yield tasksColumn.reload();
 
       closeDialog(dialogId);
+    } catch (error) {
+      setIssues(parseFormException(error));
     } finally {
       setSubmitting(false);
     }
@@ -268,6 +277,7 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
       <AlertDialog
         dialogId={dialogId}
         description={t("task.delete.description")}
+        error={issues()?.error}
         title={t("task.delete.title")}
         isLoading={submitting()}
         onSave={onSave}
@@ -354,6 +364,7 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
 
   const onSubmit = action(function* (event: FormSubmitEvent) {
     event.preventDefault();
+    setIssues(undefined);
     props.onSubmitStart();
 
     try {
@@ -384,6 +395,8 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
       }
 
       props.onSubmitSuccess();
+    } catch (error) {
+      setIssues(parseFormException(error));
     } finally {
       props.onSubmitEnd();
     }

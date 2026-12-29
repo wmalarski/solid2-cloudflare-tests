@@ -1,6 +1,7 @@
 import type { Component } from "solid-js";
 import { useI18n } from "~/integrations/i18n";
 import { Button, type ButtonProps } from "../button/button";
+import { FormError } from "../form-error/form-error";
 import {
   Dialog,
   DialogActions,
@@ -14,6 +15,7 @@ import {
 type AlertDialogProps = {
   description: string;
   dialogId: string;
+  error?: string;
   formId?: string;
   onClose?: () => void;
   onSave?: () => void;
@@ -32,6 +34,7 @@ export const AlertDialog: Component<AlertDialogProps> = (props) => {
       <DialogBox>
         <DialogTitle>{props.title}</DialogTitle>
         <DialogDescription>{props.description}</DialogDescription>
+        <FormError message={props.error} />
         <DialogActions>
           <DialogClose />
           <Button
