@@ -1,28 +1,23 @@
 {
   "$comment": [
-    "Reactive re-run budgets for `task-actions.test.tsx`; see README -> Reactivity diagnostics.",
+    "Reactive budgets for `task-actions.test.tsx`; see `.agents/skills/solid-testing/SKILL.md`.",
     "Each scenario is one user-visible interaction captured through `captureScenario` and",
     "enforced by `assertBudgetFile`.",
     "Budgets are Chromium-browser mode counts from `pnpm test`; raise one deliberately,",
     "in the change that adds the work.",
+    "Only structural diagnostics, wasted recomputes, and named application scopes are",
+    "budgeted. Total re-run counts are intentionally not budgeted: framework-internal",
+    "effects and lazy dialog branches move with timing and are not app regressions.",
+    "Use the diagnostics endpoint or `captureArtifact` whyDidRun/costs reports while",
+    "building or changing UI; repair the cause instead of raising a scope cap.",
     "`tasks-update-note` and `tasks-move-status` allow OPTIMISTIC_REVERTED: the submit",
     "button's createOptimistic(false) saving flag shows true during the action and reverts",
-    "to false when it settles, which is the intended lifecycle of that affordance.",
-    "`tasks-update-note` also includes the three field spread re-runs from toggling the",
-    "inputs' and select's disabled state while pending.",
-    "`tasks-load-more` includes one extra framework re-run from the column's local",
-    "`Errored` boundary around each task page.",
-    "`tasks-update-note` includes one extra framework re-run when the lazy-loaded",
-    "update dialog's `Show` branch opens at the start of the captured submit flow.",
-    "Total re-run counts include framework internals and move a few runs with machine",
-    "timing under load, so they carry headroom. The strict gates are the diagnostic",
-    "channel, zero waste, and the per-scope caps on the app's own computations."
+    "to false when it settles, which is the intended lifecycle of that affordance."
   ],
   "formatVersion": 1,
   "scenarios": {
     "dashboard-load": {
       "allow": [],
-      "maxReruns": 90,
       "maxWastedRuns": 1,
       "scopes": {
         "createSelectTasksResource.resource": 3,
@@ -31,7 +26,6 @@
     },
     "tasks-load-more": {
       "allow": [],
-      "maxReruns": 25,
       "maxWastedRuns": 0,
       "scopes": {
         "createSelectTasksResource.resource": 1
@@ -39,7 +33,6 @@
     },
     "tasks-update-note": {
       "allow": ["OPTIMISTIC_REVERTED"],
-      "maxReruns": 34,
       "maxWastedRuns": 0,
       "scopes": {
         "createSelectTasksResource.resource": 1
@@ -47,7 +40,6 @@
     },
     "tasks-move-status": {
       "allow": ["OPTIMISTIC_REVERTED"],
-      "maxReruns": 30,
       "maxWastedRuns": 0,
       "scopes": {
         "createSelectTasksResource.resource": 2
@@ -55,7 +47,6 @@
     },
     "tasks-shuffle": {
       "allow": [],
-      "maxReruns": 40,
       "maxWastedRuns": 0,
       "scopes": {
         "createSelectTasksResource.resource": 1

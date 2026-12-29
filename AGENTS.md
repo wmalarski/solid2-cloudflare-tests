@@ -57,7 +57,10 @@ Tooling:
   guide; do not suppress it.
 - Verify a reactive change with `captureArtifact` and `expectNoDiagnostics`
   from `@solidjs/diagnostics`, or `POST /__solid/diagnostics` on the dev server
-  with `{"method":"begin"}` ... `{"method":"end"}`.
+  with `{"method":"begin"}` ... `{"method":"end"}`. Use the diagnostics logs or
+  `whyDidRun`/`costs` artifacts to investigate re-runs while changing UI; keep
+  test budgets to structural diagnostics, waste, and named app scopes rather
+  than total framework re-run counts.
 - Lint with `eslint-plugin-solid/configs/v2` (or `v2-strict`); this project
   wires `v2` through `vite.config.ts`.
 - Docs: https://docs.solidjs.com/llms.txt (`/llms-full.txt` for the whole site);
