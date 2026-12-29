@@ -324,6 +324,7 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
           <DialogDescription>{t("task.update.description")}</DialogDescription>
           <UpdateTaskForm
             formId={formId}
+            pending={submitting()}
             onSubmitStart={onSubmitStart}
             onSubmitEnd={onSubmitEnd}
             onSubmitSuccess={onSubmitSuccess}
@@ -351,6 +352,7 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
 type UpdateTaskFormProps = {
   formId: string;
   task: TaskResourceItem;
+  pending: boolean;
   onSubmitStart: () => void;
   onSubmitEnd: () => void;
   onSubmitSuccess: () => void;
@@ -404,7 +406,7 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
 
   return (
     <form onSubmit={onSubmit} id={props.formId}>
-      <TaskFields initialValues={props.task} issues={issues()} />
+      <TaskFields pending={props.pending} initialValues={props.task} issues={issues()} />
     </form>
   );
 };

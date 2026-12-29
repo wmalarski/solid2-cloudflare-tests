@@ -66,6 +66,7 @@ export const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
           <InsertTaskForm
             album={props.album}
             formId={formId}
+            pending={submitting()}
             onSubmitStart={onSubmitStart}
             onSubmitEnd={onSubmitEnd}
             onSubmitSuccess={onSubmitSuccess}
@@ -92,6 +93,7 @@ export const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
 type InsertTaskFormProps = {
   formId: string;
   album: SimplifiedAlbum;
+  pending: boolean;
   onSubmitStart: () => void;
   onSubmitSuccess: () => void;
   onSubmitEnd: () => void;
@@ -139,7 +141,7 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
 
   return (
     <form onSubmit={onSubmit} id={props.formId}>
-      <TaskFields issues={issues()} />
+      <TaskFields pending={props.pending} issues={issues()} />
     </form>
   );
 };

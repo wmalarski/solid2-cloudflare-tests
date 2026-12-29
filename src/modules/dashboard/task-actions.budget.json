@@ -8,6 +8,8 @@
     "`tasks-update-note` and `tasks-move-status` allow OPTIMISTIC_REVERTED: the submit",
     "button's createOptimistic(false) saving flag shows true during the action and reverts",
     "to false when it settles, which is the intended lifecycle of that affordance.",
+    "`tasks-update-note` also includes the three field spread re-runs from toggling the",
+    "inputs' and select's disabled state while pending.",
     "`tasks-load-more` includes one extra framework re-run from the column's local",
     "`Errored` boundary around each task page.",
     "Total re-run counts include framework internals and move a few runs with machine",
@@ -35,7 +37,7 @@
     },
     "tasks-update-note": {
       "allow": ["OPTIMISTIC_REVERTED"],
-      "maxReruns": 30,
+      "maxReruns": 33,
       "maxWastedRuns": 0,
       "scopes": {
         "createSelectTasksResource.resource": 1
