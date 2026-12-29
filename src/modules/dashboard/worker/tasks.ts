@@ -17,47 +17,53 @@ import { toTaskDto } from "./task-dto";
 
 export const tasksRoute = factory
   .createApp()
-  .use(authorizedMiddleware, accessTokenMiddleware)
-  .post("/", taskInsertRateLimit, sValidator("json", insertTaskSchema), async (context) => {
-    const session = context.get("authorizedSession");
-    const accessTokens = context.get("accessTokens");
-    const json = context.req.valid("json");
-    const db = context.get("db");
+  .use(authorizedMiddleware)
+  .post(
+    "/",
+    accessTokenMiddleware,
+    taskInsertRateLimit,
+    sValidator("json", insertTaskSchema),
+    async (context) => {
+      const session = context.get("authorizedSession");
+      const accessTokens = context.get("accessTokens");
+      const json = context.req.valid("json");
+      const db = context.get("db");
 
-    const album = await getSpotifyAlbum({ albumId: json.albumId, accessTokens });
+      const album = await getSpotifyAlbum({ albumId: json.albumId, accessTokens });
 
-    if (!album) {
-      throw new HTTPException(404, { message: "Album not found" });
-    }
+      if (!album) {
+        throw new HTTPException(404, { message: "Album not found" });
+      }
 
-    const now = new Date();
-    const [created] = await db
-      .insert(schema.task)
-      .values({
-        createdAt: now,
-        id: crypto.randomUUID(),
-        note: json.note,
-        preview: JSON.stringify(album.images),
-        rate: json.rate,
-        releaseDate: new Date(album.release_date),
-        spotifyArtists: JSON.stringify(album.artists),
-        spotifyId: album.id,
-        spotifyUri: album.uri,
-        status: json.status,
-        title: album.name,
-        updatedAt: now,
-        url: album.external_urls.spotify,
-        userId: session.userId,
-      })
-      .onConflictDoNothing({ target: [schema.task.userId, schema.task.spotifyId] })
-      .returning();
+      const now = new Date();
+      const [created] = await db
+        .insert(schema.task)
+        .values({
+          createdAt: now,
+          id: crypto.randomUUID(),
+          note: json.note,
+          preview: JSON.stringify(album.images),
+          rate: json.rate,
+          releaseDate: new Date(album.release_date),
+          spotifyArtists: JSON.stringify(album.artists),
+          spotifyId: album.id,
+          spotifyUri: album.uri,
+          status: json.status,
+          title: album.name,
+          updatedAt: now,
+          url: album.external_urls.spotify,
+          userId: session.userId,
+        })
+        .onConflictDoNothing({ target: [schema.task.userId, schema.task.spotifyId] })
+        .returning();
 
-    if (!created) {
-      throw new HTTPException(409, { message: "This album is already in your tasks" });
-    }
+      if (!created) {
+        throw new HTTPException(409, { message: "This album is already in your tasks" });
+      }
 
-    return context.json(toTaskDto(created), 201);
-  })
+      return context.json(toTaskDto(created), 201);
+    },
+  )
   .put(
     "/:taskId",
     sValidator("param", taskIdObjectSchema),
