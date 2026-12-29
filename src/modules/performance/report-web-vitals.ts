@@ -1,4 +1,5 @@
 import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from "web-vitals";
+import { connectionType, sendTelemetry } from "./telemetry";
 
 /**
  * Field data (RUM) for Core Web Vitals.
@@ -21,33 +22,11 @@ type WebVitalSample = Pick<Metric, "name" | "value" | "delta" | "id" | "navigati
 let batch: WebVitalSample[] = [];
 let timer: number | undefined;
 
-/** Coarse connection class, so a poor LCP can be blamed on the network. */
-const connectionType = () => {
-  const connection = (navigator as Navigator & { connection?: { effectiveType?: string } })
-    .connection;
-
-  return connection?.effectiveType;
-};
-
 const send = (samples: WebVitalSample[]) => {
-  const body = JSON.stringify({
+  sendTelemetry(ENDPOINT, {
     path: location.pathname,
     connection: connectionType(),
     metrics: samples,
-  });
-
-  // A beacon survives page teardown, which is when the final LCP/CLS land.
-  if (navigator.sendBeacon?.(ENDPOINT, new Blob([body], { type: "application/json" }))) {
-    return;
-  }
-
-  void fetch(ENDPOINT, {
-    method: "POST",
-    body,
-    keepalive: true,
-    headers: { "content-type": "application/json" },
-  }).catch(() => {
-    // Metrics are diagnostics, never user-facing: drop failed reports.
   });
 };
 

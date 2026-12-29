@@ -14,6 +14,7 @@ General method lives in `.agents/skills/performance-optimization/SKILL.md` (vend
 | Thresholds | `performance-budget.json` (`client`, `worker`, `webVitals`, `lab`) |
 | Build byte budget | `scripts/check-bundle-budget.mjs`; run by `pnpm build` / `pnpm analyze`, standalone `pnpm budget` |
 | Field RUM | `src/modules/performance/report-web-vitals.ts` -> `POST /api/rum` -> `src/modules/performance/routes/web-vitals.ts` |
+| Client errors | `src/modules/performance/report-client-errors.ts` -> `POST /api/rum/errors` -> `src/modules/performance/routes/client-errors.ts` |
 | RUM thresholds/logging | `src/modules/performance/routes/budget.ts`, `src/modules/performance/routes/rate-limit.ts` |
 | Lab E2E | `e2e/fixtures.ts`, `e2e/performance.ts` |
 | Stylesheet scanning | `src/index.css` (app subset), `src/storybook.css` (full UI library) |
@@ -34,7 +35,7 @@ Rules:
 - Check client bundle growth in the `.sonda/` report from `pnpm analyze` and mention notable changes in the final summary. Last local check (2026-12-29): client JS 76.7/90 kB, CSS 10.4/12.5 kB, largest client chunk 73.1/90 kB, Worker entry 252.1/280 kB, Worker JS total 413.9/450 kB.
 - Production CSS scans only explicit app/UI/recipe sources with a restricted daisyUI `include` list (see `solid-app`). Do not add docs, tests, stories, `.agents`, or other root markdown to Tailwind scanning, and keep `src/index.css` and `src/storybook.css` in sync when adding UI primitives.
 - E2E measurements run against the production preview. Dev-server numbers (`E2E_TARGET=dev`) are not representative and skip lab assertions. Last snapshots are in `test-results/performance.jsonl`.
-- RUM is public and rate-limited on purpose (the sign-in screen reports before a session exists). Reports are batched, sent with `sendBeacon` or `fetch(..., { keepalive: true })`, and never block rendering. Enabled in production, or locally with `?vitals`. The Worker logs one JSON line per metric: `web_vital` (info) or `web_vital_budget_exceeded` (warn) when above the `poor` boundary in `performance-budget.json`; fields include the pathname and the connection's `effectiveType`, with no user id and no query string.
+- RUM is public and rate-limited on purpose (the sign-in screen reports before a session exists). Reports are batched, sent with `sendBeacon` or `fetch(..., { keepalive: true })`, and never block rendering. Enabled in production, or locally with `?vitals`. The Worker logs one JSON line per metric: `web_vital` (info) or `web_vital_budget_exceeded` (warn) when above the `poor` boundary in `performance-budget.json`; fields include the pathname and the connection's `effectiveType`, with no user id and no query string. Boundary errors are captured with `configureClientErrors` in `src/index.tsx` and posted to `/api/rum/errors` the same way; the Worker logs `client_error` (error) with the pathname, connection, serialized error and owner/boundary paths.
 - There is no CI pipeline yet. When one is added, run `pnpm build && pnpm budget` (and optionally `PERF_BUDGET=1 pnpm test-e2e`).
 
 ## Open performance issues (verified 2026-12-29)

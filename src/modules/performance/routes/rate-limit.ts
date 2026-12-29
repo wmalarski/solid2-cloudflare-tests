@@ -6,3 +6,9 @@ import { createRateLimit } from "~/worker/rate-limit";
  * traffic.
  */
 export const webVitalsRateLimit = createRateLimit({ name: "web-vitals", limit: 120 });
+
+/**
+ * Client error reports use the same public, fire-and-forget model as vitals.
+ * Errors are rarer than page views, so a lower limit keeps logs bounded.
+ */
+export const clientErrorRateLimit = createRateLimit({ name: "client-errors", limit: 60 });

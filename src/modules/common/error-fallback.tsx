@@ -1,4 +1,4 @@
-import { type Accessor, createMemo, onSettled } from "solid-js";
+import { type Accessor, createMemo } from "solid-js";
 import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
 import { Card, CardBody } from "~/ui/card/card";
@@ -17,11 +17,6 @@ const useErrorMessage = (error: Accessor<unknown>) => {
 
 export const ErrorFallback = (error: Accessor<unknown>, reset: VoidFunction) => {
   const message = useErrorMessage(error);
-
-  onSettled(() => {
-    // oxlint-disable-next-line no-console
-    console.error("ERROR", error());
-  });
 
   return (
     <div class="flex w-full justify-center pt-10">
@@ -42,11 +37,6 @@ export const ErrorFallback = (error: Accessor<unknown>, reset: VoidFunction) => 
 /** Compact error card for section, column and dialog boundaries. */
 export const InlineErrorFallback = (error: Accessor<unknown>, reset: VoidFunction) => {
   const message = useErrorMessage(error);
-
-  onSettled(() => {
-    // oxlint-disable-next-line no-console
-    console.error("ERROR", error());
-  });
 
   return (
     <Card class="w-full" size="sm" variant="bordered">

@@ -14,6 +14,7 @@ import { methodNotAllowedFor } from "./method-not-allowed";
 import { requestBodyLimit } from "./request-body-limit";
 import { requestLogger } from "./request-logger";
 import { securityHeaders } from "./security-headers";
+import { clientErrorsRoute } from "../modules/performance/routes/client-errors";
 import { webVitalsRoute } from "../modules/performance/routes/web-vitals";
 
 const app = factory.createApp();
@@ -23,6 +24,7 @@ const routes = app
   .use("*", methodNotAllowedFor(app))
   .use("/api/*", csrfProtection)
   .use("/api/*", requestBodyLimit)
+  .route("/api/rum/errors", clientErrorsRoute)
   .route("/api/rum", webVitalsRoute)
   .use("/api/*", envMiddleware, dbMiddleware, authMiddleware)
   .all("/api/auth/*", async (context) => {
