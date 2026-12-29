@@ -105,7 +105,7 @@ PERF_THROTTLE=1 pnpm test-e2e   # Slow 4G + 4x CPU
 PERF_BUDGET=1 pnpm test-e2e     # assert the `lab` budgets in performance-budget.json
 ```
 
-Both are calibrated against the production preview. A throttled run of the sign-in screen lands around LCP 2.3 s, CLS 0, TBT 50 ms. With `E2E_TARGET=dev` the numbers include unbundled dev modules, so `PERF_BUDGET` skips its assertions and prints a warning. Field data comes from the RUM setup (`POST /api/rum`).
+Both are calibrated against the production preview. A throttled run of the sign-in screen lands around LCP 2.3 s, CLS 0, TBT 50 ms. With `E2E_TARGET=dev` the numbers include unbundled dev modules, so `PERF_BUDGET` skips its assertions and prints a warning. Field data comes from the RUM setup (`POST /api/rum`). See `solid-performance` for budgets, RUM logging and current known performance issues.
 
 All browser-mode projects need a Playwright browser once:
 `pnpm exec playwright install chromium`.

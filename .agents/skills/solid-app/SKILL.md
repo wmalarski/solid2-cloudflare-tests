@@ -58,7 +58,7 @@ Request guards in front of `/api/*`:
 
 - `vite.config.ts` wires `@solidjs/vite-plugin` with `diagnostics: true`, Paraglide, Tailwind, the Cloudflare plugin, the `_headers` generator, and Sonda only in `analyze` mode. Lint uses `eslint-plugin-solid/configs/v2` through Vite+; `pnpm check:tailwind` runs Tailwind language-server diagnostics.
 - `src/index.css` is the production stylesheet with explicit Tailwind sources and a restricted daisyUI `include` list. `src/storybook.css` is the full UI library stylesheet for Storybook and browser tests. Keep both lists in sync when adding a UI primitive.
-- `vp run analyze` builds with source maps and Sonda, writes reports to `.sonda/`, and runs `scripts/check-bundle-budget.mjs`; check the client report and mention notable bundle changes in the final summary. `performance-budget.json` holds budgets; `src/modules/performance/` contains RUM collection and `/api/rum` routes. See the `solid-testing` skill for Playwright performance flags and the performance-optimization skill for profiling.
+- `vp run analyze` builds with source maps and Sonda, writes reports to `.sonda/`, and runs `scripts/check-bundle-budget.mjs`; check the client report and mention notable bundle changes in the final summary. `performance-budget.json` holds budgets; `src/modules/performance/` contains RUM collection and `/api/rum` routes. See `solid-performance` for the project guard and known issues, `solid-testing` for Playwright performance flags, and the vendored `performance-optimization` skill for the general profiling method.
 - Storybook has its own `.storybook/vite.config.ts` (Paraglide + Tailwind + daisyUI) because the root config includes the Cloudflare Worker plugin. Share the `~/*` alias through Storybook config rather than duplicating components.
 
 ## Integrations
@@ -74,5 +74,6 @@ Request guards in front of `/api/*`:
 - `solid-context` - provider and context conventions.
 - `solid-ui` - component library, Storybook and component tests.
 - `solid-testing` - Vitest projects, MSW, reactivity budgets, E2E and performance collection.
+- `solid-performance` - project performance guard, budgets and known performance issues.
 - `app-setup` - general Solid 2.0 app setup shapes (this repo is client-rendered plus Hono Worker, not start mode).
 - `typescript`, `components-jsx`, `derived-state`, `reactivity`, `async-boundaries`, `observability` - general Solid 2.0 guidance.

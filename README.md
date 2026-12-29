@@ -40,6 +40,7 @@ demand instead of on every task:
 - [App architecture, Worker/Hono, security and performance](.agents/skills/solid-app/SKILL.md)
 - [UI components, recipes, Storybook and component tests](.agents/skills/solid-ui/SKILL.md)
 - [Testing, MSW, reactivity budgets, E2E and performance collection](.agents/skills/solid-testing/SKILL.md)
+- [Performance guard, budgets, RUM and current performance issues](.agents/skills/solid-performance/SKILL.md)
 - [Solid context and provider conventions](.agents/skills/solid-context/SKILL.md)
 
 Agent instructions live in [AGENTS.md](AGENTS.md). Solid 2.0 skills from
