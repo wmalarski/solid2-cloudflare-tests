@@ -1,9 +1,20 @@
 import type { ComponentProps } from "@solidjs/web";
-import { action, affects, createMemo, isPending, refresh, Show, type Component } from "solid-js";
+import {
+  action,
+  affects,
+  createMemo,
+  Errored,
+  isPending,
+  Loading,
+  refresh,
+  Show,
+  type Component,
+} from "solid-js";
 import { parseResponse } from "hono/client";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { useI18n } from "~/integrations/i18n";
 import { Button } from "~/ui/button/button";
+import { Skeleton } from "~/ui/skeleton/skeleton";
 import { useCurrentlyPlayingContext } from "../data-contexts/currently-playing-context";
 import type { TaskResourceItem } from "../data-contexts/tasks-context";
 import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
@@ -34,6 +45,25 @@ type StartPlaybackButtonProps = {
 };
 
 const StartPlaybackButton: Component<StartPlaybackButtonProps> = (props) => {
+  const { t } = useI18n();
+
+  return (
+    <Errored
+      fallback={(_error, reset) => (
+        <Button onClick={reset} size="sm" color="primary" variant="outline">
+          <PlayIcon class="size-4" />
+          {t("task.play")}
+        </Button>
+      )}
+    >
+      <Loading fallback={<Skeleton class="h-8 w-19" />}>
+        <PlaybackButton contextUri={props.contextUri} />
+      </Loading>
+    </Errored>
+  );
+};
+
+const PlaybackButton: Component<StartPlaybackButtonProps> = (props) => {
   const { t } = useI18n();
 
   const honoClient = useHonoClientContext();

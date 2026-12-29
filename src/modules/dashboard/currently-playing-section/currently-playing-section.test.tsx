@@ -2,7 +2,7 @@ import { Loading } from "solid-js";
 import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { expectScreenshot, renderWithProviders } from "~/testing";
-import { seedMockDb } from "~/testing/msw";
+import { HttpResponse, http, seedMockDb, worker } from "~/testing/msw";
 import { CurrentlyPlayingContextProvider } from "../data-contexts/currently-playing-context";
 import { TasksContextProvider } from "../data-contexts/tasks-context";
 import { CurrentlyPlayingSection } from "./currently-playing-section";
@@ -28,6 +28,31 @@ describe("CurrentlyPlayingSection", () => {
     seedMockDb({ currentlyPlaying: createPlaybackState() });
 
     renderCurrentlyPlayingSection();
+
+    await expect.element(page.getByText("In Rainbows").first()).toBeVisible();
+  });
+
+  it("keeps a failed currently playing request inside the section and retries it", async () => {
+    seedMockDb({ currentlyPlaying: createPlaybackState() });
+    let fail = true;
+
+    worker.use(
+      http.get("/api/player/currently-playing", () => {
+        if (fail) {
+          return HttpResponse.json({ message: "Player unavailable" }, { status: 500 });
+        }
+
+        return HttpResponse.json(createPlaybackState());
+      }),
+    );
+
+    renderCurrentlyPlayingSection();
+
+    await expect.element(page.getByText("Something went wrong", { exact: false })).toBeVisible();
+    expect(page.getByText("In Rainbows").elements()).toHaveLength(0);
+
+    fail = false;
+    await page.getByRole("button", { name: "Reload" }).click();
 
     await expect.element(page.getByText("In Rainbows").first()).toBeVisible();
   });

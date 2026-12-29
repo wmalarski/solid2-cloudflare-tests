@@ -3,6 +3,7 @@ import {
   createOptimistic,
   createSignal,
   createUniqueId,
+  Errored,
   For,
   isPending,
   Loading,
@@ -10,6 +11,7 @@ import {
   Show,
   type Component,
 } from "solid-js";
+import { InlineErrorFallback } from "~/modules/common/error-fallback";
 import type { TaskStatus } from "./primitives/validation";
 import {
   createSelectTasksResource,
@@ -121,7 +123,7 @@ const TaskColumnLoader: Component<TaskColumnLoaderProps> = (props) => {
   const isLoadingMore = () => isPending(() => tasksContext.columns[props.status].pageCount());
 
   return (
-    <>
+    <Errored fallback={InlineErrorFallback}>
       <TaskColumnFragment tasks={tasks.items} />
       <Show when={isLast() && tasks.hasNext}>
         <ColumnLoadMore
@@ -130,7 +132,7 @@ const TaskColumnLoader: Component<TaskColumnLoaderProps> = (props) => {
           isLoading={isLoadingMore()}
         />
       </Show>
-    </>
+    </Errored>
   );
 };
 

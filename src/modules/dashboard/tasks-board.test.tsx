@@ -351,6 +351,52 @@ describe("TasksBoard", () => {
     expect(findColumnButton("New", "Load more")).toBeUndefined();
   });
 
+  it("keeps a failed column isolated and retries it from the column error card", async () => {
+    let failNew = true;
+
+    worker.use(
+      http.get("/api/tasks", ({ request }) => {
+        const url = new URL(request.url);
+        const status = url.searchParams.get("status");
+
+        if (status === STATUS_NEW && failNew) {
+          return HttpResponse.json({ message: "Column unavailable" }, { status: 500 });
+        }
+
+        const tasks = getMockDb().tasks.filter((task) => task.status === status);
+
+        return HttpResponse.json({ hasNext: false, items: tasks });
+      }),
+    );
+
+    renderTasksBoard();
+
+    await expect.element(page.getByRole("heading", { name: "New" })).toBeVisible();
+    await expect.element(page.getByText("Kid A").first()).toBeVisible();
+    await expect
+      .element(page.getByText("Something went wrong", { exact: false }).first())
+      .toBeVisible();
+    expect(page.getByText("In Rainbows").elements()).toHaveLength(0);
+
+    failNew = false;
+    columnButton("New", "Reload").click();
+
+    await expect.element(page.getByText("In Rainbows").first()).toBeVisible();
+  });
+
+  it("keeps the board usable when the player request fails", async () => {
+    worker.use(
+      http.get("/api/player/currently-playing", () =>
+        HttpResponse.json({ message: "Player unavailable" }, { status: 500 }),
+      ),
+    );
+
+    renderTasksBoard();
+
+    await expect.element(page.getByText("In Rainbows").first()).toBeVisible();
+    await expect.element(page.getByText("Kid A").first()).toBeVisible();
+  });
+
   it("keeps the loaded tasks visible and disables Load more while a page is in flight", async () => {
     seedMockDb({ tasks: createTasksForColumn(STATUS_NEW, "New", 12) });
 

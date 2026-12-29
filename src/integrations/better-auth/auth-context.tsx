@@ -1,11 +1,15 @@
 import {
   createContext,
   createMemo,
+  Errored,
+  Loading,
   onCleanup,
   useContext,
   type Component,
   type ParentProps,
 } from "solid-js";
+import { ErrorFallback } from "~/modules/common/error-fallback";
+import { LoadingFallback } from "~/modules/common/loading-fallback";
 import { authClient } from "./auth-client";
 
 export const createSessionResource = () => {
@@ -46,5 +50,11 @@ export const useAuthContext = () => {
 export const AuthContextProvider: Component<ParentProps> = (props) => {
   const value = createAuthContext();
 
-  return <AuthContext value={value}>{props.children}</AuthContext>;
+  return (
+    <Errored fallback={ErrorFallback}>
+      <Loading fallback={<LoadingFallback />}>
+        <AuthContext value={value}>{props.children}</AuthContext>
+      </Loading>
+    </Errored>
+  );
 };

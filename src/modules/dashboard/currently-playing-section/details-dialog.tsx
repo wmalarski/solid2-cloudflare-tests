@@ -2,6 +2,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  Errored,
   For,
   Loading,
   onCleanup,
@@ -35,6 +36,7 @@ import { InsertTaskDialog } from "../insert-task-dialog";
 import { InfoIcon } from "~/ui/icons/info-icon";
 import { StartAlbumPlaybackButton } from "../primitives/start-playback-button";
 import { Skeleton } from "~/ui/skeleton/skeleton";
+import { InlineErrorFallback } from "~/modules/common/error-fallback";
 
 type TaskDetailsDialogProps = {
   task: TaskResourceItem;
@@ -110,12 +112,10 @@ const DetailsDialog: Component<DetailsDialogProps> = (props) => {
           </InfoRowContainer>
           <Show when={open()}>
             <div class="flex flex-col gap-4 pt-4">
-              <Loading fallback={<SkeletonList />}>
-                <For each={props.artists}>
-                  {(artist) => <ArtistAlbumsList name={artist.name} artistId={artist.id} />}
-                </For>
-                <RelatedArtistAlbumsList artistIds={props.artists.map((artist) => artist.id)} />
-              </Loading>
+              <For each={props.artists}>
+                {(artist) => <ArtistAlbumsList name={artist.name} artistId={artist.id} />}
+              </For>
+              <RelatedArtistAlbumsList artistIds={props.artists.map((artist) => artist.id)} />
             </div>
           </Show>
           <DialogActions>
@@ -148,7 +148,13 @@ const ArtistAlbumsList: Component<ArtistAlbumsListProps> = (props) => {
     );
   });
 
-  return <AlbumsList albums={artistAlbums()?.items ?? []} name={props.name} />;
+  return (
+    <Errored fallback={InlineErrorFallback}>
+      <Loading fallback={<SkeletonList />}>
+        <AlbumsList albums={artistAlbums()?.items ?? []} name={props.name} />
+      </Loading>
+    </Errored>
+  );
 };
 
 type RelatedArtistAlbumsListProps = {
@@ -171,9 +177,13 @@ const RelatedArtistAlbumsList: Component<RelatedArtistAlbumsListProps> = (props)
   });
 
   return (
-    <For each={relatedArtistsAndAlbums()}>
-      {(element) => <AlbumsList albums={element.albums} name={element.artist.name} />}
-    </For>
+    <Errored fallback={InlineErrorFallback}>
+      <Loading fallback={<SkeletonList />}>
+        <For each={relatedArtistsAndAlbums()}>
+          {(element) => <AlbumsList albums={element.albums} name={element.artist.name} />}
+        </For>
+      </Loading>
+    </Errored>
   );
 };
 

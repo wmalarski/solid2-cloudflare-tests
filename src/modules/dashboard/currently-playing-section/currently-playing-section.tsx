@@ -1,9 +1,11 @@
-import { createMemo, Show, type Component } from "solid-js";
+import { createMemo, Errored, Loading, Show, type Component } from "solid-js";
 import { useCurrentlyPlayingContext } from "../data-contexts/currently-playing-context";
 import { Card, CardActions, CardBody } from "~/ui/card/card";
 import { AlbumImage, AlbumInformationSection } from "../primitives/album-card-fragments";
 import { AlbumDetailsDialog } from "./details-dialog";
 import { InsertTaskDialog } from "../insert-task-dialog";
+import { InlineErrorFallback } from "~/modules/common/error-fallback";
+import { Skeleton } from "~/ui/skeleton/skeleton";
 
 export const CurrentlyPlayingSection: Component = () => {
   const currentlyPlayingContext = useCurrentlyPlayingContext();
@@ -16,19 +18,42 @@ export const CurrentlyPlayingSection: Component = () => {
   });
 
   return (
-    <Show when={album()}>
-      {(album) => (
-        <Card side size="xs" class="h-28">
-          <AlbumImage images={album().images} size={300} />
-          <CardBody class="flex-row justify-between w-full">
-            <AlbumInformationSection album={album()} />
-            <CardActions>
-              <InsertTaskDialog album={album()} />
-              <AlbumDetailsDialog album={album()} />
-            </CardActions>
-          </CardBody>
-        </Card>
-      )}
-    </Show>
+    <Errored fallback={InlineErrorFallback}>
+      <Loading fallback={<CurrentlyPlayingSkeleton />}>
+        <Show when={album()}>
+          {(album) => (
+            <Card side size="xs" class="h-28">
+              <AlbumImage images={album().images} size={300} />
+              <CardBody class="flex-row justify-between w-full">
+                <AlbumInformationSection album={album()} />
+                <CardActions>
+                  <InsertTaskDialog album={album()} />
+                  <AlbumDetailsDialog album={album()} />
+                </CardActions>
+              </CardBody>
+            </Card>
+          )}
+        </Show>
+      </Loading>
+    </Errored>
+  );
+};
+
+const CurrentlyPlayingSkeleton: Component = () => {
+  return (
+    <Card side size="xs" class="h-28" aria-hidden="true">
+      <Skeleton class="h-28 w-28 min-w-28" />
+      <CardBody class="flex-row justify-between w-full">
+        <div class="flex flex-col gap-2">
+          <Skeleton class="h-7 w-48" />
+          <Skeleton class="h-5 w-32" />
+          <Skeleton class="h-5 w-24" />
+        </div>
+        <CardActions>
+          <Skeleton class="h-8 w-19" />
+          <Skeleton class="h-8 w-19" />
+        </CardActions>
+      </CardBody>
+    </Card>
   );
 };

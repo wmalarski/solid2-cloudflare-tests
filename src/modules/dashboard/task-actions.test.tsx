@@ -301,6 +301,52 @@ describe("task actions", () => {
     await expect.poll(() => document.querySelector("dialog[open]"), poll).toBeNull();
     expect(cardWithTitle("Kid A")).not.toBeNull();
   });
+
+  it("keeps an artist lookup error inside the dialog and retries it", async () => {
+    seedMockDb({
+      tasks: [createTask({ id: "task-1", title: "Kid A", status: STATUS_NEW })],
+    });
+    let attempts = 0;
+    let fail = true;
+
+    worker.use(
+      http.get("/api/artists/:artistId/albums", () => {
+        attempts += 1;
+
+        if (fail) {
+          return HttpResponse.json({ message: "Artist unavailable" }, { status: 500 });
+        }
+
+        return HttpResponse.json({
+          href: "https://api.spotify.com/v1/albums",
+          items: [],
+          limit: 0,
+          next: null,
+          offset: 0,
+          previous: null,
+          total: 0,
+        });
+      }),
+    );
+
+    renderBoard();
+
+    await expect.poll(() => cardWithTitle("Kid A"), poll).not.toBeNull();
+    await page.getByRole("button", { name: "More" }).first().click();
+
+    await expect
+      .element(openDialog().getByText("Something went wrong", { exact: false }).first())
+      .toBeVisible();
+    expect(openDialog().getByText("Kid A").elements().length).toBeGreaterThan(0);
+
+    fail = false;
+    await openDialog().getByRole("button", { name: "Reload" }).first().click();
+
+    await expect.poll(() => attempts, poll).toBeGreaterThanOrEqual(2);
+    await expect
+      .poll(() => openDialog().element().textContent, poll)
+      .not.toContain("Something went wrong");
+  });
 });
 
 /**

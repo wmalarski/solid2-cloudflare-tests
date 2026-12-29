@@ -8,6 +8,8 @@
     "`tasks-update-note` and `tasks-move-status` allow OPTIMISTIC_REVERTED: the submit",
     "button's createOptimistic(false) saving flag shows true during the action and reverts",
     "to false when it settles, which is the intended lifecycle of that affordance.",
+    "`tasks-load-more` includes one extra framework re-run from the column's local",
+    "`Errored` boundary around each task page.",
     "Total re-run counts include framework internals and move a few runs with machine",
     "timing under load, so they carry headroom. The strict gates are the diagnostic",
     "channel, zero waste, and the per-scope caps on the app's own computations."
@@ -25,7 +27,7 @@
     },
     "tasks-load-more": {
       "allow": [],
-      "maxReruns": 20,
+      "maxReruns": 25,
       "maxWastedRuns": 0,
       "scopes": {
         "createSelectTasksResource.resource": 1
