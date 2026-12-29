@@ -1,6 +1,6 @@
 import { action, createOptimistic, createSignal, onSettled, type Component } from "solid-js";
 import { AlertDialog } from "~/ui/alert-dialog/alert-dialog";
-import { closeDialog, openDialog } from "~/ui/dialog/dialog";
+import type { DialogController } from "~/ui/dialog/dialog";
 import { parseResponse } from "hono/client";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { useTasksContext, type TaskResourceItem } from "../data-contexts/tasks-context";
@@ -9,7 +9,7 @@ import { parseFormException, type FormIssues } from "~/ui/utils/forms";
 
 type DeleteTaskDialogProps = {
   task: TaskResourceItem;
-  dialogId: string;
+  controller: DialogController;
   onClose: () => void;
 };
 
@@ -21,7 +21,7 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
   const [issues, setIssues] = createSignal<FormIssues>();
 
   onSettled(() => {
-    openDialog(props.dialogId);
+    props.controller.open();
   });
 
   const deleteTask = action(function* () {
@@ -40,7 +40,7 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
       const tasksColumn = tasksContext.columns[status];
       yield tasksColumn.reload();
 
-      closeDialog(props.dialogId);
+      props.controller.close();
     } catch (error) {
       setIssues(parseFormException(error));
     } finally {
@@ -54,7 +54,7 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
 
   return (
     <AlertDialog
-      dialogId={props.dialogId}
+      controller={props.controller}
       description={m.task_delete_description()}
       error={issues()?.error}
       isLoading={submitting()}

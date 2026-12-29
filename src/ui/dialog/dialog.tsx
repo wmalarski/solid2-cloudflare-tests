@@ -12,23 +12,42 @@ import {
   modalTitleRecipe,
 } from "./dialog.recipe";
 
-export const closeDialog = (dialogId: string) => {
-  document.querySelector<HTMLDialogElement>(`#${dialogId}`)?.close();
+export type DialogController = {
+  ref: (element: HTMLDialogElement) => void;
+  open: () => void;
+  close: () => void;
 };
 
-export const openDialog = (dialogId: string) => {
-  const id = `#${dialogId}`;
-  const dialog = document.querySelector<HTMLDialogElement>(id);
-  dialog?.showModal();
+export const createDialogController = (): DialogController => {
+  let element: HTMLDialogElement | undefined;
+
+  return {
+    ref: (nextElement) => {
+      element = nextElement;
+    },
+    open: () => {
+      if (element && !element.open) {
+        element.showModal();
+      }
+    },
+    close: () => {
+      if (element?.open) {
+        element.close();
+      }
+    },
+  };
 };
 
-export type DialogProps = ComponentVariantProps<"dialog", typeof modalRecipe, { id: string }>;
+export type DialogProps = ComponentVariantProps<"dialog", typeof modalRecipe> & {
+  controller?: DialogController;
+};
 
 export const Dialog: Component<DialogProps> = (props) => {
-  const withoutVariants = omit(props, "open", "horizontal", "vertical");
+  const withoutVariants = omit(props, "open", "horizontal", "vertical", "controller");
   return (
     <dialog
       {...withoutVariants}
+      ref={props.controller ? [props.controller.ref, props.ref] : props.ref}
       style={{ transition: "none" }}
       class={modalRecipe({
         class: props.class,
@@ -43,20 +62,20 @@ export const Dialog: Component<DialogProps> = (props) => {
 export type DialogTriggerProps = ComponentPropsWithClass<
   typeof Button,
   {
-    for: string;
+    controller: DialogController;
     onClick?: (event: MouseEvent) => void;
   }
 >;
 
 export const DialogTrigger: Component<DialogTriggerProps> = (props) => {
-  const withoutFor = omit(props, "for", "onClick");
+  const withoutProps = omit(props, "controller", "onClick");
 
   const onClick: ComponentProps<"button">["onClick"] = (event) => {
     props.onClick?.(event);
-    openDialog(props.for);
+    props.controller.open();
   };
 
-  return <Button {...withoutFor} onClick={onClick} type="button" />;
+  return <Button {...withoutProps} onClick={onClick} type="button" />;
 };
 
 export type DialogBoxProps = ComponentPropsWithClass<"div">;

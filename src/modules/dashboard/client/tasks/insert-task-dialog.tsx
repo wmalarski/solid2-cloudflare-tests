@@ -19,7 +19,6 @@ import {
 import * as v from "valibot";
 import { useTasksContext } from "../data-contexts/tasks-context";
 import {
-  closeDialog,
   Dialog,
   DialogActions,
   DialogBackdrop,
@@ -27,7 +26,7 @@ import {
   DialogClose,
   DialogDescription,
   DialogTitle,
-  openDialog,
+  type DialogController,
 } from "~/ui/dialog/dialog";
 import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
@@ -38,7 +37,7 @@ type FormSubmitEvent = Parameters<JSX.EventHandler<HTMLFormElement, SubmitEvent>
 
 type InsertTaskDialogProps = {
   album: SimplifiedAlbum;
-  dialogId: string;
+  controller: DialogController;
   onClose: () => void;
 };
 
@@ -56,15 +55,15 @@ const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
   };
 
   const onSubmitSuccess = () => {
-    closeDialog(props.dialogId);
+    props.controller.close();
   };
 
   onSettled(() => {
-    openDialog(props.dialogId);
+    props.controller.open();
   });
 
   return (
-    <Dialog id={props.dialogId} open onClose={props.onClose}>
+    <Dialog controller={props.controller} open onClose={props.onClose}>
       <DialogBox>
         <DialogTitle>{m.currently_playing_add_task_title()}</DialogTitle>
         <DialogDescription>{m.currently_playing_add_task_description()}</DialogDescription>

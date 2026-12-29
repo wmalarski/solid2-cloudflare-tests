@@ -18,7 +18,7 @@ import {
   DialogClose,
   DialogDescription,
   DialogTitle,
-  openDialog,
+  type DialogController,
 } from "~/ui/dialog/dialog";
 import { formatArtistsNames, formatDate } from "~/integrations/i18n/formatters";
 import { m } from "~/paraglide/messages.js";
@@ -38,7 +38,7 @@ import { InlineErrorFallback } from "~/modules/common/error-fallback";
 
 type TaskDetailsDialogProps = {
   task: TaskResourceItem;
-  dialogId: string;
+  controller: DialogController;
   onClose: () => void;
 };
 
@@ -46,7 +46,7 @@ export const TaskDetailsDialog: Component<TaskDetailsDialogProps> = (props) => {
   return (
     <DetailsDialog
       artists={parseSimplifiedArtist(props.task.spotifyArtists)}
-      dialogId={props.dialogId}
+      controller={props.controller}
       images={parseImages(props.task.preview)}
       name={props.task.title}
       onClose={props.onClose}
@@ -58,7 +58,7 @@ export const TaskDetailsDialog: Component<TaskDetailsDialogProps> = (props) => {
 
 type AlbumDetailsDialogProps = {
   album: SimplifiedAlbum;
-  dialogId: string;
+  controller: DialogController;
   onClose: () => void;
 };
 
@@ -66,7 +66,7 @@ export const AlbumDetailsDialog: Component<AlbumDetailsDialogProps> = (props) =>
   return (
     <DetailsDialog
       artists={props.album.artists}
-      dialogId={props.dialogId}
+      controller={props.controller}
       images={props.album.images}
       name={props.album.name}
       onClose={props.onClose}
@@ -82,17 +82,17 @@ type DetailsDialogProps = {
   name: string;
   images: Image[];
   artists: SimplifiedArtist[];
-  dialogId: string;
+  controller: DialogController;
   onClose: () => void;
 };
 
 const DetailsDialog: Component<DetailsDialogProps> = (props) => {
   onSettled(() => {
-    openDialog(props.dialogId);
+    props.controller.open();
   });
 
   return (
-    <Dialog id={props.dialogId} open onClose={props.onClose}>
+    <Dialog controller={props.controller} open onClose={props.onClose}>
       <DialogBox>
         <AlbumImage images={props.images} size={640} alt={props.name} />
         <DialogTitle class="pt-4">{props.name}</DialogTitle>

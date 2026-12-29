@@ -3,6 +3,7 @@ import {
   Errored,
   For,
   isPending,
+  lazy,
   Loading,
   Repeat,
   Show,
@@ -26,9 +27,16 @@ import { useStatusTranslations } from "../primitives/use-status-translations";
 import { InfoRowContainer, InfoRowItem } from "~/ui/info-row/info-row";
 import { StartTaskPlaybackButton } from "../primitives/start-playback-button";
 import { Skeleton } from "~/ui/skeleton/skeleton";
-import { UpdateTaskDialogTrigger } from "./update-task-dialog-trigger";
-import { DeleteTaskDialogTrigger } from "./delete-task-dialog-trigger";
-import { TaskDetailsDialogTrigger } from "../currently-playing-section/details-dialog-trigger";
+import { PencilIcon } from "~/ui/icons/pencil-icon";
+import { TrashIcon } from "~/ui/icons/trash-icon";
+import { InfoIcon } from "~/ui/icons/info-icon";
+import { LazyDialogTrigger } from "~/ui/dialog/lazy-dialog-trigger";
+
+const UpdateTaskDialog = lazy(() => import("./update-task-dialog"));
+const DeleteTaskDialog = lazy(() => import("./delete-task-dialog"));
+const TaskDetailsDialog = lazy(() => import("../currently-playing-section/details-dialog"), {
+  export: "TaskDetailsDialog",
+});
 
 export const TasksBoard: Component = () => {
   return (
@@ -180,9 +188,39 @@ const TaskColumnItem: Component<TaskColumnItemProps> = (props) => {
           </InfoRowContainer>
           <CardActions>
             <StartTaskPlaybackButton task={props.task} />
-            <UpdateTaskDialogTrigger task={props.task} />
-            <DeleteTaskDialogTrigger task={props.task} />
-            <TaskDetailsDialogTrigger task={props.task} />
+            <LazyDialogTrigger
+              color="secondary"
+              dialog={UpdateTaskDialog}
+              dialogProps={{ task: props.task }}
+              errorFallback={InlineErrorFallback}
+              signalName="updateTaskDialog.open"
+              size="sm"
+            >
+              <PencilIcon class="size-4" />
+              {m.common_update()}
+            </LazyDialogTrigger>
+            <LazyDialogTrigger
+              color="warning"
+              dialog={DeleteTaskDialog}
+              dialogProps={{ task: props.task }}
+              errorFallback={InlineErrorFallback}
+              signalName="deleteTaskDialog.open"
+              size="sm"
+            >
+              <TrashIcon class="size-4" />
+              {m.common_delete()}
+            </LazyDialogTrigger>
+            <LazyDialogTrigger
+              color="info"
+              dialog={TaskDetailsDialog}
+              dialogProps={{ task: props.task }}
+              errorFallback={InlineErrorFallback}
+              signalName="taskDetailsDialog.open"
+              size="sm"
+            >
+              <InfoIcon class="size-4" />
+              {m.task_details_more()}
+            </LazyDialogTrigger>
           </CardActions>
         </CardBody>
       </Card>

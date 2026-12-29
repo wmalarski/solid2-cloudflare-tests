@@ -8,7 +8,6 @@ const meta = {
   tags: ["autodocs"],
   args: {
     description: "This action cannot be undone.",
-    dialogId: "storybook-alert-dialog",
     open: true,
     submitColor: "error",
     submitLabel: "Delete",

@@ -10,11 +10,12 @@ import {
   DialogClose,
   DialogDescription,
   DialogTitle,
+  type DialogController,
 } from "../dialog/dialog";
 
 type AlertDialogProps = {
+  controller?: DialogController;
   description: string;
-  dialogId: string;
   error?: string;
   formId?: string;
   onClose?: () => void;
@@ -28,7 +29,7 @@ type AlertDialogProps = {
 
 export const AlertDialog: Component<AlertDialogProps> = (props) => {
   return (
-    <Dialog open={props.open} onClose={props.onClose} id={props.dialogId}>
+    <Dialog controller={props.controller} open={props.open} onClose={props.onClose}>
       <DialogBox>
         <DialogTitle>{props.title}</DialogTitle>
         <DialogDescription>{props.description}</DialogDescription>

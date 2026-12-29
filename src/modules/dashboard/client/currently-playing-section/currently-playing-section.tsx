@@ -1,11 +1,17 @@
-import { createMemo, Errored, Loading, Show, type Component } from "solid-js";
+import { createMemo, Errored, lazy, Loading, Show, type Component } from "solid-js";
 import { useCurrentlyPlayingContext } from "../data-contexts/currently-playing-context";
 import { Card, CardActions, CardBody } from "~/ui/card/card";
 import { AlbumImage, AlbumInformationSection } from "../primitives/album-card-fragments";
-import { AlbumDetailsDialogTrigger } from "./details-dialog-trigger";
 import { InsertTaskDialogTrigger } from "../tasks/insert-task-dialog-trigger";
 import { InlineErrorFallback } from "~/modules/common/error-fallback";
 import { Skeleton } from "~/ui/skeleton/skeleton";
+import { InfoIcon } from "~/ui/icons/info-icon";
+import { m } from "~/paraglide/messages.js";
+import { LazyDialogTrigger } from "~/ui/dialog/lazy-dialog-trigger";
+
+const AlbumDetailsDialog = lazy(() => import("./details-dialog"), {
+  export: "AlbumDetailsDialog",
+});
 
 export const CurrentlyPlayingSection: Component = () => {
   const currentlyPlayingContext = useCurrentlyPlayingContext();
@@ -39,7 +45,17 @@ export const CurrentlyPlayingSection: Component = () => {
                 <AlbumInformationSection album={album()} />
                 <CardActions>
                   <InsertTaskDialogTrigger album={album()} />
-                  <AlbumDetailsDialogTrigger album={album()} />
+                  <LazyDialogTrigger
+                    color="info"
+                    dialog={AlbumDetailsDialog}
+                    dialogProps={{ album: album() }}
+                    errorFallback={InlineErrorFallback}
+                    signalName="albumDetailsDialog.open"
+                    size="sm"
+                  >
+                    <InfoIcon class="size-4" />
+                    {m.task_details_more()}
+                  </LazyDialogTrigger>
                 </CardActions>
               </CardBody>
             </Card>

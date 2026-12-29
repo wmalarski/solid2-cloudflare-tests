@@ -6,12 +6,7 @@ import { AlertDialog } from "./alert-dialog";
 describe("AlertDialog", () => {
   it("renders the title, description and the default save label", async () => {
     const container = renderUi(() => (
-      <AlertDialog
-        description="Delete selected task from the list"
-        dialogId="alert-default"
-        open
-        title="Delete task"
-      />
+      <AlertDialog description="Delete selected task from the list" open title="Delete task" />
     ));
 
     expect(container.querySelector("h3")).toHaveTextContent("Delete task");
@@ -23,7 +18,6 @@ describe("AlertDialog", () => {
     renderUi(() => (
       <AlertDialog
         description="This action cannot be undone."
-        dialogId="alert-custom"
         open
         submitColor="error"
         submitLabel="Delete"
@@ -40,7 +34,6 @@ describe("AlertDialog", () => {
     renderUi(() => (
       <AlertDialog
         description="Delete selected task from the list"
-        dialogId="alert-save"
         onSave={() => saves++}
         open
         title="Delete task"

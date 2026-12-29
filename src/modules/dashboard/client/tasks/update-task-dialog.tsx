@@ -19,7 +19,6 @@ import {
 import * as v from "valibot";
 import { useTasksContext, type TaskResourceItem } from "../data-contexts/tasks-context";
 import {
-  closeDialog,
   Dialog,
   DialogActions,
   DialogBackdrop,
@@ -27,7 +26,7 @@ import {
   DialogClose,
   DialogDescription,
   DialogTitle,
-  openDialog,
+  type DialogController,
 } from "~/ui/dialog/dialog";
 import { m } from "~/paraglide/messages.js";
 import { Button } from "~/ui/button/button";
@@ -37,7 +36,7 @@ type FormSubmitEvent = Parameters<JSX.EventHandler<HTMLFormElement, SubmitEvent>
 
 type UpdateTaskDialogProps = {
   task: TaskResourceItem;
-  dialogId: string;
+  controller: DialogController;
   onClose: () => void;
 };
 
@@ -55,15 +54,15 @@ const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
   };
 
   const onSubmitSuccess = () => {
-    closeDialog(props.dialogId);
+    props.controller.close();
   };
 
   onSettled(() => {
-    openDialog(props.dialogId);
+    props.controller.open();
   });
 
   return (
-    <Dialog id={props.dialogId} open onClose={props.onClose}>
+    <Dialog controller={props.controller} open onClose={props.onClose}>
       <DialogBox>
         <DialogTitle>{m.task_update_title()}</DialogTitle>
         <DialogDescription>{m.task_update_description()}</DialogDescription>

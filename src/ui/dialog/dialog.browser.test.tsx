@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { renderUi } from "~/testing/render";
 import {
-  closeDialog,
+  createDialogController,
   Dialog,
   DialogActions,
   DialogBackdrop,
@@ -11,7 +11,6 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-  openDialog,
 } from "./dialog";
 
 describe("Dialog", () => {
@@ -35,26 +34,28 @@ describe("Dialog", () => {
     expect(container.querySelector("#dialog-end")).toHaveClass("modal-end");
   });
 
-  it("opens and closes a dialog imperatively", () => {
-    const container = renderUi(() => <Dialog id="dialog-imperative" />);
+  it("opens and closes a dialog through its controller", () => {
+    const controller = createDialogController();
+    const container = renderUi(() => <Dialog controller={controller} id="dialog-imperative" />);
     const dialog = container.querySelector<HTMLDialogElement>("#dialog-imperative")!;
 
     expect(dialog.open).toBe(false);
 
-    openDialog("dialog-imperative");
+    controller.open();
     expect(dialog.open).toBe(true);
 
-    closeDialog("dialog-imperative");
+    controller.close();
     expect(dialog.open).toBe(false);
   });
 
   it("opens the target dialog when its trigger is clicked", async () => {
+    const controller = createDialogController();
     const container = renderUi(() => (
       <>
-        <DialogTrigger color="primary" for="dialog-via-trigger">
+        <DialogTrigger color="primary" controller={controller}>
           Open dialog
         </DialogTrigger>
-        <Dialog id="dialog-via-trigger" />
+        <Dialog controller={controller} id="dialog-via-trigger" />
       </>
     ));
     const dialog = container.querySelector<HTMLDialogElement>("#dialog-via-trigger")!;
