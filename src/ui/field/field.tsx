@@ -18,9 +18,9 @@ const createFieldContext = (args: Accessor<CreateFieldContextArgs>) => {
   const generatedId = createUniqueId();
   const errorId = createUniqueId();
 
-  const id = createMemo(() => args().id ?? generatedId);
-  const name = createMemo(() => args().name);
-  const isInvalid = createMemo(() => args().isInvalid ?? false);
+  const id = createMemo(() => args().id ?? generatedId, { name: "field.id" });
+  const name = createMemo(() => args().name, { name: "field.name" });
+  const isInvalid = createMemo(() => args().isInvalid ?? false, { name: "field.isInvalid" });
 
   return {
     get id() {

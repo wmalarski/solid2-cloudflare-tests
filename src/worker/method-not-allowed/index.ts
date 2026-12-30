@@ -1,6 +1,5 @@
 import { methodNotAllowed } from "hono/method-not-allowed";
-import type { AppEnv } from "~/worker/factory";
-import { factory } from "~/worker/factory";
+import type { AppEnv, factory } from "~/worker/factory";
 
 type App = ReturnType<typeof factory.createApp>;
 

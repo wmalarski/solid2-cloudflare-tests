@@ -3,13 +3,13 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import solidV2Strict from "eslint-plugin-solid/configs/v2-strict";
 import { msw } from "msw/vite";
 import { fileURLToPath } from "node:url";
 import Sonda from "sonda/vite";
 import { defineConfig } from "vite-plus";
 import type { Plugin } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
+import { lintConfig } from "./lint/config";
 import { renderHeadersFile } from "./src/worker/security-headers/policy";
 
 const ANALYZE_MODE = "analyze";
@@ -65,114 +65,7 @@ export default defineConfig(({ command, mode }) => {
     fmt: {
       ignorePatterns: ["worker-configuration.d.ts", ".agents/**"],
     },
-    lint: {
-      jsPlugins: [
-        { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
-        "eslint-plugin-solid",
-        { name: "paraglide", specifier: "@inlang/paraglide-js/eslint" },
-        { name: "e18e", specifier: "@e18e/eslint-plugin" },
-      ],
-      plugins: ["unicorn", "typescript", "oxc", "import", "jsx-a11y", "vitest"],
-      categories: { correctness: "error" },
-      settings: solidV2Strict.settings,
-      rules: {
-        "vite-plus/prefer-vite-plus-imports": "error",
-        "paraglide/no-dynamic-message-access": "error",
-        ...solidV2Strict.rules,
-        // Keep the Solid checks as errors so `vp check` gates on them.
-        "solid/action-yield-after-await": "error",
-        "solid/components-return-once": "error",
-        "solid/imports": "error",
-        "solid/prefer-onSettled-for-side-effects": "error",
-        "solid/reactivity": "error",
-        "solid/self-closing-comp": "error",
-        "solid/style-prop": "error",
-        // `@e18e/eslint-plugin` recommended config. Oxlint does not expose the
-        // plugin's ESLint configs, so the rules are listed explicitly.
-        "e18e/prefer-array-at": "error",
-        "e18e/prefer-array-fill": "error",
-        "e18e/prefer-includes": "error",
-        "e18e/prefer-array-to-reversed": "error",
-        "e18e/prefer-array-to-sorted": "error",
-        "e18e/prefer-array-to-spliced": "error",
-        "e18e/prefer-nullish-coalescing": "error",
-        "e18e/prefer-object-has-own": "error",
-        "e18e/prefer-spread-syntax": "error",
-        "e18e/prefer-url-canparse": "error",
-        "e18e/ban-dependencies": "error",
-        "e18e/prefer-array-from-map": "error",
-        "e18e/prefer-timer-args": "error",
-        "e18e/prefer-date-now": "error",
-        "e18e/prefer-regex-test": "error",
-        "e18e/prefer-array-some": "error",
-        "e18e/prefer-static-regex": "error",
-        "e18e/prefer-string-fromcharcode": "error",
-      },
-      options: { typeAware: true, typeCheck: true },
-      ignorePatterns: ["worker-configuration.d.ts", ".agents/**"],
-      overrides: [
-        {
-          files: ["src/modules/*/client/**"],
-          rules: {
-            "no-restricted-imports": [
-              "error",
-              {
-                patterns: [
-                  {
-                    regex: "(^|/)worker($|/)",
-                    message:
-                      "Client modules must not import Worker code; use the module contract instead.",
-                  },
-                  {
-                    regex: "^~/integrations/drizzle(/|$)",
-                    message:
-                      "Client modules must not import Drizzle schema types; use a contract DTO instead.",
-                  },
-                ],
-              },
-            ],
-          },
-        },
-        {
-          files: ["src/modules/*/worker/**"],
-          rules: {
-            "no-restricted-imports": [
-              "error",
-              {
-                patterns: [
-                  {
-                    regex: "(^|/)client($|/)",
-                    message:
-                      "Worker modules must not import client code; use the module contract instead.",
-                  },
-                ],
-              },
-            ],
-          },
-        },
-        {
-          files: ["src/modules/*/contract.ts", "src/modules/*/contract/**"],
-          rules: {
-            "no-restricted-imports": [
-              "error",
-              {
-                patterns: [
-                  {
-                    regex: "(^|/)(client|worker)($|/)",
-                    message:
-                      "Contract modules must be shared: do not import client or Worker code.",
-                  },
-                  {
-                    regex: "^~/integrations/drizzle(/|$)",
-                    message: "Contract modules must stay client-safe and independent of Drizzle.",
-                  },
-                ],
-              },
-            ],
-          },
-        },
-      ],
-    },
+    lint: lintConfig,
     plugins: [
       ...(isTest
         ? []
@@ -188,7 +81,8 @@ export default defineConfig(({ command, mode }) => {
           ]),
       paraglideVitePlugin({ project: "./project.inlang" }),
       tailwindcss(),
-      ...(analyze ? [Sonda({ open: false }) as any] : []),
+      // Sonda bundles its own Vite plugin types, which do not match Vite+'s Plugin type.
+      ...(analyze ? [Sonda({ open: false }) as unknown as Plugin] : []),
     ],
     define: {
       "globalThis.__PARAGLIDE_STATIC_LOCALE__": JSON.stringify("en"),

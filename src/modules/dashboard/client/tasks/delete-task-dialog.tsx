@@ -18,8 +18,12 @@ const DeleteTaskDialog: Component<DeleteTaskDialogProps> = (props) => {
   const honoClient = useHonoClientContext();
   const tasksContext = useTasksContext();
 
-  const [submitting, setSubmitting] = createOptimistic(false);
-  const [issues, setIssues] = createSignal<FormIssues>();
+  const [submitting, setSubmitting] = createOptimistic(false, {
+    name: "deleteTaskDialog.submitting",
+  });
+  const [issues, setIssues] = createSignal<FormIssues | undefined>(undefined, {
+    name: "deleteTaskDialog.issues",
+  });
 
   onSettled(() => {
     props.controller.open();

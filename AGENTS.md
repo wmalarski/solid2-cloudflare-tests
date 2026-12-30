@@ -22,7 +22,8 @@ Rules that matter most:
 - Do not write a signal or store from a memo, an effect's compute function, or
   a component body. Write from event handlers, `onSettled`, or actions.
 - Name signals, memos, and effects with `{ name: "..." }` so diagnostics and
-  attribution reports are readable.
+  attribution reports are readable; the local
+  `solid-named-primitive/named-reactive-primitive` lint rule enforces this.
 - HTML attributes are lowercase and event handlers are camelCase (`onClick`,
   `tabindex`). `onClick={cond() ? a : b}` binds once; decide inside a stable
   handler.

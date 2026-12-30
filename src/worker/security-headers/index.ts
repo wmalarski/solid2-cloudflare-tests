@@ -15,7 +15,7 @@ import { securityHeadersFor } from "./policy";
  * make HSTS conditional on the request protocol. The policy itself stays in
  * `./policy.ts`, shared with the `_headers` file.
  */
-export const securityHeaders = factory.createMiddleware(async (context, next) => {
+export const securityHeaders = factory.defineMiddleware(async (context, next) => {
   await next();
 
   const headers = securityHeadersFor({

@@ -32,7 +32,7 @@ const evictExpired = (now: number) => {
 };
 
 export const createRateLimit = ({ limit, name, windowMs = 60_000 }: RateLimitOptions) => {
-  return factory.createMiddleware(async (context, next) => {
+  return factory.defineMiddleware(async (context, next) => {
     const now = Date.now();
 
     if (buckets.size >= MAX_TRACKED_KEYS) {

@@ -36,6 +36,7 @@ type Collected = {
 };
 
 declare global {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- global Window augmentation requires interface merging
   interface Window {
     __perf?: Collected;
   }

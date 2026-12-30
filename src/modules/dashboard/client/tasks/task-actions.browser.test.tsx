@@ -144,11 +144,11 @@ describe("task actions", () => {
       http.get("/api/tasks", ({ request }) => {
         const url = new URL(request.url);
         const status = url.searchParams.get("status");
-        const page = Number(url.searchParams.get("page") ?? 0);
-        requestedPages.push(page);
+        const pageNumber = Number(url.searchParams.get("page") ?? 0);
+        requestedPages.push(pageNumber);
 
         const tasks = getMockDb().tasks.filter((task) => task.status === status);
-        const start = page * TASKS_PAGE_SIZE;
+        const start = pageNumber * TASKS_PAGE_SIZE;
 
         return HttpResponse.json({
           hasNext: start + TASKS_PAGE_SIZE < tasks.length,
@@ -319,11 +319,11 @@ describe("task actions", () => {
       http.get("/api/tasks", ({ request }) => {
         const url = new URL(request.url);
         const status = url.searchParams.get("status");
-        const page = Number(url.searchParams.get("page") ?? 0);
-        requestedPages.push(page);
+        const pageNumber = Number(url.searchParams.get("page") ?? 0);
+        requestedPages.push(pageNumber);
 
         const tasks = getMockDb().tasks.filter((task) => task.status === status);
-        const start = page * TASKS_PAGE_SIZE;
+        const start = pageNumber * TASKS_PAGE_SIZE;
 
         return HttpResponse.json({
           hasNext: start + TASKS_PAGE_SIZE < tasks.length,

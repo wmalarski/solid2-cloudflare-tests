@@ -44,7 +44,9 @@ type UpdateTaskDialogProps = {
 const UpdateTaskDialog: Component<UpdateTaskDialogProps> = (props) => {
   const formId = createUniqueId();
 
-  const [submitting, setSubmitting] = createOptimistic(false);
+  const [submitting, setSubmitting] = createOptimistic(false, {
+    name: "updateTaskDialog.submitting",
+  });
 
   const onSubmitStart = () => {
     setSubmitting(true);
@@ -108,7 +110,9 @@ const UpdateTaskForm: Component<UpdateTaskFormProps> = (props) => {
   const honoClient = useHonoClientContext();
   const tasksContext = useTasksContext();
 
-  const [issues, setIssues] = createSignal<FormIssues>();
+  const [issues, setIssues] = createSignal<FormIssues | undefined>(undefined, {
+    name: "updateTaskDialog.issues",
+  });
 
   const onSubmit = action(function* (event: FormSubmitEvent) {
     event.preventDefault();

@@ -50,7 +50,7 @@ export const Default: Story = {
 export const ControlledDropdown: Story = {
   name: "Controlled dropdown",
   render: (args) => {
-    const [open, setOpen] = createSignal(false);
+    const [open, setOpen] = createSignal(false, { name: "menuStory.open" });
 
     return (
       <Menu {...args}>

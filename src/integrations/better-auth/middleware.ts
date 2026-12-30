@@ -5,7 +5,7 @@ import { account } from "~/integrations/drizzle/schema";
 import { logError, logWarn, serializeError } from "~/integrations/logger";
 import { initBetterAuth } from "./init";
 
-export const authMiddleware = factory.createMiddleware(async (context, next) => {
+export const authMiddleware = factory.defineMiddleware(async (context, next) => {
   const db = context.get("db");
   const config = context.get("config");
 
@@ -14,7 +14,7 @@ export const authMiddleware = factory.createMiddleware(async (context, next) => 
   return next();
 });
 
-export const sessionMiddleware = factory.createMiddleware(async (context, next) => {
+export const sessionMiddleware = factory.defineMiddleware(async (context, next) => {
   const auth = context.get("auth");
 
   try {
@@ -34,7 +34,7 @@ export const sessionMiddleware = factory.createMiddleware(async (context, next) 
   return next();
 });
 
-export const authorizedMiddleware = factory.createMiddleware(async (context, next) => {
+export const authorizedMiddleware = factory.defineMiddleware(async (context, next) => {
   const session = context.get("session");
 
   if (!session) {
@@ -46,7 +46,7 @@ export const authorizedMiddleware = factory.createMiddleware(async (context, nex
   return next();
 });
 
-export const accessTokenMiddleware = factory.createMiddleware(async (context, next) => {
+export const accessTokenMiddleware = factory.defineMiddleware(async (context, next) => {
   const db = context.get("db");
   const session = context.get("session");
   const auth = context.get("auth");

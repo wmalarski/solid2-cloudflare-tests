@@ -18,7 +18,7 @@ export const createRequestResource = <T>(
   request: (signal: AbortSignal) => Promise<T>,
   options: Pick<MemoOptions<T>, "name">,
 ) => {
-  return createMemo(() => withAbortSignal(request), options);
+  return createMemo(() => withAbortSignal(request), { name: options.name });
 };
 
 type RequestProjectionOptions<T> = Pick<ProjectionOptions, "key" | "name"> & {

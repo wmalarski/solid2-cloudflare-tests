@@ -1,7 +1,7 @@
 import { factory } from "~/worker/factory";
 import { logInfo } from "~/integrations/logger";
 
-export const requestLogger = factory.createMiddleware(async (context, next) => {
+export const requestLogger = factory.defineMiddleware(async (context, next) => {
   const requestId = crypto.randomUUID();
   const startedAt = performance.now();
 

@@ -31,7 +31,7 @@ const invalidContentLength = () =>
  * request through, and on overflow it returns without cancelling the request
  * stream. Both are covered by tests here.
  */
-export const requestBodyLimit = factory.createMiddleware(async (context, next) => {
+export const requestBodyLimit = factory.defineMiddleware(async (context, next) => {
   const request = context.req.raw;
   const body = request.body;
 

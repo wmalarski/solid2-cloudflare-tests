@@ -6,7 +6,7 @@ import { HonoClientContextProvider } from "~/integrations/hono-client/hono-clien
 /** A context provider component, e.g. `HonoClientContextProvider`. */
 export type TestProvider = Component<ParentProps>;
 
-const disposers: Array<() => void> = [];
+const disposers: (() => void)[] = [];
 
 /**
  * Default providers for integration tests: the Hono client (the layer MSW

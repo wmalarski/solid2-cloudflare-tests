@@ -10,7 +10,9 @@ import { parseAuthException, parseFormException, type FormIssues } from "~/ui/ut
 export const SignOutButton: Component = () => {
   const authContext = useAuthContext();
 
-  const [issues, setIssues] = createSignal<FormIssues>();
+  const [issues, setIssues] = createSignal<FormIssues | undefined>(undefined, {
+    name: "signOutButton.issues",
+  });
 
   const onSubmit: ComponentProps<"form">["onSubmit"] = action(function* (event) {
     event.preventDefault();

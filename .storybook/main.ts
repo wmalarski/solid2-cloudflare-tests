@@ -15,20 +15,20 @@ const config: StorybookConfig = {
       builder: { viteConfigPath: ".storybook/vite.config.ts" },
     },
   },
-  viteFinal(config) {
+  viteFinal(viteConfig) {
     // Storybook 11 delegates the framework compiler to the user's Vite config.
     // Add it here so both the browser build and the Vitest story runner get it.
-    config.plugins ??= [];
-    config.plugins.push(solid({ diagnostics: true }));
+    viteConfig.plugins ??= [];
+    viteConfig.plugins.push(solid({ diagnostics: true }));
     // Resolve the app-wide `~/*` -> `./src/*` alias from `tsconfig.app.json` for
     // both the browser build and the Vitest story runner.
-    config.resolve ??= {};
-    const { alias } = config.resolve;
-    config.resolve.alias = Array.isArray(alias)
+    viteConfig.resolve ??= {};
+    const { alias } = viteConfig.resolve;
+    viteConfig.resolve.alias = Array.isArray(alias)
       ? [...alias, { find: "~", replacement: srcDir }]
       : // `Array.isArray` does not narrow `readonly Alias[]` out of the union.
         { ...(alias as Record<string, string> | undefined), "~": srcDir };
-    return config;
+    return viteConfig;
   },
 };
 

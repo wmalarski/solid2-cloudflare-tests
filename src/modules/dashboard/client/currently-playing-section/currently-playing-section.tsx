@@ -30,25 +30,25 @@ export const CurrentlyPlayingSection: Component = () => {
     <Errored fallback={InlineErrorFallback}>
       <Loading fallback={<CurrentlyPlayingSkeleton />}>
         <Show when={album()}>
-          {(album) => (
+          {(currentAlbum) => (
             <Card side size="xs" class="h-28">
               <AlbumImage
-                images={album().images}
+                images={currentAlbum().images}
                 size={300}
                 containerSize={112}
                 sizes="7rem"
-                alt={album().name}
+                alt={currentAlbum().name}
                 loading="eager"
                 fetchPriority="high"
               />
               <CardBody class="flex-row justify-between w-full">
-                <AlbumInformationSection album={album()} />
+                <AlbumInformationSection album={currentAlbum()} />
                 <CardActions>
-                  <InsertTaskDialogTrigger album={album()} />
+                  <InsertTaskDialogTrigger album={currentAlbum()} />
                   <LazyDialogTrigger
                     color="info"
                     dialog={AlbumDetailsDialog}
-                    dialogProps={{ album: album() }}
+                    dialogProps={{ album: currentAlbum() }}
                     errorFallback={InlineErrorFallback}
                     signalName="albumDetailsDialog.open"
                     size="sm"

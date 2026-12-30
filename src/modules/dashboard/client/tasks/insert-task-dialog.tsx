@@ -44,7 +44,9 @@ type InsertTaskDialogProps = {
 const InsertTaskDialog: Component<InsertTaskDialogProps> = (props) => {
   const formId = createUniqueId();
 
-  const [submitting, setSubmitting] = createOptimistic(false);
+  const [submitting, setSubmitting] = createOptimistic(false, {
+    name: "insertTaskDialog.submitting",
+  });
 
   const onSubmitStart = () => {
     setSubmitting(true);
@@ -106,7 +108,9 @@ const InsertTaskForm: Component<InsertTaskFormProps> = (props) => {
   const honoClient = useHonoClientContext();
   const tasksContext = useTasksContext();
 
-  const [issues, setIssues] = createSignal<FormIssues>();
+  const [issues, setIssues] = createSignal<FormIssues | undefined>(undefined, {
+    name: "insertTaskDialog.issues",
+  });
 
   const onSubmit = action(function* (event: FormSubmitEvent) {
     event.preventDefault();

@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AlertCircleIcon } from "./alert-circle-icon";
@@ -58,12 +58,16 @@ export const Gallery: Story = {
   render: () => (
     <div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
       <For each={icons}>
-        {(icon) => (
-          <div class="flex flex-col items-center gap-2 text-center">
-            <Dynamic component={icon.Icon} class="size-8" />
-            <span class="text-xs opacity-60">{icon.name}</span>
-          </div>
-        )}
+        {(icon) => {
+          const Icon = dynamic(() => icon.Icon);
+
+          return (
+            <div class="flex flex-col items-center gap-2 text-center">
+              <Icon class="size-8" />
+              <span class="text-xs opacity-60">{icon.name}</span>
+            </div>
+          );
+        }}
       </For>
     </div>
   ),

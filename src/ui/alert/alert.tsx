@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import { type Component, omit } from "solid-js";
 import { AlertCircleIcon } from "../icons/alert-circle-icon";
 import { CheckCircleIcon } from "../icons/check-circle-icon";
@@ -38,8 +38,6 @@ export type AlertIconProps = {
 };
 
 export const AlertIcon: Component<AlertIconProps> = (props) => {
-  const component = () => {
-    return alertIconMap[props.variant];
-  };
-  return <Dynamic class="size-6 shrink-0 stroke-current" component={component()} />;
+  const Icon = dynamic(() => alertIconMap[props.variant]);
+  return <Icon class="size-6 shrink-0 stroke-current" />;
 };

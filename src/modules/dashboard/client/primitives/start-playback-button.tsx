@@ -68,7 +68,9 @@ const PlaybackButton: Component<StartPlaybackButtonProps> = (props) => {
   const honoClient = useHonoClientContext();
   const currentlyPlayingContext = useCurrentlyPlayingContext();
 
-  const [issues, setIssues] = createSignal<FormIssues>();
+  const [issues, setIssues] = createSignal<FormIssues | undefined>(undefined, {
+    name: "startPlaybackButton.issues",
+  });
 
   const onSubmit: ComponentProps<"form">["onSubmit"] = action(function* (event) {
     event.preventDefault();

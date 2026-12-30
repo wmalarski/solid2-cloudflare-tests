@@ -18,32 +18,37 @@ type AlbumImageProps = {
 };
 
 export const AlbumImage: Component<AlbumImageProps> = (props) => {
-  const source = createMemo(() => {
-    return props.images.find((image) => image.height === props.size);
-  });
+  const source = createMemo(
+    () => {
+      return props.images.find((image) => image.height === props.size);
+    },
+    { name: "albumImage.source" },
+  );
 
-  const sourceSet = createMemo(() =>
-    props.images
-      // Comma separators in data: URLs break srcset candidate parsing.
-      .filter((image) => HTTP_URL.test(image.url) && image.width > 0)
-      .toSorted((a, b) => a.width - b.width)
-      .map((image) => `${image.url} ${image.width}w`)
-      .join(", "),
+  const sourceSet = createMemo(
+    () =>
+      props.images
+        // Comma separators in data: URLs break srcset candidate parsing.
+        .filter((image) => HTTP_URL.test(image.url) && image.width > 0)
+        .toSorted((a, b) => a.width - b.width)
+        .map((image) => `${image.url} ${image.width}w`)
+        .join(", "),
+    { name: "albumImage.sourceSet" },
   );
 
   const renderedSize = () => props.containerSize ?? props.size;
 
   return (
     <Show when={source()}>
-      {(source) => (
+      {(selectedImage) => (
         <figure class="aspect-square max-w-full shrink-0" style={{ width: `${renderedSize()}px` }}>
           <img
-            src={source().url}
+            src={selectedImage().url}
             srcset={sourceSet() || undefined}
             sizes={props.sizes ?? `${renderedSize()}px`}
             alt={props.alt}
-            width={props.containerSize ?? source().width}
-            height={props.containerSize ?? source().height}
+            width={props.containerSize ?? selectedImage().width}
+            height={props.containerSize ?? selectedImage().height}
             loading={props.loading ?? "lazy"}
             decoding="async"
             fetchpriority={props.fetchPriority}

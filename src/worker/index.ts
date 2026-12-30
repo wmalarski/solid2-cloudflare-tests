@@ -43,14 +43,15 @@ const routes = app
     return context.env.ASSETS.fetch(context.req.raw);
   })
   .onError((error, context) => {
-    switch (true) {
-      case error instanceof EnvValidationError:
-        return onEnvValidationError(error, context);
-      case error instanceof SpotifyError:
-        return onSpotifyError(error, context);
-      default:
-        return onErrorFallback(error, context);
+    if (error instanceof EnvValidationError) {
+      return onEnvValidationError(error, context);
     }
+
+    if (error instanceof SpotifyError) {
+      return onSpotifyError(error, context);
+    }
+
+    return onErrorFallback(error, context);
   });
 
 export default routes;

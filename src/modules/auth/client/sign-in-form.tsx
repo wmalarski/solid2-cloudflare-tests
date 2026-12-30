@@ -7,7 +7,9 @@ import { FormError } from "~/ui/form-error/form-error";
 import { parseAuthException, parseFormException, type FormIssues } from "~/ui/utils/forms";
 
 export const SignInForm: Component = () => {
-  const [issues, setIssues] = createSignal<FormIssues>();
+  const [issues, setIssues] = createSignal<FormIssues | undefined>(undefined, {
+    name: "signInForm.issues",
+  });
 
   const onSubmit: ComponentProps<"form">["onSubmit"] = action(function* (event) {
     event.preventDefault();

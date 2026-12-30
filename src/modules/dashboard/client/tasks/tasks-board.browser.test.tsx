@@ -179,7 +179,7 @@ describe("TasksBoard", () => {
 
   it("updateSeed stores the new seed list and queries with it", async () => {
     localStorage.setItem(startSeedsKey(STATUS_NEW), JSON.stringify([0.1]));
-    const seeds: Array<string | null> = [];
+    const seeds: (string | null)[] = [];
 
     worker.use(
       http.get("/api/tasks", ({ request }) => {
@@ -254,20 +254,20 @@ describe("TasksBoard", () => {
   it("uses a separate start seed for each page", async () => {
     localStorage.setItem(startSeedsKey(STATUS_NEW), JSON.stringify([0.1, 0.2]));
     seedMockDb({ tasks: createTasksForColumn(STATUS_NEW, "New", 12) });
-    const requests: Array<{ page: number; startSeed: string | null }> = [];
+    const requests: { page: number; startSeed: string | null }[] = [];
 
     worker.use(
       http.get("/api/tasks", ({ request }) => {
         const url = new URL(request.url);
         const status = url.searchParams.get("status");
-        const page = Number(url.searchParams.get("page") ?? 0);
+        const pageNumber = Number(url.searchParams.get("page") ?? 0);
 
         if (status === STATUS_NEW) {
-          requests.push({ page, startSeed: url.searchParams.get("startSeed") });
+          requests.push({ page: pageNumber, startSeed: url.searchParams.get("startSeed") });
         }
 
         const tasks = getMockDb().tasks.filter((task) => task.status === status);
-        const start = page * TASKS_PAGE_SIZE;
+        const start = pageNumber * TASKS_PAGE_SIZE;
 
         return HttpResponse.json({
           hasNext: start + TASKS_PAGE_SIZE < tasks.length,
@@ -405,14 +405,14 @@ describe("TasksBoard", () => {
       http.get("/api/tasks", async ({ request }) => {
         const url = new URL(request.url);
         const status = url.searchParams.get("status");
-        const page = Number(url.searchParams.get("page") ?? 0);
+        const pageNumber = Number(url.searchParams.get("page") ?? 0);
 
-        if (page > 0) {
+        if (pageNumber > 0) {
           await new Promise((resolve) => setTimeout(resolve, 200));
         }
 
         const tasks = getMockDb().tasks.filter((task) => task.status === status);
-        const start = page * TASKS_PAGE_SIZE;
+        const start = pageNumber * TASKS_PAGE_SIZE;
 
         return HttpResponse.json({
           hasNext: start + TASKS_PAGE_SIZE < tasks.length,

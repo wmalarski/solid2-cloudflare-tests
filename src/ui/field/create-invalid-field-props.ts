@@ -5,12 +5,14 @@ import { getInvalidStateProps } from "../utils/forms";
 export const createInvalidFieldProps = () => {
   const field = useFieldContext();
 
-  return createMemo(() =>
-    field
-      ? getInvalidStateProps({
-          errorMessageId: field.errorId,
-          isInvalid: field.isInvalid,
-        })
-      : {},
+  return createMemo(
+    () =>
+      field
+        ? getInvalidStateProps({
+            errorMessageId: field.errorId,
+            isInvalid: field.isInvalid,
+          })
+        : {},
+    { name: "field.invalidStateProps" },
   );
 };

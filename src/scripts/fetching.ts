@@ -14,7 +14,11 @@ const assertNoQuotaError = (json: unknown) => {
   }
 };
 
-const fetchToken = async () => {
+type TokenResponse = {
+  access_token?: string;
+};
+
+const fetchToken = async (): Promise<TokenResponse> => {
   const spotifyClientId = process.env.SPOTIFY_CLIENT_ID;
   const spotifyClientSecret = process.env.SPOTIFY_CLIENT_SECRET;
   const tokenValue = spotifyClientId + ":" + spotifyClientSecret;
@@ -32,11 +36,11 @@ const fetchToken = async () => {
     },
   });
 
-  const json = await response.json();
+  const json: unknown = await response.json();
 
   assertNoQuotaError(json);
 
-  return json;
+  return json as TokenResponse;
 };
 const fetchAlbum = async (title: string, accessToken: string) => {
   const params = new URLSearchParams({ q: title, type: "album", limit: "10" });
@@ -63,7 +67,11 @@ const checkFile = async (filepath: string) => {
 };
 
 const main = async () => {
-  const token = await fetchToken();
+  const { access_token: accessToken } = await fetchToken();
+
+  if (!accessToken) {
+    throw new Error("Spotify token response did not include an access_token");
+  }
 
   const file = await readFile("src/scripts/data.json", { encoding: "utf8" });
   const data = JSON.parse(file);
@@ -73,7 +81,7 @@ const main = async () => {
     const exists = await checkFile(filepath);
 
     if (!exists) {
-      const result = await fetchAlbum(element.title, (token as any).access_token);
+      const result = await fetchAlbum(element.title, accessToken);
       await writeFile(filepath, JSON.stringify(result));
       await wait(500);
       console.log(filepath, result);

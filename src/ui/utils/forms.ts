@@ -68,7 +68,7 @@ export const getInvalidStateProps = ({ errorMessageId, isInvalid }: GetInvalidSt
   };
 };
 
-export const transformFormData = <T extends v.ObjectSchema<any, any>>(
+export const transformFormData = <T extends v.GenericSchema>(
   schema: T,
   info: FormDataInfo = {},
 ) => {

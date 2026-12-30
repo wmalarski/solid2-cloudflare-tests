@@ -28,7 +28,7 @@ const guard = csrf();
  * `onErrorFallback` would render as "Request failed", so the 403 is translated
  * to the API's error shape here.
  */
-export const csrfProtection = factory.createMiddleware(async (context, next) => {
+export const csrfProtection = factory.defineMiddleware(async (context, next) => {
   try {
     await guard(context, next);
   } catch (error) {
