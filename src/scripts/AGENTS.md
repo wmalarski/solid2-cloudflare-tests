@@ -50,8 +50,14 @@ client-credentials flow, and searches for the first album matching each entry's
 
 - Skips entries whose output file already exists, so it is safe to resume after
   an interruption.
-- Waits 500 ms between requests to stay under the rate limit.
-- Aborts the whole run on a Spotify `QUOTA_EXCEEDED` error.
+- Waits 1 s between requests (`SPOTIFY_REQUEST_DELAY_MS`) to stay under the
+  rate limit, and retries rate-limit/5xx responses honoring `Retry-After`.
+- Refreshes the client-credentials token when it expires during a long run.
+- Stops cleanly on a Spotify `QUOTA_EXCEEDED` error and reports the
+  `Retry-After` reset time so the script can be resumed afterwards. That quota
+  is a per-developer-account cap shared with the deployed app (which uses the
+  same client ID), so pacing cannot avoid it — only fewer calls or a higher
+  quota tier can.
 - Requires `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`; `.env` is loaded
   via `process.loadEnvFile()`.
 
