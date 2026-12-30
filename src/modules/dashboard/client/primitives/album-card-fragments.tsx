@@ -1,9 +1,8 @@
-import type { Image } from "@spotify/web-api-ts-sdk";
+import type { Image, SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
 import { createMemo, Show, type Component } from "solid-js";
 import { formatArtistsNames, formatDate } from "~/integrations/i18n/formatters";
 import { m } from "~/paraglide/messages.js";
 import { CardDescription, CardTitle } from "~/ui/card/card";
-import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
 import { InfoRowContainer, InfoRowItem } from "~/ui/info-row/info-row";
 
 const HTTP_URL = /^https?:\/\//;

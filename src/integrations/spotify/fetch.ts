@@ -1,11 +1,11 @@
 import { buildSearchParams } from "~/utils/search-params";
-import {
-  type Album,
-  type Artist,
-  type Artists,
-  type Page,
-  type PlaybackState,
-  type SimplifiedAlbum,
+import type {
+  Album,
+  Artist,
+  Artists,
+  Page,
+  PlaybackState,
+  SimplifiedAlbum,
 } from "@spotify/web-api-ts-sdk";
 import type { AccessTokens } from "../better-auth/init";
 import { SpotifyError } from "./errors";

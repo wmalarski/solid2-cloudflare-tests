@@ -5,7 +5,7 @@ import { FieldRoot } from "~/ui/field/field";
 import { Fieldset, FieldsetLabel } from "~/ui/fieldset/fieldset";
 import { FormError } from "~/ui/form-error/form-error";
 import { Input } from "~/ui/input/input";
-import { type FormIssues } from "~/ui/utils/forms";
+import type { FormIssues } from "~/ui/utils/forms";
 import type { TaskDto } from "../../contract";
 import { Select } from "~/ui/select/select";
 import { useStatusTranslations } from "../primitives/use-status-translations";

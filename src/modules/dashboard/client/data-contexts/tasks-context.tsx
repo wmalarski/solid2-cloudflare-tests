@@ -7,10 +7,15 @@ import {
   type Component,
   type ParentProps,
 } from "solid-js";
-import { STATUS_IN_PROGRESS, STATUS_NEW, STATUS_REVIEWED, type TaskStatus } from "../../contract";
+import {
+  STATUS_IN_PROGRESS,
+  STATUS_NEW,
+  STATUS_REVIEWED,
+  type TaskDto,
+  type TaskStatus,
+} from "../../contract";
 import { useHonoClientContext } from "~/integrations/hono-client/hono-client-context";
 import { createRequestProjection } from "~/utils/request-resource";
-import type { TaskDto } from "../../contract";
 import { fetchTasksPage } from "../api";
 import { createStartSeeds, writeStartSeeds } from "./start-seed";
 

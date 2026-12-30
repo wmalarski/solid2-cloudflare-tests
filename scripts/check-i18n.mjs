@@ -41,7 +41,7 @@ const collectSourceFiles = async (dir) => {
   return files;
 };
 
-const sourceFiles = (await collectSourceFiles(srcDir)).sort();
+const sourceFiles = (await collectSourceFiles(srcDir)).toSorted();
 const inlangBin = join(
   root,
   "node_modules",

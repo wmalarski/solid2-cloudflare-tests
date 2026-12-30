@@ -1,4 +1,4 @@
-import { type Component } from "solid-js";
+import type { Component } from "solid-js";
 import type { ComponentVariantProps } from "../utils/types";
 import { skeletonRecipe } from "./skeleton.recipe";
 

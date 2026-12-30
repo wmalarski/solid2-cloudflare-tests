@@ -1,6 +1,6 @@
 import { Errored, For, Loading, onSettled, Repeat, type Component } from "solid-js";
-import type { Image, SimplifiedArtist } from "@spotify/web-api-ts-sdk";
-import { type TaskResourceItem } from "../data-contexts/tasks-context";
+import type { Image, SimplifiedAlbum, SimplifiedArtist } from "@spotify/web-api-ts-sdk";
+import type { TaskResourceItem } from "../data-contexts/tasks-context";
 import {
   Dialog,
   DialogActions,
@@ -13,7 +13,6 @@ import {
 } from "~/ui/dialog/dialog";
 import { formatArtistsNames, formatDate } from "~/integrations/i18n/formatters";
 import { m } from "~/paraglide/messages.js";
-import type { SimplifiedAlbum } from "@spotify/web-api-ts-sdk";
 import { parseImages, parseSimplifiedArtist } from "../primitives/parsers";
 import { AlbumImage, AlbumInformationSection } from "../primitives/album-card-fragments";
 

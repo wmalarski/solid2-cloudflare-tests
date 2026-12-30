@@ -61,8 +61,8 @@ Tooling:
   `whyDidRun`/`costs` artifacts to investigate re-runs while changing UI; keep
   test budgets to structural diagnostics, waste, and named app scopes rather
   than total framework re-run counts.
-- Lint with `eslint-plugin-solid/configs/v2` (or `v2-strict`); this project
-  wires `v2` through `vite.config.ts`.
+- Lint with `eslint-plugin-solid/configs/v2-strict`; this project wires
+  `v2-strict` through `vite.config.ts`.
 - Docs: https://docs.solidjs.com/llms.txt (`/llms-full.txt` for the whole site);
   append `.md` to any page URL for its Markdown.
 

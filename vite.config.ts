@@ -3,7 +3,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import solidV2 from "eslint-plugin-solid/configs/v2";
+import solidV2Strict from "eslint-plugin-solid/configs/v2-strict";
 import { msw } from "msw/vite";
 import { fileURLToPath } from "node:url";
 import Sonda from "sonda/vite";
@@ -72,11 +72,21 @@ export default defineConfig(({ command, mode }) => {
         { name: "paraglide", specifier: "@inlang/paraglide-js/eslint" },
         { name: "e18e", specifier: "@e18e/eslint-plugin" },
       ],
-      settings: solidV2.settings,
+      plugins: ["unicorn", "typescript", "oxc", "import", "jsx-a11y", "vitest"],
+      categories: { correctness: "error" },
+      settings: solidV2Strict.settings,
       rules: {
         "vite-plus/prefer-vite-plus-imports": "error",
         "paraglide/no-dynamic-message-access": "error",
-        ...solidV2.rules,
+        ...solidV2Strict.rules,
+        // Keep the Solid checks as errors so `vp check` gates on them.
+        "solid/action-yield-after-await": "error",
+        "solid/components-return-once": "error",
+        "solid/imports": "error",
+        "solid/prefer-onSettled-for-side-effects": "error",
+        "solid/reactivity": "error",
+        "solid/self-closing-comp": "error",
+        "solid/style-prop": "error",
         // `@e18e/eslint-plugin` recommended config. Oxlint does not expose the
         // plugin's ESLint configs, so the rules are listed explicitly.
         "e18e/prefer-array-at": "error",

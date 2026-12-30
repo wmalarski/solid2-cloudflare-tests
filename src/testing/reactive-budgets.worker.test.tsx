@@ -98,10 +98,9 @@ describe("reactive budget files", () => {
       const captured = scenariosCapturedIn(await readFile(testFile, "utf8"));
 
       expect(
-        Object.keys(budget.scenarios).sort(),
-        `${relativePath(budgetFile)} must list exactly the scenarios captured in ` +
-          `${relativePath(testFile)} as string literals`,
-      ).toEqual([...new Set(captured)].sort());
+        Object.keys(budget.scenarios).toSorted(),
+        `${relativePath(budgetFile)} must list exactly the scenarios captured in ${relativePath(testFile)} as string literals`,
+      ).toEqual([...new Set(captured)].toSorted());
     }
   });
 });

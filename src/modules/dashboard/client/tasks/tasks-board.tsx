@@ -147,6 +147,7 @@ const ColumnLoadMore: Component<ColumnLoadMoreProps> = (props) => {
   };
 
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- role="group" labels the load-more control without fieldset styling side effects
     <div class="flex justify-center" role="group" aria-labelledby={props.labelledBy}>
       <Button
         disabled={props.isLoading}
