@@ -22,6 +22,8 @@
     "test-e2e-ui": "playwright test --ui",
     "test-browser": "vitest run --project browser",
     "test-storybook": "vitest run --project storybook",
+    "verify": "pnpm verify:fast && vp run build && vp run analyze",
+    "verify:fast": "vp check && pnpm check:tailwind && pnpm check:i18n && vp test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",

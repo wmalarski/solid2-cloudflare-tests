@@ -12,8 +12,13 @@ import { gzipSync } from "node:zlib";
  * the legacy `dist/client` + `dist/<worker>` layout.
  *
  * Sourcemaps are ignored: they are only emitted by `pnpm analyze` and are not
- * served to browsers. Sizes are gzip level 9 in kB (1000 bytes), matching Vite.
+ * served to browsers. Source-map reference comments are stripped before
+ * measuring so analyze builds match production sizes. Sizes are gzip level 9
+ * in kB (1000 bytes), matching Vite.
  */
+
+const SOURCE_MAP_REFERENCE =
+  /\n?\/\/[#@][ \t]*sourceMappingURL=[^\r\n]*|\/\*[#@][ \t]*sourceMappingURL=[\s\S]*?\*\//g;
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const distDir = join(root, "dist");
@@ -134,7 +139,8 @@ const sizes = new Map();
 
 for (const file of [...clientFiles, ...workerFiles]) {
   if (file.endsWith(".js") || file.endsWith(".css")) {
-    sizes.set(file, gzipSync(await readFile(file), { level: 9 }).length);
+    const source = (await readFile(file, "utf8")).replace(SOURCE_MAP_REFERENCE, "");
+    sizes.set(file, gzipSync(source, { level: 9 }).length);
   }
 }
 

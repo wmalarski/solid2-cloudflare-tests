@@ -92,15 +92,15 @@ the `performance-optimization` skill.
 
 ## Code validation loop
 
-Run all of these before reporting a change as complete:
+Run the single full validation command before reporting a change as complete:
 
 ```bash
-vp check        # format, lint and type checks
-pnpm check:tailwind  # headless Tailwind language-server diagnostics
-vp test         # Vitest projects
-vp run build    # typecheck + production build
-vp run analyze  # production build + Sonda bundle size report
+pnpm verify       # full gate: fast checks + build + Sonda analyze
 ```
+
+`pnpm verify:fast` runs the quick part alone (format/lint/type checks, Tailwind
+language-server diagnostics, i18n checks, and all Vitest projects). CI runs
+`pnpm verify`, which adds `vp run build` and `vp run analyze`.
 
 `vp run analyze` is the only build that enables source maps and the Sonda
 plugin. It writes HTML reports for the Worker and client builds to `.sonda/`;

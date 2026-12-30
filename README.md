@@ -23,6 +23,12 @@ It correctly bundles Solid in production mode and optimizes the build for the be
 The build is minified and the filenames include the hashes.<br>
 Your app is ready to be deployed!
 
+### `pnpm verify`
+
+Runs the full validation gate: format/lint/type checks, Tailwind and i18n
+checks, all Vitest projects, production build, and Sonda analysis with bundle
+budgets. `pnpm verify:fast` runs only the quick part. CI runs `pnpm verify`.
+
 ### `vp run analyze`
 
 Builds the app with source maps enabled and runs the [Sonda](https://sonda.dev)

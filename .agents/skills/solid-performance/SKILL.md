@@ -36,14 +36,13 @@ Rules:
 - Production CSS scans only explicit app/UI/recipe sources with a restricted daisyUI `include` list (see `solid-app`). Do not add docs, tests, stories, `.agents`, or other root markdown to Tailwind scanning, and keep `src/index.css` and `src/storybook.css` in sync when adding UI primitives.
 - E2E measurements run against the production preview. Dev-server numbers (`E2E_TARGET=dev`) are not representative and skip lab assertions. Last snapshots are in `test-results/performance.jsonl`.
 - RUM is public and rate-limited on purpose (the sign-in screen reports before a session exists). Reports are batched, sent with `sendBeacon` or `fetch(..., { keepalive: true })`, and never block rendering. Enabled in production, or locally with `?vitals`. The Worker logs one JSON line per metric: `web_vital` (info) or `web_vital_budget_exceeded` (warn) when above the `poor` boundary in `performance-budget.json`; fields include the pathname and the connection's `effectiveType`, with no user id and no query string. Boundary errors are captured with `configureClientErrors` in `src/client-setup.ts` and posted to `/api/rum/errors` the same way; the Worker logs `client_error` (error) with the pathname, connection, serialized error and owner/boundary paths.
-- There is no CI pipeline yet. When one is added, run `pnpm build && pnpm budget` (and optionally `PERF_BUDGET=1 pnpm test-e2e`).
+- CI (`.github/workflows/ci.yml`) runs `pnpm verify`, which includes `pnpm build`, `pnpm budget` through `pnpm analyze`, and the fast checks. `PERF_BUDGET=1 pnpm test-e2e` is not part of the CI gate yet.
 
 ## Open performance issues (verified 2026-12-29)
 
 Measure before and after using the commands above. Do not cite the deleted October 2026 `PERF.md` baseline numbers as current (the file remains in git history if the method is needed).
 
 1. **Spotify related-album server fan-out and cache key.** `getSpotifyRelatedAlbums` in `src/integrations/spotify/fetch.ts` fans out related-artist calls and then up to `MAX_RELATED_ARTISTS = 10` artist-albums calls (metadata cache TTL 300 s, artist albums 60 s). The Cache API key is the request URL only, with no market/country, while Spotify catalogue responses can vary by market. If touching this, consider an explicit market and include it in the cache key; count requests before widening the fan-out.
-2. **No synthetic CI gate.** Byte budgets run on local builds and RUM exists, but no CI config enforces either yet.
 
 ## Already addressed (do not re-open from old notes)
 
